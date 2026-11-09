@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "apps.catalogos",
     "apps.auditorio",
     "apps.registros",
+    "apps.documentos",
 ]
 
 MIDDLEWARE = [

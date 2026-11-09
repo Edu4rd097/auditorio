@@ -19,13 +19,20 @@ from .services import (
 )
 
 
-def respuesta_registro(registro, token):
-    """Cuerpo de respuesta de un alta; el token en claro solo se entrega aqui."""
+def datos_registro(registro):
+    """Datos publicos de un registro (los que ve su titular)."""
     return {
         "folio": registro.folio,
         "nombre_completo": registro.nombre_completo,
         "tipo": "GENERAL" if isinstance(registro, AsistenteGeneral) else "ESPECIAL",
         "asiento": datos_asiento(registro.asiento),
+    }
+
+
+def respuesta_registro(registro, token):
+    """Cuerpo de respuesta de un alta; el token en claro solo se entrega aqui."""
+    return {
+        **datos_registro(registro),
         "token": token,
         "url_privada": f"{settings.URL_PUBLICA_FRONTEND}/mi-asiento/{token}",
     }
