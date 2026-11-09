@@ -90,3 +90,16 @@ th {
   font-weight: 600;
   background: var(--gris-suave);
 }
+
+/* Formularios publicos */
+.formulario { max-width: 640px; margin: 0 auto; }
+.alerta {
+  border: 1px solid var(--error);
+  color: var(--error);
+  background: #fef3f2;
+  border-radius: var(--radio);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+.formulario button[type='submit'] { width: 100%; padding: 13px 18px; font-size: 1rem; }
+.pista { color: var(--texto-suave); font-size: 0.85rem; }

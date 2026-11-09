@@ -1,0 +1,45 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+
+export const MENSAJE_SIN_CONEXION = 'Sin conexión. Tu registro no se guardó.';
+
+export interface ErrorTraducido {
+  /** Mensajes por campo (primer mensaje de cada uno). */
+  campos: Record<string, string>;
+  /** Aviso general para mostrar arriba del formulario. */
+  alerta: string;
+}
+
+/** Valida que el texto, ya sin espacios en los extremos, no este vacio y no pase de `max`. */
+export function textoRequerido(max: number): ValidatorFn {
+  return (c: AbstractControl): ValidationErrors | null => {
+    const v = String(c.value ?? '').trim();
+    if (!v) return { required: true };
+    return v.length > max ? { maxlength: true } : null;
+  };
+}
+
+export function traducirError(err: unknown, camposConocidos: string[]): ErrorTraducido {
+  const campos: Record<string, string> = {};
+  if (!(err instanceof HttpErrorResponse)) {
+    return { campos, alerta: 'Ocurrió un error inesperado. Intenta de nuevo.' };
+  }
+  if (err.status === 0 || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    return { campos, alerta: MENSAJE_SIN_CONEXION };
+  }
+  const cuerpo = err.error as Record<string, unknown> | null;
+  if (err.status === 400 && cuerpo && typeof cuerpo === 'object') {
+    const otros: string[] = [];
+    for (const [clave, valor] of Object.entries(cuerpo)) {
+      const mensaje = Array.isArray(valor) ? String(valor[0] ?? '') : String(valor ?? '');
+      if (!mensaje) continue;
+      if (camposConocidos.includes(clave)) campos[clave] = mensaje;
+      else otros.push(mensaje);
+    }
+    return { campos, alerta: otros.join(' ') };
+  }
+  if ((err.status === 409 || err.status === 503) && cuerpo && typeof cuerpo['detalle'] === 'string') {
+    return { campos, alerta: cuerpo['detalle'] };
+  }
+  return { campos, alerta: 'No se pudo completar el registro. Intenta de nuevo.' };
+}
