@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "apps.cuentas",
     "apps.auditoria",
     "apps.estadisticas",
+    "apps.demo",
 ]
 
 MIDDLEWARE = [
