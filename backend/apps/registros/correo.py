@@ -35,7 +35,10 @@ def enviar_confirmacion(registro, token):
     except Exception:
         # El alta ya esta confirmada; el fallo solo se registra (folio, sin token ni correo).
         logger.exception("No se pudo enviar el correo de confirmacion (folio %s)", registro.folio)
-        registrar(None, "correo_fallido", registro.folio)
+        try:
+            registrar(None, "correo_fallido", registro.folio)
+        except Exception:
+            logger.exception("No se pudo anotar el fallo de correo en la bitacora (folio %s)", registro.folio)
         return False
 
 

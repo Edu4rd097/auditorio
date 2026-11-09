@@ -91,3 +91,22 @@ def test_general_responde_tipo_general_y_no_store(api, mx, nl):
                          "pais": mx.id, "estado": nl.id, "municipio": muni.id})
     assert r.status_code == 201 and r.json()["tipo"] == "GENERAL"
     assert r["Cache-Control"] == "no-store"
+
+
+def test_falla_de_correo_queda_en_bitacora(especial_factory, settings):
+    from apps.auditoria.models import RegistroAuditoria
+    settings.MAILERS = {"default": {"BACKEND": "apps.registros.tests.backend_roto.Backend"}}
+    registro, token = especial_factory()
+    assert enviar_confirmacion(registro, token) is False
+    reg = RegistroAuditoria.objects.get(accion="correo_fallido")
+    assert reg.objeto == registro.folio and reg.usuario is None
+
+
+def test_falla_de_bitacora_no_rompe_enviar_confirmacion(especial_factory, settings, monkeypatch):
+    settings.MAILERS = {"default": {"BACKEND": "apps.registros.tests.backend_roto.Backend"}}
+
+    def roto(*a, **k):
+        raise RuntimeError("bitacora caida")
+    monkeypatch.setattr("apps.registros.correo.registrar", roto)
+    registro, token = especial_factory()
+    assert enviar_confirmacion(registro, token) is False

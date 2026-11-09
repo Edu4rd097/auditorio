@@ -1,3 +1,4 @@
+from django.core.exceptions import ImproperlyConfigured
 from rest_framework.permissions import BasePermission
 
 TODOS = (
@@ -20,6 +21,8 @@ MATRIZ = {
 
 def requiere(*codenames):
     """Devuelve una clase de permiso DRF que exige todos los permisos cuentas.<codename>."""
+    if not codenames or any(c not in TODOS for c in codenames):
+        raise ImproperlyConfigured(f"requiere() recibio codenames invalidos: {codenames!r}")
     completos = [f"cuentas.{c}" for c in codenames]
 
     class Requiere(BasePermission):

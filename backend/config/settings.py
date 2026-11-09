@@ -111,6 +111,8 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Proxies de confianza delante de la API; 0 = ignorar X-Forwarded-For en los throttles.
+    "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "0")),
     "DEFAULT_THROTTLE_RATES": {
         "registro": os.environ.get("THROTTLE_REGISTRO", "120/min"),
         "login": os.environ.get("THROTTLE_LOGIN", "10/min"),

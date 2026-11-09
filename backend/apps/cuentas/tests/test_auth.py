@@ -78,16 +78,34 @@ def test_logout(api, admin_factory):
     assert RegistroAuditoria.objects.filter(accion="logout").count() == 1
 
 
-def test_throttle_login(api, db):
+def _limitar_login(monkeypatch, tasa="2/min"):
     from rest_framework.throttling import ScopedRateThrottle
-    original = ScopedRateThrottle.THROTTLE_RATES
-    ScopedRateThrottle.THROTTLE_RATES = {**original, "login": "2/min"}
-    try:
-        codigos = [api.post("/api/auth/login/", {"usuario": "x", "contrasena": "y"}).status_code
-                   for _ in range(3)]
-    finally:
-        ScopedRateThrottle.THROTTLE_RATES = original
+    monkeypatch.setattr(ScopedRateThrottle, "THROTTLE_RATES",
+                        {**ScopedRateThrottle.THROTTLE_RATES, "login": tasa})
+
+
+def test_throttle_login(api, db, monkeypatch):
+    _limitar_login(monkeypatch)
+    codigos = [api.post("/api/auth/login/", {"usuario": "x", "contrasena": "y"}).status_code
+               for _ in range(3)]
     assert codigos == [400, 400, 429]
+
+
+def test_throttle_login_ignora_x_forwarded_for(api, db, monkeypatch):
+    _limitar_login(monkeypatch)
+    codigos = [api.post("/api/auth/login/", {"usuario": "x", "contrasena": "y"},
+                        HTTP_X_FORWARDED_FOR=f"1.2.3.{n}").status_code for n in range(3)]
+    assert codigos == [400, 400, 429]
+
+
+def test_login_cuerpo_no_objeto_400(api, db):
+    r = api.post("/api/auth/login/", ["a", "b"], format="json")
+    assert r.status_code == 400
+
+
+def test_login_fallido_recorta_usuario(api, db):
+    api.post("/api/auth/login/", {"usuario": "u" * 500, "contrasena": "y"})
+    assert len(RegistroAuditoria.objects.get(accion="login_fallido").detalle["usuario"]) == 150
 
 
 def test_superusuario_tiene_todo(api, django_user_model):
@@ -121,3 +139,28 @@ def test_crear_admin(db, monkeypatch, django_user_model):
     monkeypatch.setenv("AUDITORIO_ADMIN_PASSWORD", "123")
     with pytest.raises(CommandError):
         call_command("crear_admin", "--usuario", "otro", "--rol", "general")
+
+
+def test_requiere_exige_codenames_validos():
+    from django.core.exceptions import ImproperlyConfigured
+    with pytest.raises(ImproperlyConfigured):
+        requiere()
+    with pytest.raises(ImproperlyConfigured):
+        requiere("ver_vehiculos", "inexistente")
+
+
+def test_crear_admin_pide_contrasena_por_consola(db, monkeypatch, django_user_model):
+    monkeypatch.delenv("AUDITORIO_ADMIN_PASSWORD", raising=False)
+    respuestas = iter(["Prueba-123456-xyz", "Prueba-123456-xyz"])
+    monkeypatch.setattr("apps.cuentas.management.commands.crear_admin.getpass", lambda *_: next(respuestas))
+    call_command("crear_admin", "--usuario", "consola", "--rol", "vehiculos")
+    assert django_user_model.objects.get(username="consola").check_password("Prueba-123456-xyz")
+
+
+def test_crear_admin_contrasenas_distintas(db, monkeypatch, django_user_model):
+    monkeypatch.delenv("AUDITORIO_ADMIN_PASSWORD", raising=False)
+    respuestas = iter(["Prueba-123456-xyz", "Otra-123456-abc"])
+    monkeypatch.setattr("apps.cuentas.management.commands.crear_admin.getpass", lambda *_: next(respuestas))
+    with pytest.raises(CommandError):
+        call_command("crear_admin", "--usuario", "consola", "--rol", "vehiculos")
+    assert not django_user_model.objects.filter(username="consola").exists()

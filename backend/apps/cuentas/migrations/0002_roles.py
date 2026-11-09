@@ -1,6 +1,15 @@
 from django.db import migrations
 
-from apps.cuentas.permisos import MATRIZ, TODOS
+TODOS = (
+    "ver_asientos", "ver_asistentes", "gestionar_asistentes", "ver_vehiculos",
+    "ver_estadisticas", "generar_pulseras", "ver_auditoria",
+)
+
+MATRIZ = {
+    "Administrador General": set(TODOS),
+    "Administrador de Vehículos": {"ver_vehiculos"},
+    "Administrador de Asientos y Estadísticas": {"ver_asientos", "ver_asistentes", "ver_estadisticas"},
+}
 
 NOMBRES = {
     "ver_asientos": "Ver el mapa de asientos",

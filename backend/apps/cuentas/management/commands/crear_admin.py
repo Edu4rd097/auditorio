@@ -27,7 +27,7 @@ class Command(BaseCommand):
             if contrasena != getpass("Repita la contraseña: "):
                 raise CommandError("Las contraseñas no coinciden.")
         try:
-            validate_password(contrasena)
+            validate_password(contrasena, user=User(username=usuario))
         except ValidationError as e:
             raise CommandError("; ".join(e.messages))
         grupo = Group.objects.get(name=ROLES[rol])

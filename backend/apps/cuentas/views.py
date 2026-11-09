@@ -42,11 +42,14 @@ class LoginView(APIView):
     throttle_scope = "login"
 
     def post(self, request):
-        usuario = str(request.data.get("usuario", ""))
-        contrasena = str(request.data.get("contrasena", ""))
+        datos = request.data
+        if not hasattr(datos, "get"):
+            return Response({"detalle": "Solicitud no válida."}, status=400)
+        usuario = str(datos.get("usuario", ""))
+        contrasena = str(datos.get("contrasena", ""))
         user = authenticate(request, username=usuario, password=contrasena)
         if user is None or not user.is_active:
-            registrar(request, "login_fallido", detalle={"usuario": usuario})
+            registrar(request, "login_fallido", detalle={"usuario": usuario[:150]})
             return Response({"detalle": "Usuario o contraseña incorrectos."}, status=400)
         login(request, user)
         request.user = user
