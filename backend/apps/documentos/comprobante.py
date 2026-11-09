@@ -10,6 +10,8 @@ from reportlab.pdfgen import canvas
 
 from apps.auditorio.models import BLOQUES, FILAS, SILLAS_POR_BLOQUE
 
+from .tipos import tipo_texto
+
 ACENTO = HexColor("#1f4e8c")
 GRIS_ASIENTO = HexColor("#d9d9d9")
 GRIS_TEXTO = HexColor("#555555")
@@ -19,10 +21,6 @@ NEGRO = HexColor("#000000")
 SILLA_W, SILLA_H, SILLA_GAP = 7.0, 6.0, 1.0
 PASILLO = 12.0
 ESCENARIO_H = 14.0
-
-
-def _tipo_texto(registro):
-    return {"GENERAL": "Asistente general", "ESPECIAL": "Usuario especial"}[registro.TIPO]
 
 
 def _png_qr(url):
@@ -98,7 +96,7 @@ def generar_comprobante(registro, token) -> bytes:
     c.setFont("Helvetica", 13)
     c.drawString(margen, alto - 240, f"Bloque {asiento.bloque} - Fila {asiento.fila}")
     c.drawString(margen, alto - 260, f"Folio: {registro.folio}")
-    c.drawString(margen, alto - 280, f"Tipo: {_tipo_texto(registro)}")
+    c.drawString(margen, alto - 280, f"Tipo: {tipo_texto(registro)}")
 
     lado = 130
     c.drawImage(ImageReader(_png_qr(url)), ancho - margen - lado, alto - 290, lado, lado)
