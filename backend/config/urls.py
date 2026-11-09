@@ -16,4 +16,5 @@ urlpatterns = [
     # Las URLs de las apps se montan aqui bajo /api/:
     # path("api/", include("apps.<app>.urls")),
     path("api/", include("apps.catalogos.urls")),
+    path("api/", include("apps.auditorio.urls")),
 ]

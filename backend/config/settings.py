@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     # Apps del proyecto (agregar aqui): "apps.<app>"
     "apps.catalogos",
+    "apps.auditorio",
 ]
 
 MIDDLEWARE = [
