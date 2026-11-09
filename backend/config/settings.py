@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     # Apps del proyecto (agregar aqui): "apps.<app>"
+    "apps.catalogos",
 ]
 
 MIDDLEWARE = [
