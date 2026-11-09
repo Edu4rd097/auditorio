@@ -55,3 +55,54 @@ def especial_factory(db):
             datos["asiento"] = _siguiente_asiento(Asiento.Tipo.ESPECIAL, 1)
         return UsuarioEspecial.objects.create(**datos), claro
     return crear
+
+
+@pytest.fixture
+def datos_general(db):
+    """Devuelve una funcion nombre -> dict validado para registrar_general.
+
+    La procedencia es fija (Mexico, Nuevo Leon), de modo que dos nombres que solo
+    difieren en mayusculas producen la misma clave_unica.
+    """
+    def crear(nombre):
+        from apps.catalogos.models import Estado, Municipio, Pais
+        pais = Pais.objects.get(iso2="MX")
+        estado = Estado.objects.get(pais=pais, nombre="Nuevo León")
+        municipio = Municipio.objects.filter(estado=estado).order_by("nombre").first()
+        return dict(nombres=nombre, apellido_paterno="Perez", apellido_materno="Lopez",
+                    pais=pais, estado=estado, municipio=municipio)
+    return crear
+
+
+@pytest.fixture
+def datos_especial(db):
+    """Devuelve una funcion correo -> dict validado para registrar_especial."""
+    def crear(correo):
+        from apps.catalogos.models import Pais
+        pais = Pais.objects.exclude(iso2="MX").order_by("iso2").first()
+        return dict(nombre_completo="Invitado Especial", correo=correo, pais=pais, estado=None)
+    return crear
+
+
+@pytest.fixture
+def llenar_generales(db):
+    """Funcion hasta -> crea con bulk_create registros demo desde P136 hasta ese numero."""
+    def llenar(hasta):
+        from apps.auditorio.models import Asiento
+        from apps.catalogos.models import Estado, Pais
+        from apps.registros.models import AsistenteGeneral
+        from apps.registros.utils import clave_general, hash_token
+        pais = Pais.objects.get(iso2="MX")
+        estado = Estado.objects.get(pais=pais, nombre="Nuevo León")
+        filas = []
+        for asiento in Asiento.objects.filter(tipo=Asiento.Tipo.GENERAL, numero__lte=hasta):
+            n = asiento.numero
+            nombres, pat, mat = f"Demo{n}", "Relleno", "Prueba"
+            filas.append(AsistenteGeneral(
+                nombres=nombres, apellido_paterno=pat, apellido_materno=mat,
+                pais=pais, estado=estado, municipio=None,
+                clave_unica=clave_general(nombres, pat, mat, pais.pk, estado.pk, None),
+                asiento=asiento, folio=f"D-{n:05d}", token_hash=hash_token(f"demo{n}"),
+                es_demo=True))
+        AsistenteGeneral.objects.bulk_create(filas)
+    return llenar
