@@ -6,6 +6,8 @@ from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
 from django.template.loader import render_to_string
 
+from apps.auditoria.services import registrar
+
 logger = logging.getLogger("apps.registros")
 
 
@@ -33,6 +35,7 @@ def enviar_confirmacion(registro, token):
     except Exception:
         # El alta ya esta confirmada; el fallo solo se registra (folio, sin token ni correo).
         logger.exception("No se pudo enviar el correo de confirmacion (folio %s)", registro.folio)
+        registrar(None, "correo_fallido", registro.folio)
         return False
 
 

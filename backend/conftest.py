@@ -168,3 +168,37 @@ def vehiculo_factory(db, settings, tmp_path):
             datos["foto"] = ContentFile(_png_bytes(), name="foto.png")
         return Vehiculo.objects.create(**datos)
     return crear
+
+
+@pytest.fixture(autouse=True)
+def _limpiar_throttle():
+    """Los contadores de throttle viven en cache local; se reinician entre pruebas."""
+    from django.core.cache import cache
+    cache.clear()
+    yield
+
+
+@pytest.fixture
+def admin_factory(db):
+    """Crea un usuario administrador. rol: general | vehiculos | asientos."""
+    def crear(usuario, rol, contrasena="Prueba-123456"):
+        from django.contrib.auth import get_user_model
+        from django.contrib.auth.models import Group
+
+        from apps.cuentas.permisos import ROLES
+        user = get_user_model().objects.create_user(username=usuario, password=contrasena)
+        user.groups.add(Group.objects.get(name=ROLES[rol]))
+        return user
+    return crear
+
+
+@pytest.fixture
+def api_como(admin_factory):
+    """Fabrica rol -> APIClient con sesion iniciada (force_login)."""
+    from rest_framework.test import APIClient
+
+    def crear(rol):
+        cliente = APIClient()
+        cliente.force_login(admin_factory(f"admin_{rol}_{next(_contador)}", rol))
+        return cliente
+    return crear

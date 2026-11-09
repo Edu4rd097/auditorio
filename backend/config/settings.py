@@ -31,6 +31,8 @@ INSTALLED_APPS = [
     "apps.registros",
     "apps.documentos",
     "apps.vehiculos",
+    "apps.cuentas",
+    "apps.auditoria",
 ]
 
 MIDDLEWARE = [
@@ -111,6 +113,7 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_THROTTLE_RATES": {
         "registro": os.environ.get("THROTTLE_REGISTRO", "120/min"),
+        "login": os.environ.get("THROTTLE_LOGIN", "10/min"),
         "mi_asiento": os.environ.get("THROTTLE_MI_ASIENTO", "60/min"),
     },
 }
