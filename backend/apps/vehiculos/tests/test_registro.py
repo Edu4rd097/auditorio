@@ -69,12 +69,13 @@ def test_placas_duplicadas_otro_formato(api, foto_png):
     assert Vehiculo.objects.count() == 1
 
 
-def test_duplicado_por_carrera(api, foto_png, monkeypatch):
+def test_duplicado_por_carrera(api, foto_png, monkeypatch, settings):
     api.post(URL_V, {**VEH, "foto": foto_png()}, format="multipart")
     from django.db.models import QuerySet
     monkeypatch.setattr(QuerySet, "exists", lambda self: False)
     r = api.post(URL_V, {**VEH, "foto": foto_png()}, format="multipart")
     assert r.status_code == 409 and r.json()["codigo"] == "duplicado"
+    assert len(os.listdir(settings.MEDIA_ROOT / "vehiculos")) == 1
 
 
 @pytest.mark.parametrize("anio", [1949, date.today().year + 2])
@@ -135,3 +136,21 @@ def test_todos_obligatorios(api):
 def test_vehiculo_factory(vehiculo_factory):
     a, b = vehiculo_factory(), vehiculo_factory(marca="Otra")
     assert a.placas != b.placas and b.marca == "Otra" and a.foto.name.startswith("vehiculos/")
+
+
+def test_foto_bomba_de_descompresion_rechazada(api):
+    buf = io.BytesIO()
+    Image.new("1", (6000, 5000)).save(buf, format="PNG")
+    assert len(buf.getvalue()) < 5 * 1024 * 1024
+    bomba = SimpleUploadedFile("foto.png", buf.getvalue(), content_type="image/png")
+    r = api.post(URL_V, {**VEH, "foto": bomba}, format="multipart")
+    assert r.status_code == 400 and "foto" in r.json()
+
+
+def test_telefono_digitos_unicode_rechazados():
+    with pytest.raises(ValidationError):
+        normalizar_telefono("٨١١٢٣٤٥٦٧٨")
+
+
+def test_placas_no_pliegan_unicode():
+    assert normalizar_placas("ſABC12") == "ABC12"

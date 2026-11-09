@@ -1,3 +1,4 @@
+import warnings
 from datetime import date
 
 from django.core.exceptions import ValidationError as ErrorDjango
@@ -7,6 +8,7 @@ from rest_framework import serializers
 from .utils import normalizar_placas, normalizar_telefono
 
 MAX_FOTO = 5 * 1024 * 1024
+MAX_PIXELES_FOTO = 25_000_000
 FORMATOS = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
 MSG_FOTO = "La foto debe ser una imagen JPEG, PNG o WEBP válida."
 
@@ -43,9 +45,16 @@ class VehiculoSerializer(serializers.Serializer):
             raise serializers.ValidationError("La foto no debe pesar más de 5 MB.")
         try:
             archivo.seek(0)
-            imagen = Image.open(archivo)
-            formato = imagen.format
-            imagen.verify()
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", Image.DecompressionBombWarning)
+                imagen = Image.open(archivo)
+                formato = imagen.format
+                ancho, alto = imagen.size
+                if ancho * alto > MAX_PIXELES_FOTO:
+                    raise serializers.ValidationError(MSG_FOTO)
+                imagen.verify()
+        except serializers.ValidationError:
+            raise
         except Exception:
             raise serializers.ValidationError(MSG_FOTO)
         if formato not in FORMATOS:

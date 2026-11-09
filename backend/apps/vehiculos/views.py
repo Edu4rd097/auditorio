@@ -27,10 +27,14 @@ class VehiculoRegistroView(APIView):
         datos = serializer.validated_data
         if Vehiculo.objects.filter(placas=datos["placas"]).exists():
             return _duplicado()
+        vehiculo = None
         try:
             with transaction.atomic():
-                vehiculo = Vehiculo.objects.create(**datos)
+                vehiculo = Vehiculo(**datos)
+                vehiculo.save()
         except IntegrityError:
+            if vehiculo.foto:
+                vehiculo.foto.delete(save=False)
             return _duplicado()
         respuesta = Response({"placas": vehiculo.placas, "propietario": vehiculo.propietario},
                              status=status.HTTP_201_CREATED)

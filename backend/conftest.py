@@ -152,9 +152,11 @@ def foto_png():
 
 
 @pytest.fixture
-def vehiculo_factory(db):
+def vehiculo_factory(db, settings, tmp_path):
     """Crea un Vehiculo directo con una imagen real pequena. Acepta overrides."""
     from django.core.files.base import ContentFile
+
+    settings.MEDIA_ROOT = tmp_path
 
     def crear(**kwargs):
         from apps.vehiculos.models import Vehiculo
