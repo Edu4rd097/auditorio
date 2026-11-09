@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa del Auditorio</title>
+<style>
+  :root {
+    --bg: #14161c;
+    --panel: #1d2029;
+    --text: #e8e8ee;
+    --muted: #8a8fa3;
+    --stage: #7a2e3a;
+    --stage-edge: #b84a5c;
+    --seat: #2f6fb0;
+    --seat-hover: #4a90d9;
+    --seat-sel: #e0a526;
+    --aisle: #262a35;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between;
+    padding: 14px 24px;
+    background: rgba(29,32,41,.96);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid #2c303c;
+    box-shadow: 0 2px 12px rgba(0,0,0,.35);
+  }
+  .brand h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: .3px; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stat {
+    font-size: 12px; color: var(--muted);
+    background: var(--bg); border: 1px solid #2c303c;
+    border-radius: 999px; padding: 5px 12px;
+  }
+  .stat b { color: var(--text); }
+  .controls { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .controls label { font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .controls input[type=search] {
+    background: var(--bg); color: var(--text); border: 1px solid #3a3f4e;
+    border-radius: 6px; padding: 6px 10px; width: 120px; font-family: inherit;
+  }
+  .controls input[type=search]:focus { outline: none; border-color: var(--seat-hover); }
+  .controls input[type=range] { width: 110px; accent-color: var(--seat-hover); }
+  .infobar {
+    text-align: center; font-size: 13px; color: var(--muted);
+    padding: 8px 16px; background: #181a22; border-bottom: 1px solid #23262f;
+  }
+  #info { color: var(--seat-sel); font-weight: 600; }
+
+  .viewport { overflow: auto; padding: 24px 16px 48px; }
+  .hall {
+    width: max-content;
+    margin: 0 auto;
+    transform-origin: top center;
+  }
+
+  .stage {
+    position: relative;
+    height: 150px;
+    margin: 0 60px 36px;
+    background: linear-gradient(180deg, var(--stage-edge) 0%, var(--stage) 100%);
+    border-radius: 0 0 50% 50% / 0 0 70px 70px;
+    box-shadow: 0 10px 28px rgba(0,0,0,.55), inset 0 -3px 0 rgba(255,255,255,.08);
+  }
+  .stage-label {
+    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+    font-size: 13px; font-weight: 700; letter-spacing: 10px;
+    color: rgba(255,255,255,.55);
+  }
+  .stage-item {
+    position: absolute;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 6px;
+    font-weight: 700; color: #fff; letter-spacing: 2px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.35);
+    border: 1px solid rgba(255,255,255,.18);
+  }
+  .item-cafe {
+    left: 5%; top: 18px; width: 11%; height: 46px;
+    background: linear-gradient(180deg, #c08560, #9c6440);
+  }
+  .item-pulpito {
+    left: 50%; top: 18px; transform: translateX(-50%);
+    width: 20%; height: 56px;
+    background: linear-gradient(180deg, #19a9ee, #0786c9);
+    font-size: 18px;
+  }
+  .item-e1 {
+    left: 63%; top: 52px; width: 16%; height: 40px;
+    background: linear-gradient(180deg, #2fbf5a, #1e9a45);
+    font-size: 16px;
+  }
+
+  .row {
+    display: flex; align-items: center; gap: 0;
+    margin-bottom: 6px;
+  }
+  .row-label {
+    width: 60px; text-align: center;
+    font-size: 11px; color: var(--muted);
+    flex: none;
+  }
+  .set {
+    display: flex; gap: 2px;
+    padding: 3px;
+    border-radius: 6px;
+    background: rgba(255,255,255,.03);
+  }
+  .aisle { width: 28px; flex: none; align-self: stretch; background: var(--aisle); }
+
+  .seat {
+    width: 34px; height: 30px;
+    border: none; padding: 0;
+    background: var(--seat);
+    color: #fff;
+    font-size: 9px; font-weight: 600;
+    border-radius: 8px 8px 3px 3px;   /* respaldo arriba */
+    border-bottom: 4px solid rgba(0,0,0,.35); /* asiento */
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .seat:hover { background: var(--seat-hover); }
+  .seat.sel { background: var(--seat-sel); color: #222; }
+  .seat.hit { outline: 2px solid #fff; outline-offset: 1px; }
+
+  .set-heads { display: flex; margin: 0 0 8px; }
+  .set-head {
+    text-align: center; font-size: 12px; color: var(--muted);
+    font-weight: 600; letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Mapa del Auditorio</h1>
+    <p>Vista superior · distribución de asientos</p>
+  </div>
+  <div class="stats">
+    <span class="stat">Sets <b>5 × 25 = 125</b></span>
+    <span class="stat">Sillas por set <b>9</b></span>
+    <span class="stat">Total <b id="total"></b></span>
+  </div>
+  <div class="controls">
+    <label>Buscar <input type="search" id="search" placeholder="Ej. P537"></label>
+    <label>Zoom <input type="range" id="zoom" min="40" max="150" value="100"></label>
+  </div>
+</header>
+<div class="infobar"><span id="info">Haz clic en una silla para seleccionarla</span></div>
+
+<div class="viewport">
+  <div class="hall" id="hall">
+    <div class="stage">
+      <div class="stage-item item-cafe"></div>
+      <div class="stage-item item-pulpito">PÚLPITO</div>
+      <div class="stage-item item-e1">E1</div>
+      <div class="stage-label">ESCENARIO</div>
+    </div>
+    <div class="set-heads" id="setHeads"></div>
+    <div id="rows"></div>
+  </div>
+</div>
+
+<script>
+  const SETS_ANCHO = 5;   // sets a lo ancho
+  const SETS_LARGO = 25;  // filas de sets hacia atrás
+  const SILLAS_SET = 9;   // sillas por set
+
+  const rowsEl = document.getElementById('rows');
+  const headsEl = document.getElementById('setHeads');
+  const info = document.getElementById('info');
+  const seats = {};
+  let n = 0;
+
+  // Encabezados de columna (Set A..E)
+  const letras = 'ABCDE';
+  const spacer = () => { const d = document.createElement('div'); d.className = 'row-label'; return d; };
+  headsEl.appendChild(spacer());
+  for (let c = 0; c < SETS_ANCHO; c++) {
+    if (c) { const a = document.createElement('div'); a.className = 'aisle'; a.style.background = 'none'; headsEl.appendChild(a); }
+    const h = document.createElement('div');
+    h.className = 'set-head';
+    h.style.width = (SILLAS_SET * 34 + (SILLAS_SET - 1) * 2 + 6) + 'px';
+    h.textContent = 'Bloque ' + letras[c];
+    headsEl.appendChild(h);
+  }
+
+  // Numeración: de adelante (escenario) hacia atrás, de izquierda a derecha
+  for (let f = 1; f <= SETS_LARGO; f++) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const l1 = spacer(); l1.textContent = 'Fila ' + f; row.appendChild(l1);
+
+    for (let c = 0; c < SETS_ANCHO; c++) {
+      if (c) { const a = document.createElement('div'); a.className = 'aisle'; row.appendChild(a); }
+      const set = document.createElement('div');
+      set.className = 'set';
+      const setId = letras[c] + f;
+      set.title = 'Set ' + setId;
+      for (let s = 1; s <= SILLAS_SET; s++) {
+        n++;
+        const b = document.createElement('button');
+        b.className = 'seat';
+        b.textContent = 'P' + n;
+        b.dataset.p = n;
+        b.dataset.info = `P${n} — Set ${setId} (Bloque ${letras[c]}, Fila ${f}, silla ${s} de ${SILLAS_SET})`;
+        b.title = b.dataset.info;
+        set.appendChild(b);
+        seats[n] = b;
+      }
+      row.appendChild(set);
+    }
+
+    const l2 = spacer(); l2.textContent = 'Fila ' + f; row.appendChild(l2);
+    rowsEl.appendChild(row);
+  }
+  document.getElementById('total').textContent = n + ' sillas (P1–P' + n + ')';
+
+  // Selección
+  rowsEl.addEventListener('click', e => {
+    const b = e.target.closest('.seat');
+    if (!b) return;
+    b.classList.toggle('sel');
+    info.textContent = b.dataset.info + (b.classList.contains('sel') ? ' ✔' : '');
+  });
+
+  // Búsqueda
+  let hit = null;
+  document.getElementById('search').addEventListener('input', e => {
+    if (hit) hit.classList.remove('hit');
+    const num = parseInt(e.target.value.replace(/\D/g, ''), 10);
+    hit = seats[num] || null;
+    if (hit) {
+      hit.classList.add('hit');
+      hit.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+      info.textContent = hit.dataset.info;
+    }
+  });
+
+  // Zoom
+  const hall = document.getElementById('hall');
+  document.getElementById('zoom').addEventListener('input', e => {
+    hall.style.zoom = e.target.value / 100;
+  });
+</script>
+</body>
+</html>
