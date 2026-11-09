@@ -1,12 +1,12 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Observable } from 'rxjs';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { RegistroGeneralEntrada, RespuestaRegistro } from '../../core/modelos';
 import { ModalConfirmacionComponent } from '../../shared/modal-confirmacion/modal-confirmacion.component';
 import { ProcedenciaComponent, ValorProcedencia } from '../../shared/procedencia/procedencia.component';
-import { MENSAJE_SIN_CONEXION, textoRequerido, traducirError } from '../errores-registro';
-
-const CAMPOS = ['nombres', 'apellido_paterno', 'apellido_materno', 'pais', 'estado', 'municipio'];
+import { textoRequerido } from '../errores-registro';
+import { RegistroBase } from '../registro-base';
 
 @Component({
   selector: 'app-registro-general',
@@ -53,7 +53,7 @@ const CAMPOS = ['nombres', 'apellido_paterno', 'apellido_materno', 'pais', 'esta
     }
   `,
 })
-export class RegistroGeneralComponent {
+export class RegistroGeneralComponent extends RegistroBase<RegistroGeneralEntrada> {
   private readonly api = inject(ApiService);
 
   protected readonly campos = [
@@ -69,10 +69,7 @@ export class RegistroGeneralComponent {
     procedencia: new FormControl<ValorProcedencia>({ pais: null }, { nonNullable: true }),
   });
 
-  protected readonly enviando = signal(false);
-  protected readonly alerta = signal('');
-  protected readonly respuesta = signal<RespuestaRegistro | null>(null);
-  protected readonly erroresServidor = signal<Record<string, string>>({});
+  protected readonly camposServidor = ['nombres', 'apellido_paterno', 'apellido_materno', 'pais', 'estado', 'municipio'];
 
   protected mensaje(nombre: string): string {
     const servidor = this.erroresServidor()[nombre];
@@ -82,18 +79,7 @@ export class RegistroGeneralComponent {
     return c.errors['maxlength'] ? 'Máximo 120 caracteres.' : 'Este campo es obligatorio.';
   }
 
-  protected enviar(): void {
-    if (this.enviando()) return;
-    this.alerta.set('');
-    this.erroresServidor.set({});
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      this.alerta.set(MENSAJE_SIN_CONEXION);
-      return;
-    }
+  protected construirDatos(): RegistroGeneralEntrada {
     const v = this.form.getRawValue();
     const datos: RegistroGeneralEntrada = {
       nombres: v.nombres.trim(),
@@ -105,30 +91,14 @@ export class RegistroGeneralComponent {
       datos.estado = v.procedencia.estado;
       datos.municipio = v.procedencia.municipio;
     }
-    this.enviando.set(true);
-    this.api.registrarGeneral(datos).subscribe({
-      next: (r) => {
-        this.enviando.set(false);
-        this.respuesta.set(r);
-      },
-      error: (err) => {
-        this.enviando.set(false);
-        const t = traducirError(err, CAMPOS);
-        this.erroresServidor.set(t.campos);
-        this.alerta.set(t.alerta);
-      },
-    });
+    return datos;
   }
 
-  protected cerrarModal(): void {
-    this.respuesta.set(null);
-    this.alerta.set('');
-    this.erroresServidor.set({});
-    this.form.reset({
-      nombres: '',
-      apellido_paterno: '',
-      apellido_materno: '',
-      procedencia: { pais: null },
-    });
+  protected llamarApi(datos: RegistroGeneralEntrada): Observable<RespuestaRegistro> {
+    return this.api.registrarGeneral(datos);
+  }
+
+  protected valoresIniciales() {
+    return { nombres: '', apellido_paterno: '', apellido_materno: '', procedencia: { pais: null } };
   }
 }

@@ -1,12 +1,12 @@
-import { Component, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { RegistroEspecialEntrada, RespuestaRegistro } from '../../core/modelos';
 import { ModalConfirmacionComponent } from '../../shared/modal-confirmacion/modal-confirmacion.component';
 import { ProcedenciaComponent, ValorProcedencia } from '../../shared/procedencia/procedencia.component';
-import { MENSAJE_SIN_CONEXION, textoRequerido, traducirError } from '../errores-registro';
-
-const CAMPOS = ['nombre_completo', 'correo', 'pais', 'estado'];
+import { correoValido, textoRequerido } from '../errores-registro';
+import { RegistroBase } from '../registro-base';
 
 @Component({
   selector: 'app-registro-especial',
@@ -65,22 +65,16 @@ const CAMPOS = ['nombre_completo', 'correo', 'pais', 'estado'];
     }
   `,
 })
-export class RegistroEspecialComponent {
+export class RegistroEspecialComponent extends RegistroBase<RegistroEspecialEntrada> {
   private readonly api = inject(ApiService);
 
   readonly form = new FormGroup({
     nombre_completo: new FormControl('', { nonNullable: true, validators: [textoRequerido(160)] }),
-    correo: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.email, Validators.maxLength(254)],
-    }),
+    correo: new FormControl('', { nonNullable: true, validators: [correoValido(254)] }),
     procedencia: new FormControl<ValorProcedencia>({ pais: null }, { nonNullable: true }),
   });
 
-  protected readonly enviando = signal(false);
-  protected readonly alerta = signal('');
-  protected readonly respuesta = signal<RespuestaRegistro | null>(null);
-  protected readonly erroresServidor = signal<Record<string, string>>({});
+  protected readonly camposServidor = ['nombre_completo', 'correo', 'pais', 'estado'];
 
   protected mensaje(nombre: 'nombre_completo' | 'correo'): string {
     const servidor = this.erroresServidor()[nombre];
@@ -92,18 +86,7 @@ export class RegistroEspecialComponent {
     return nombre === 'correo' ? 'Máximo 254 caracteres.' : 'Máximo 160 caracteres.';
   }
 
-  protected enviar(): void {
-    if (this.enviando()) return;
-    this.alerta.set('');
-    this.erroresServidor.set({});
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      this.alerta.set(MENSAJE_SIN_CONEXION);
-      return;
-    }
+  protected construirDatos(): RegistroEspecialEntrada {
     const v = this.form.getRawValue();
     const datos: RegistroEspecialEntrada = {
       nombre_completo: v.nombre_completo.trim(),
@@ -111,25 +94,14 @@ export class RegistroEspecialComponent {
       pais: v.procedencia.pais as number,
     };
     if (v.procedencia.estado != null) datos.estado = v.procedencia.estado;
-    this.enviando.set(true);
-    this.api.registrarEspecial(datos).subscribe({
-      next: (r) => {
-        this.enviando.set(false);
-        this.respuesta.set(r);
-      },
-      error: (err) => {
-        this.enviando.set(false);
-        const t = traducirError(err, CAMPOS);
-        this.erroresServidor.set(t.campos);
-        this.alerta.set(t.alerta);
-      },
-    });
+    return datos;
   }
 
-  protected cerrarModal(): void {
-    this.respuesta.set(null);
-    this.alerta.set('');
-    this.erroresServidor.set({});
-    this.form.reset({ nombre_completo: '', correo: '', procedencia: { pais: null } });
+  protected llamarApi(datos: RegistroEspecialEntrada): Observable<RespuestaRegistro> {
+    return this.api.registrarEspecial(datos);
+  }
+
+  protected valoresIniciales() {
+    return { nombre_completo: '', correo: '', procedencia: { pais: null } };
   }
 }

@@ -137,4 +137,23 @@ describe('RegistroGeneralComponent', () => {
       pais: 3,
     });
   });
+
+  it('un 400 sin campos conocidos muestra el aviso generico', () => {
+    llenarNombres();
+    elegir('pais', 3);
+    enviar();
+    http.expectOne('/api/registros/general/').flush('malo', { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+    expect(el.querySelector('.alerta')!.textContent).toContain('Revisa los datos e intenta de nuevo.');
+  });
+
+  it('no reenvia mientras el modal esta abierto', () => {
+    llenarNombres();
+    elegir('pais', 3);
+    enviar();
+    http.expectOne('/api/registros/general/').flush(RESPUESTA, { status: 201, statusText: 'Created' });
+    fixture.detectChanges();
+    enviar();
+    http.expectNone('/api/registros/general/');
+  });
 });

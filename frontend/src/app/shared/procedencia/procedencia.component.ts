@@ -40,6 +40,7 @@ const porNombre = (a: { nombre: string }, b: { nombre: string }) => a.nombre.loc
         placeholder="Escribe para filtrar la lista"
         [value]="filtro()"
         (input)="filtro.set($any($event.target).value)"
+        [disabled]="deshabilitado()"
       />
     </div>
     <div class="campo">
@@ -49,13 +50,14 @@ const porNombre = (a: { nombre: string }, b: { nombre: string }) => a.nombre.loc
         name="pais"
         [attr.aria-describedby]="errores()?.pais ? 'error-pais' : null"
         (change)="elegirPais($any($event.target).value)"
-        (blur)="tocar()"
+        (blur)="tocar()" [disabled]="deshabilitado()"
       >
         <option value="" [selected]="paisId() === null">Selecciona un país</option>
         @for (p of paisesVisibles(); track p.id) {
           <option [value]="p.id" [selected]="p.id === paisId()">{{ p.nombre }}</option>
         }
       </select>
+@if (errorPaises()) {        <div class="error" role="alert">No se pudo cargar la lista. <button type="button" class="secundario" (click)="cargarPaises()">Reintentar</button></div>      }
       @if (errores()?.pais) {
         <div class="error" id="error-pais">{{ errores()?.pais }}</div>
       }
@@ -69,13 +71,14 @@ const porNombre = (a: { nombre: string }, b: { nombre: string }) => a.nombre.loc
           name="estado"
           [attr.aria-describedby]="errores()?.estado ? 'error-estado' : null"
           (change)="elegirEstado($any($event.target).value)"
-          (blur)="tocar()"
+          (blur)="tocar()" [disabled]="deshabilitado()"
         >
           <option value="" [selected]="estadoId() === null">Selecciona un estado</option>
           @for (e of estados(); track e.id) {
             <option [value]="e.id" [selected]="e.id === estadoId()">{{ e.nombre }}</option>
           }
         </select>
+@if (errorEstados()) {          <div class="error" role="alert">No se pudo cargar la lista. <button type="button" class="secundario" (click)="cargarEstados()">Reintentar</button></div>        }
         @if (errores()?.estado) {
           <div class="error" id="error-estado">{{ errores()?.estado }}</div>
         }
@@ -89,13 +92,14 @@ const porNombre = (a: { nombre: string }, b: { nombre: string }) => a.nombre.loc
             name="municipio"
             [attr.aria-describedby]="errores()?.municipio ? 'error-municipio' : null"
             (change)="elegirMunicipio($any($event.target).value)"
-            (blur)="tocar()"
+            (blur)="tocar()" [disabled]="deshabilitado()"
           >
             <option value="" [selected]="municipioId() === null">Selecciona un municipio</option>
             @for (m of municipios(); track m.id) {
               <option [value]="m.id" [selected]="m.id === municipioId()">{{ m.nombre }}</option>
             }
           </select>
+@if (errorMunicipios()) {            <div class="error" role="alert">No se pudo cargar la lista. <button type="button" class="secundario" (click)="cargarMunicipios(estadoId()!)">Reintentar</button></div>          }
           @if (errores()?.municipio) {
             <div class="error" id="error-municipio">{{ errores()?.municipio }}</div>
           }
@@ -134,13 +138,30 @@ export class ProcedenciaComponent implements ControlValueAccessor, Validator {
   private onValidatorChange: () => void = () => undefined;
   private estadosCargados = false;
 
+  protected readonly deshabilitado = signal(false);
+  protected readonly errorPaises = signal(false);
+  protected readonly errorEstados = signal(false);
+  protected readonly errorMunicipios = signal(false);
+
   constructor() {
-    this.api.paises().subscribe((lista) => {
-      const mx = lista.filter((p) => p.iso2 === 'MX');
-      const resto = lista.filter((p) => p.iso2 !== 'MX').sort(porNombre);
-      this.paises.set([...mx, ...resto]);
-      this.onValidatorChange();
+    this.cargarPaises();
+  }
+
+  protected cargarPaises(): void {
+    this.errorPaises.set(false);
+    this.api.paises().subscribe({
+      next: (lista) => {
+        const mx = lista.filter((p) => p.iso2 === 'MX');
+        const resto = lista.filter((p) => p.iso2 !== 'MX').sort(porNombre);
+        this.paises.set([...mx, ...resto]);
+        this.onValidatorChange();
+      },
+      error: () => this.errorPaises.set(true),
     });
+  }
+
+  setDisabledState(deshabilitado: boolean): void {
+    this.deshabilitado.set(deshabilitado);
   }
 
   // ControlValueAccessor
@@ -149,6 +170,7 @@ export class ProcedenciaComponent implements ControlValueAccessor, Validator {
     this.estadoId.set(valor?.estado ?? null);
     this.municipioId.set(valor?.municipio ?? null);
     this.municipios.set([]);
+    this.errorMunicipios.set(false);
     if (!valor?.pais) this.filtro.set('');
     if (valor?.estado) this.cargarMunicipios(valor.estado);
     if (valor?.estado || valor?.pais) this.cargarEstados();
@@ -187,6 +209,7 @@ export class ProcedenciaComponent implements ControlValueAccessor, Validator {
     this.estadoId.set(null);
     this.municipioId.set(null);
     this.municipios.set([]);
+    this.errorMunicipios.set(false);
     if (this.esMexico()) this.cargarEstados();
     this.emitir();
   }
@@ -196,6 +219,7 @@ export class ProcedenciaComponent implements ControlValueAccessor, Validator {
     this.estadoId.set(id);
     this.municipioId.set(null);
     this.municipios.set([]);
+    this.errorMunicipios.set(false);
     if (id !== null && this.nivel() === 'municipio') this.cargarMunicipios(id);
     this.emitir();
   }
@@ -206,7 +230,6 @@ export class ProcedenciaComponent implements ControlValueAccessor, Validator {
   }
 
   private emitir(): void {
-    this.onTouched();
     this.onChange({
       pais: this.paisId(),
       estado: this.estadoId(),
@@ -214,19 +237,29 @@ export class ProcedenciaComponent implements ControlValueAccessor, Validator {
     });
   }
 
-  private cargarEstados(): void {
+  protected cargarEstados(): void {
     if (this.estadosCargados) return;
     this.estadosCargados = true;
+    this.errorEstados.set(false);
     this.api.estados().subscribe({
       next: (lista) => this.estados.set([...lista].sort(porNombre)),
-      error: () => (this.estadosCargados = false),
+      error: () => {
+        this.estadosCargados = false;
+        this.errorEstados.set(true);
+      },
     });
   }
 
-  private cargarMunicipios(estadoId: number): void {
-    this.api.municipios(estadoId).subscribe((lista) => {
-      if (this.estadoId() !== estadoId) return;
-      this.municipios.set([...lista].sort(porNombre));
+  protected cargarMunicipios(estadoId: number): void {
+    this.errorMunicipios.set(false);
+    this.api.municipios(estadoId).subscribe({
+      next: (lista) => {
+        if (this.estadoId() !== estadoId) return;
+        this.municipios.set([...lista].sort(porNombre));
+      },
+      error: () => {
+        if (this.estadoId() === estadoId) this.errorMunicipios.set(true);
+      },
     });
   }
 }

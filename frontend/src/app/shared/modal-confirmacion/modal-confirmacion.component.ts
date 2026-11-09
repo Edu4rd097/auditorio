@@ -7,7 +7,7 @@ import { RespuestaRegistro } from '../../core/modelos';
   selector: 'app-modal-confirmacion',
   imports: [RouterLink],
   template: `
-    <div class="fondo" (click)="cerrar.emit()"></div>
+    <div class="fondo"></div>
     <div
       #dialogo
       class="dialogo"
@@ -102,6 +102,29 @@ export class ModalConfirmacionComponent implements AfterViewInit, OnDestroy {
   @HostListener('document:keydown.escape')
   protected alEscape(): void {
     this.cerrar.emit();
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  protected alTab(e: KeyboardEvent): void {
+    if (e.key !== 'Tab') return;
+    const dialogo = this.dialogo().nativeElement;
+    const f = Array.from(
+      dialogo.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled])'),
+    );
+    if (!f.length) return;
+    const primero = f[0];
+    const ultimo = f[f.length - 1];
+    const activo = document.activeElement;
+    if (!dialogo.contains(activo) || activo === dialogo) {
+      e.preventDefault();
+      (e.shiftKey ? ultimo : primero).focus();
+    } else if (e.shiftKey && activo === primero) {
+      e.preventDefault();
+      ultimo.focus();
+    } else if (!e.shiftKey && activo === ultimo) {
+      e.preventDefault();
+      primero.focus();
+    }
   }
 
   protected async copiar(): Promise<void> {

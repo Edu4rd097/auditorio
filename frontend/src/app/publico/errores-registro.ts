@@ -1,7 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { AbstractControl, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 
 export const MENSAJE_SIN_CONEXION = 'Sin conexión. Tu registro no se guardó.';
+
+export const MENSAJE_REVISAR = 'Revisa los datos e intenta de nuevo.';
 
 export interface ErrorTraducido {
   /** Mensajes por campo (primer mensaje de cada uno). */
@@ -16,6 +18,16 @@ export function textoRequerido(max: number): ValidatorFn {
     const v = String(c.value ?? '').trim();
     if (!v) return { required: true };
     return v.length > max ? { maxlength: true } : null;
+  };
+}
+
+/** Correo: se valida sin espacios en los extremos. */
+export function correoValido(max: number): ValidatorFn {
+  return (c: AbstractControl): ValidationErrors | null => {
+    const v = String(c.value ?? '').trim();
+    if (!v) return { required: true };
+    if (v.length > max) return { maxlength: true };
+    return Validators.email({ value: v } as AbstractControl);
   };
 }
 
@@ -36,8 +48,10 @@ export function traducirError(err: unknown, camposConocidos: string[]): ErrorTra
       if (camposConocidos.includes(clave)) campos[clave] = mensaje;
       else otros.push(mensaje);
     }
-    return { campos, alerta: otros.join(' ') };
+    const alerta = otros.join(' ') || (Object.keys(campos).length ? '' : MENSAJE_REVISAR);
+    return { campos, alerta };
   }
+  if (err.status === 400) return { campos, alerta: MENSAJE_REVISAR };
   if ((err.status === 409 || err.status === 503) && cuerpo && typeof cuerpo['detalle'] === 'string') {
     return { campos, alerta: cuerpo['detalle'] };
   }

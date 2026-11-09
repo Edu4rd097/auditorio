@@ -96,4 +96,35 @@ describe('ProcedenciaComponent', () => {
   it('sin pais es invalido con paisRequerido', () => {
     expect(host.control.errors).toEqual({ paisRequerido: true });
   });
+
+  it('si falla la carga de paises muestra el aviso y Reintentar vuelve a pedir', () => {
+    const f2 = TestBed.createComponent(HostComponent);
+    f2.detectChanges();
+    http.expectOne('/api/catalogos/paises/').flush('x', { status: 500, statusText: 'Error' });
+    f2.detectChanges();
+    const e2 = f2.nativeElement as HTMLElement;
+    expect(e2.textContent).toContain('No se pudo cargar la lista.');
+    (Array.from(e2.querySelectorAll('button')).find((b) => b.textContent!.includes('Reintentar')) as HTMLButtonElement).click();
+    http.expectOne('/api/catalogos/paises/').flush(PAISES);
+    f2.detectChanges();
+    expect(e2.textContent).not.toContain('No se pudo cargar la lista.');
+    expect(e2.querySelectorAll('select[name="pais"] option').length).toBe(4);
+  });
+
+  it('si falla la carga de estados muestra el aviso y Reintentar vuelve a pedir', () => {
+    elegir('pais', 1);
+    http.expectOne('/api/catalogos/estados/').flush('x', { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+    expect(el.textContent).toContain('No se pudo cargar la lista.');
+    (Array.from(el.querySelectorAll('button')).find((b) => b.textContent!.includes('Reintentar')) as HTMLButtonElement).click();
+    http.expectOne('/api/catalogos/estados/').flush([{ id: 10, nombre: 'Nuevo León' }]);
+    fixture.detectChanges();
+    expect(el.textContent).not.toContain('No se pudo cargar la lista.');
+  });
+
+  it('setDisabledState deshabilita los selects', () => {
+    host.control.disable();
+    fixture.detectChanges();
+    expect((el.querySelector('select[name="pais"]') as HTMLSelectElement).disabled).toBe(true);
+  });
 });

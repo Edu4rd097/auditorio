@@ -58,4 +58,12 @@ describe('RegistroEspecialComponent', () => {
       estado: 10,
     });
   });
+
+  it('el correo con espacios al final es valido y se envia recortado', () => {
+    comp.form.patchValue({ nombre_completo: 'Luis Gomez', correo: 'luis@example.com  ' });
+    elegir('pais', 3);
+    expect(comp.form.valid).toBe(true);
+    (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    expect(http.expectOne('/api/registros/especial/').request.body.correo).toBe('luis@example.com');
+  });
 });
