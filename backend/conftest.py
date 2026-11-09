@@ -130,3 +130,39 @@ def pais_es(db):
 def nl(mx):
     from apps.catalogos.models import Estado
     return Estado.objects.get(pais=mx, nombre="Nuevo León")
+
+
+def _png_bytes(color=(200, 30, 30)):
+    import io
+
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (4, 4), color).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+@pytest.fixture
+def foto_png():
+    """Fabrica que devuelve un SimpleUploadedFile nuevo con un PNG real diminuto."""
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    def crear(nombre="foto.png"):
+        return SimpleUploadedFile(nombre, _png_bytes(), content_type="image/png")
+    return crear
+
+
+@pytest.fixture
+def vehiculo_factory(db):
+    """Crea un Vehiculo directo con una imagen real pequena. Acepta overrides."""
+    from django.core.files.base import ContentFile
+
+    def crear(**kwargs):
+        from apps.vehiculos.models import Vehiculo
+        n = next(_contador)
+        datos = dict(propietario=f"Propietario {n}", marca="Marca", modelo="Modelo", anio=2020,
+                     placas=f"TST{n:05d}", telefono="+528112345678")
+        datos.update(kwargs)
+        if "foto" not in datos:
+            datos["foto"] = ContentFile(_png_bytes(), name="foto.png")
+        return Vehiculo.objects.create(**datos)
+    return crear
