@@ -1,7 +1,11 @@
 # Configuracion comun de pytest.
 import itertools
+import os
 
 import pytest
+
+# Las pruebas no dependen del .env local: clave real para que settings no exija nada mas.
+os.environ.setdefault("DJANGO_SECRET_KEY", "clave-solo-para-pruebas-" + "x" * 40)
 
 _contador = itertools.count(1)
 
