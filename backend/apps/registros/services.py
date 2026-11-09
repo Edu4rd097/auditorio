@@ -8,7 +8,7 @@ from .utils import clave_general, nuevo_folio, nuevo_token
 
 MAX_INTENTOS = 5
 
-__all__ = ["CupoLleno", "RegistroDuplicado", "registrar_general", "registrar_especial", "primer_libre"]
+__all__ = ["CupoLleno", "RegistroDuplicado", "AsignacionOcupada", "registrar_general", "registrar_especial", "primer_libre"]
 
 
 class CupoLleno(Exception):
@@ -17,6 +17,10 @@ class CupoLleno(Exception):
 
 class RegistroDuplicado(Exception):
     """Ya existe un registro con la misma identidad (clave unica o correo)."""
+
+
+class AsignacionOcupada(Exception):
+    """Los asientos candidatos fueron tomados por otros registros tras varios reintentos."""
 
 
 def primer_libre(tipo):
@@ -81,7 +85,7 @@ def _registrar(modelo, tipo, prefijo, datos, es_demo, es_duplicado):
                     pass  # otro registro gano el asiento; se reintenta con el siguiente libre
                 else:
                     raise
-    raise RuntimeError("No fue posible asignar un asiento tras varios intentos.")
+    raise AsignacionOcupada()
 
 
 def registrar_general(datos, es_demo=False):

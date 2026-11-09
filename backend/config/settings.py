@@ -73,6 +73,10 @@ if _url_bd.startswith("sqlite:///") and not _url_bd.startswith("sqlite:////"):
         "sqlite:///" + str(BASE_DIR / _url_bd[len("sqlite:///"):])
     )
 
+if DATABASES["default"]["ENGINE"].endswith("sqlite3"):
+    DATABASES["default"].setdefault("OPTIONS", {}).update(
+        {"transaction_mode": "IMMEDIATE", "timeout": 20})
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},

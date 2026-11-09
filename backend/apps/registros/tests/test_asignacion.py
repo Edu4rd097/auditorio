@@ -77,3 +77,11 @@ def test_regenera_folio_si_colisiona(db, datos_general, general_factory, monkeyp
     monkeypatch.setattr(services, "nuevo_folio", lambda prefijo: next(folios))
     reg, _ = registrar_general(datos_general("Ana"))
     assert reg.folio == "G-NUEVO2"
+
+
+def test_asignacion_ocupada_tras_agotar_reintentos(db, datos_general, general_factory, monkeypatch):
+    ocupado = Asiento.objects.get(numero=136)
+    general_factory(asiento=ocupado)
+    monkeypatch.setattr(services, "primer_libre", lambda tipo: ocupado)
+    with pytest.raises(services.AsignacionOcupada):
+        registrar_general(datos_general("Ana"))
