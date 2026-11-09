@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     # Apps del proyecto (agregar aqui): "apps.<app>"
     "apps.catalogos",
     "apps.auditorio",
+    "apps.registros",
 ]
 
 MIDDLEWARE = [
