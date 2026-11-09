@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<body style="font-family: Arial, sans-serif; color: #222; background: #fff;">
+  <p>Hola {{ registro.nombre_completo }},</p>
+  <p>Tu registro para <strong>{{ evento_nombre }}</strong> fue confirmado.</p>
+  <p>
+    Evento: {{ evento_nombre }}<br>
+    Fecha: {{ evento_fecha }}<br>
+    Lugar: {{ evento_lugar }}
+  </p>
+  <table style="border-collapse: collapse;">
+    <tr><td style="padding: 4px 12px 4px 0;">Tu asiento</td><td><strong>{{ asiento.etiqueta }}</strong></td></tr>
+    <tr><td style="padding: 4px 12px 4px 0;">Bloque</td><td>{{ asiento.bloque }}</td></tr>
+    <tr><td style="padding: 4px 12px 4px 0;">Fila</td><td>{{ asiento.fila }}</td></tr>
+    <tr><td style="padding: 4px 12px 4px 0;">Folio</td><td>{{ registro.folio }}</td></tr>
+  </table>
+  <p>Consulta tu asiento en cualquier momento con este enlace personal:<br>
+    <a href="{{ url_privada }}" style="color: #1f4e8c;">{{ url_privada }}</a></p>
+  <p style="color: #666;">Conserva este enlace y no lo compartas: da acceso a tu asiento.</p>
+</body>
+</html>

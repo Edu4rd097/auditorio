@@ -106,3 +106,27 @@ def llenar_generales(db):
                 es_demo=True))
         AsistenteGeneral.objects.bulk_create(filas)
     return llenar
+
+
+@pytest.fixture
+def api():
+    from rest_framework.test import APIClient
+    return APIClient()
+
+
+@pytest.fixture
+def mx(db):
+    from apps.catalogos.models import Pais
+    return Pais.objects.get(iso2="MX")
+
+
+@pytest.fixture
+def pais_es(db):
+    from apps.catalogos.models import Pais
+    return Pais.objects.get(iso2="ES")
+
+
+@pytest.fixture
+def nl(mx):
+    from apps.catalogos.models import Estado
+    return Estado.objects.get(pais=mx, nombre="Nuevo León")

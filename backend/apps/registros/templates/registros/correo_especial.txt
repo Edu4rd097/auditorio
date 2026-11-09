@@ -1,0 +1,18 @@
+{% autoescape off %}Hola {{ registro.nombre_completo }},
+
+Tu registro para {{ evento_nombre }} fue confirmado.
+
+Evento: {{ evento_nombre }}
+Fecha: {{ evento_fecha }}
+Lugar: {{ evento_lugar }}
+
+Tu asiento: {{ asiento.etiqueta }}
+Bloque: {{ asiento.bloque }}
+Fila: {{ asiento.fila }}
+Folio: {{ registro.folio }}
+
+Consulta tu asiento en cualquier momento con este enlace personal:
+{{ url_privada }}
+
+Conserva este enlace y no lo compartas: da acceso a tu asiento.
+{% endautoescape %}

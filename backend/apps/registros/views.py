@@ -7,8 +7,16 @@ from rest_framework.views import APIView
 
 from apps.auditorio.serializers import datos_asiento
 
-from .serializers import RegistroGeneralSerializer
-from .services import AsignacionOcupada, CupoLleno, RegistroDuplicado, registrar_general
+from .correo import programar_confirmacion
+from .models import AsistenteGeneral
+from .serializers import RegistroEspecialSerializer, RegistroGeneralSerializer
+from .services import (
+    AsignacionOcupada,
+    CupoLleno,
+    RegistroDuplicado,
+    registrar_especial,
+    registrar_general,
+)
 
 
 def respuesta_registro(registro, token):
@@ -16,7 +24,7 @@ def respuesta_registro(registro, token):
     return {
         "folio": registro.folio,
         "nombre_completo": registro.nombre_completo,
-        "tipo": "GENERAL",
+        "tipo": "GENERAL" if isinstance(registro, AsistenteGeneral) else "ESPECIAL",
         "asiento": datos_asiento(registro.asiento),
         "token": token,
         "url_privada": f"{settings.URL_PUBLICA_FRONTEND}/mi-asiento/{token}",
@@ -27,17 +35,26 @@ def _error(codigo, detalle, http):
     return Response({"codigo": codigo, "detalle": detalle}, status=http)
 
 
-class RegistroGeneralView(APIView):
+class RegistroBaseView(APIView):
+    """Alta publica: valida, registra, traduce errores de negocio y responde sin cache."""
+
     authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "registro"
+    serializer_class = None
+
+    def registrar(self, datos):
+        raise NotImplementedError
+
+    def despues_de_registrar(self, registro, token):
+        """Gancho posterior al alta (por ejemplo, enviar correo)."""
 
     def post(self, request):
-        serializer = RegistroGeneralSerializer(data=request.data)
+        serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
-            registro, token = registrar_general(serializer.validated_data)
+            registro, token = self.registrar(serializer.validated_data)
         except RegistroDuplicado:
             return _error("duplicado", "Ya existe un registro con estos datos.",
                           status.HTTP_409_CONFLICT)
@@ -47,4 +64,24 @@ class RegistroGeneralView(APIView):
         except AsignacionOcupada:
             return _error("reintentar", "Hay muchos registros en este momento. Intenta de nuevo.",
                           status.HTTP_503_SERVICE_UNAVAILABLE)
-        return Response(respuesta_registro(registro, token), status=status.HTTP_201_CREATED)
+        self.despues_de_registrar(registro, token)
+        respuesta = Response(respuesta_registro(registro, token), status=status.HTTP_201_CREATED)
+        respuesta["Cache-Control"] = "no-store"
+        return respuesta
+
+
+class RegistroGeneralView(RegistroBaseView):
+    serializer_class = RegistroGeneralSerializer
+
+    def registrar(self, datos):
+        return registrar_general(datos)
+
+
+class RegistroEspecialView(RegistroBaseView):
+    serializer_class = RegistroEspecialSerializer
+
+    def registrar(self, datos):
+        return registrar_especial(datos)
+
+    def despues_de_registrar(self, registro, token):
+        programar_confirmacion(registro, token)

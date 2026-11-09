@@ -1,30 +1,9 @@
 import pytest
-from rest_framework.test import APIClient
 
-from apps.catalogos.models import Estado, Municipio, Pais
+from apps.catalogos.models import Municipio
 
 URL = "/api/registros/general/"
 BASE = {"nombres": "Ana", "apellido_paterno": "Perez", "apellido_materno": "Lopez"}
-
-
-@pytest.fixture
-def api():
-    return APIClient()
-
-
-@pytest.fixture
-def mx(db):
-    return Pais.objects.get(iso2="MX")
-
-
-@pytest.fixture
-def pais_es(db):
-    return Pais.objects.get(iso2="ES")
-
-
-@pytest.fixture
-def nl(mx):
-    return Estado.objects.get(pais=mx, nombre="Nuevo León")
 
 
 @pytest.fixture
