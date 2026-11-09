@@ -36,7 +36,9 @@ def test_datos_consistentes(cargar):
     cargar(vehiculos=3)
     claves = list(AsistenteGeneral.objects.values_list("clave_unica", flat=True))
     assert all(claves) and len(set(claves)) == 990
-    assert all(a.es_demo for a in AsistenteGeneral.objects.all()[:50])
+    assert not AsistenteGeneral.objects.filter(es_demo=False).exists()
+    assert not UsuarioEspecial.objects.filter(es_demo=False).exists()
+    assert not Vehiculo.objects.filter(es_demo=False).exists()
     assert UsuarioEspecial.objects.filter(correo="demo.1@ejemplo.test").exists()
     mx = AsistenteGeneral.objects.filter(pais__iso2="MX").count()
     assert 600 < mx < 780
@@ -46,13 +48,17 @@ def test_datos_consistentes(cargar):
     assert v.foto.width == 640 and v.foto.height == 400
 
 
+def _huella():
+    return (list(AsistenteGeneral.objects.order_by("asiento_id").values_list("clave_unica", flat=True)),
+            list(Vehiculo.objects.order_by("id").values_list("placas", flat=True)))
+
+
 def test_deterministico(cargar):
-    cargar(vehiculos=0, semilla=7)
-    a = list(AsistenteGeneral.objects.order_by("asiento_id").values_list("clave_unica", flat=True)[:20])
+    cargar(vehiculos=4, semilla=7)
+    a = _huella()
     call_command("demo_borrar")
-    cargar(vehiculos=0, semilla=7)
-    b = list(AsistenteGeneral.objects.order_by("asiento_id").values_list("clave_unica", flat=True)[:20])
-    assert a == b
+    cargar(vehiculos=4, semilla=7)
+    assert a == _huella() and len(a[0]) == 990 and len(a[1]) == 4
 
 
 def test_credenciales(cargar, capsys):
@@ -101,3 +107,48 @@ def test_borrar_bloqueado_sin_debug(db, settings):
     with pytest.raises(CommandError):
         call_command("demo_borrar")
     call_command("demo_borrar", forzar=True)
+
+
+def test_borrar_respeta_usuarios_y_vehiculos_reales(cargar, vehiculo_factory):
+    User = get_user_model()
+    User.objects.create_user(username="demo_real", password="x")
+    User.objects.create_superuser(username="demo_admin", password="x")
+    real = vehiculo_factory()
+    cargar(vehiculos=1)
+    call_command("demo_borrar")
+    assert User.objects.filter(username__in=["demo_real", "demo_admin"]).count() == 2
+    assert list(Vehiculo.objects.all()) == [real]
+
+
+def test_usuarios_reales_no_bloquean_la_carga(cargar):
+    User = get_user_model()
+    User.objects.create_user(username="demo_real", password="x")
+    User.objects.create_superuser(username="demo_admin", password="x")
+    cargar(vehiculos=0)
+    assert User.objects.filter(username__startswith="demo_").count() == 5
+
+
+def test_superusuario_con_nombre_demo_no_se_borra(cargar):
+    User = get_user_model()
+    User.objects.create_superuser(username="demo_general", password="x")
+    call_command("demo_borrar")
+    assert User.objects.get(username="demo_general").is_superuser
+
+
+def test_fallo_limpia_fotos_y_filas(cargar, monkeypatch, settings):
+    from apps.demo.management.commands import demo_cargar
+
+    def falla(self):
+        raise RuntimeError("fallo simulado")
+    monkeypatch.setattr(demo_cargar.Command, "_admins", falla)
+    with pytest.raises(RuntimeError):
+        cargar(vehiculos=3)
+    carpeta = settings.MEDIA_ROOT / "vehiculos"
+    assert not carpeta.exists() or not list(carpeta.iterdir())
+    assert not Vehiculo.objects.exists() and not AsistenteGeneral.objects.exists()
+
+
+def test_credenciales_se_imprimen_aunque_falle_la_escritura(cargar, tmp_path, capsys):
+    with pytest.raises(CommandError):
+        call_command("demo_cargar", vehiculos=0, credenciales=str(tmp_path / "no" / "existe" / "c.txt"))
+    assert "demo_general" in capsys.readouterr().out

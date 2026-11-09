@@ -1,4 +1,5 @@
 import io
+import os
 import random
 import secrets
 from datetime import date
@@ -7,6 +8,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from PIL import Image, ImageDraw, ImageFont
@@ -16,12 +18,13 @@ from apps.auditorio.models import Asiento
 from apps.catalogos.models import Estado, Municipio, Pais
 from apps.cuentas.permisos import ROLES
 from apps.demo import datos
-from apps.demo.servicios import borrar_demo, hay_datos_demo
+from apps.demo.servicios import USUARIOS_DEMO, borrar_demo, hay_datos_demo
 from apps.registros.models import AsistenteGeneral, UsuarioEspecial
 from apps.registros.utils import clave_general, nuevo_folio, nuevo_token
 from apps.vehiculos.models import Vehiculo
 
-USUARIOS_DEMO = {"demo_general": "general", "demo_vehiculos": "vehiculos", "demo_asientos": "asientos"}
+ROL_DEMO = {"demo_general": "general", "demo_vehiculos": "vehiculos", "demo_asientos": "asientos"}
+assert tuple(ROL_DEMO) == USUARIOS_DEMO
 
 
 def _fuente(tamano):
@@ -67,14 +70,20 @@ class Command(BaseCommand):
             borrar_demo()
         self.rng = random.Random(semilla)
         self._cargar_catalogos()
-        with transaction.atomic():
-            especiales = self._especiales()
-            generales = self._generales()
-            n_vehiculos = self._vehiculos(vehiculos)
-            claves = self._admins()
-            registrar(None, "demo_cargar", detalle={
-                "generales": generales, "especiales": especiales, "vehiculos": n_vehiculos,
-                "semilla": semilla})
+        self.fotos_guardadas = []
+        try:
+            with transaction.atomic():
+                especiales = self._especiales()
+                generales = self._generales()
+                n_vehiculos = self._vehiculos(vehiculos)
+                claves = self._admins()
+                registrar(None, "demo_cargar", detalle={
+                    "generales": generales, "especiales": especiales, "vehiculos": n_vehiculos,
+                    "semilla": semilla})
+        except BaseException:
+            for nombre in self.fotos_guardadas:
+                default_storage.delete(nombre)
+            raise
         self._credenciales(claves, credenciales)
         self.stdout.write(self.style.SUCCESS(
             f"Demo cargada: {generales} generales, {especiales} especiales, {n_vehiculos} vehículos."))
@@ -167,6 +176,7 @@ class Command(BaseCommand):
                          anio=self.rng.randint(2008, anio_max), placas=placas,
                          telefono="+5281" + f"{self.rng.randrange(10**8):08d}", es_demo=True)
             v.foto.save(f"{placas}.jpg", ContentFile(_foto_placeholder(placas)), save=False)
+            self.fotos_guardadas.append(v.foto.name)
             v.save()
         return cantidad
 
@@ -174,7 +184,7 @@ class Command(BaseCommand):
     def _admins(self):
         User = get_user_model()
         claves = []
-        for usuario, rol in USUARIOS_DEMO.items():
+        for usuario, rol in ROL_DEMO.items():
             clave = secrets.token_urlsafe(12)
             user = User.objects.create_user(username=usuario, password=clave)
             user.groups.add(Group.objects.get(name=ROLES[rol]))
@@ -184,7 +194,12 @@ class Command(BaseCommand):
     def _credenciales(self, claves, ruta):
         bloque = "CREDENCIALES DE DEMOSTRACIÓN (se muestran una sola vez)\n\n" + "\n".join(
             f"Usuario: {u}\nRol: {r}\nContraseña: {c}\n" for u, r, c in claves)
-        with open(ruta, "w", encoding="utf-8") as f:
-            f.write(bloque)
         self.stdout.write(bloque)
+        try:
+            fd = os.open(ruta, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(bloque)
+        except OSError as e:
+            raise CommandError(f"No se pudo escribir el archivo de credenciales ({e}). "
+                               "Las credenciales se mostraron arriba.")
         self.stdout.write(f"Guardadas en {ruta}")
