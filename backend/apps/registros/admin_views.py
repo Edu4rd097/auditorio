@@ -8,23 +8,11 @@ from rest_framework.views import APIView
 
 from apps.auditoria.services import registrar
 from apps.auditorio.models import Asiento
+from apps.cuentas.mixins import SinCacheMixin
 from apps.cuentas.permisos import requiere
 
 from .models import AsistenteGeneral, UsuarioEspecial
 from .utils import nuevo_token
-
-
-def _sin_cache(respuesta):
-    respuesta["Cache-Control"] = "no-store"
-    return respuesta
-
-
-class SinCacheMixin:
-    """Los datos administrativos son privados: ninguna respuesta se guarda en cache."""
-
-    def finalize_response(self, request, response, *args, **kwargs):
-        response = super().finalize_response(request, response, *args, **kwargs)
-        return _sin_cache(response)
 
 
 def _nombre(obj):
