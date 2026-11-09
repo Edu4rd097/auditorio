@@ -1,0 +1,87 @@
+<div class="controles">
+  <label class="zoom">
+    Zoom
+    <input
+      type="range"
+      min="40"
+      max="150"
+      step="5"
+      [value]="zoom()"
+      (input)="cambiarZoom($any($event.target).value)"
+      aria-label="Zoom del mapa"
+    />
+    <span>{{ zoom() }}%</span>
+  </label>
+</div>
+
+<div class="visor">
+  <div class="marco" [style.width.px]="anchoBase * escala()" [style.height.px]="altoBase * escala()">
+    <div class="sala" [style.width.px]="anchoBase" [style.transform]="'scale(' + escala() + ')'">
+      <div class="escenario">
+        <div class="item item-madera"></div>
+        <div class="item item-pulpito">PÚLPITO</div>
+        <div class="item item-e1">E1</div>
+        <div class="escenario-rotulo">ESCENARIO</div>
+      </div>
+
+      <div class="cabeceras">
+        <div class="etiqueta-fila"></div>
+        @for (b of bloquesLetras; track b; let i = $index) {
+          @if (i > 0) {
+            <div class="pasillo pasillo-vacio"></div>
+          }
+          <div class="cabecera-bloque">Bloque {{ b }}</div>
+        }
+      </div>
+
+      @for (f of filas(); track f.fila) {
+        <div class="fila">
+          <div class="etiqueta-fila">Fila {{ f.fila }}</div>
+          @for (b of f.bloques; track b.bloque; let i = $index) {
+            @if (i > 0) {
+              <div class="pasillo"></div>
+            }
+            <div class="bloque">
+              @for (a of b.asientos; track a.numero) {
+                @if (modo() === 'admin') {
+                  <button
+                    type="button"
+                    class="asiento"
+                    [class.ocupado]="a.ocupado"
+                    [class.especial]="a.tipo === 'ESPECIAL'"
+                    [attr.title]="titulo(a)"
+                    (click)="seleccion.emit(a)"
+                  >
+                    {{ a.etiqueta }}
+                  </button>
+                } @else if (esPropio(a)) {
+                  <span class="propio-envoltorio">
+                    <button
+                      #propioBtn
+                      type="button"
+                      class="asiento propio"
+                      [attr.aria-label]="'Tu asiento ' + a.etiqueta"
+                      [attr.aria-expanded]="globoAbierto()"
+                      (click)="alternarGlobo()"
+                    >
+                      {{ a.etiqueta }}
+                    </button>
+                    @if (globoAbierto()) {
+                      <span class="globo" role="status">
+                        <strong>Asiento {{ a.etiqueta }}</strong>
+                        <span>{{ propio()?.nombre_completo }}</span>
+                      </span>
+                    }
+                  </span>
+                } @else {
+                  <span class="asiento neutro" aria-hidden="true"></span>
+                }
+              }
+            </div>
+          }
+          <div class="etiqueta-fila">Fila {{ f.fila }}</div>
+        </div>
+      }
+    </div>
+  </div>
+</div>
