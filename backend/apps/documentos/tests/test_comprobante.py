@@ -1,3 +1,5 @@
+import re
+
 from apps.documentos.comprobante import generar_comprobante
 
 from .utils_pdf import paginas_pdf, texto_pdf
@@ -17,7 +19,7 @@ def test_contenido_general(general_factory, settings):
     assert "ESCENARIO" in texto
     assert f"{settings.URL_PUBLICA_FRONTEND}/mi-asiento/{t}" in texto.replace("\n", "")
     assert otro.nombre_completo not in texto
-    assert otro.asiento.etiqueta not in texto
+    assert not re.search(rf"\b{otro.asiento.etiqueta}\b", texto)
     assert paginas_pdf(pdf) == 1
 
 

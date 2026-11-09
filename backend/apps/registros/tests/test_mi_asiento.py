@@ -35,8 +35,11 @@ def test_no_hay_ruta_por_id(api, general_factory):
 
 @pytest.mark.parametrize("token", ["a" * 19, "a" * 101, "a" * 30 + "!", "a" * 30 + "%20"])
 def test_token_con_formato_invalido_404(api, token):
-    assert api.get(f"/api/mi-asiento/{token}/").status_code == 404
-    assert api.get(f"/api/mi-asiento/{token}/comprobante.pdf").status_code == 404
+    for ruta in (f"/api/mi-asiento/{token}/", f"/api/mi-asiento/{token}/comprobante.pdf"):
+        r = api.get(ruta)
+        assert r.status_code == 404 and r.json() == NO_ENCONTRADO
+        assert r["Cache-Control"] == "no-store"
+        assert r["Content-Type"].startswith("application/json")
 
 
 def test_pdf_token_desconocido_404(api, db):

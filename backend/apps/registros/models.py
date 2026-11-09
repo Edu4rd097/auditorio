@@ -7,6 +7,8 @@ from .utils import clave_general
 
 
 class AsistenteGeneral(models.Model):
+    TIPO = "GENERAL"
+
     nombres = models.CharField(max_length=120)
     apellido_paterno = models.CharField(max_length=120)
     apellido_materno = models.CharField(max_length=120)
@@ -39,6 +41,8 @@ class AsistenteGeneral(models.Model):
 
 
 class UsuarioEspecial(models.Model):
+    TIPO = "ESPECIAL"
+
     nombre_completo = models.CharField(max_length=300)
     correo = models.EmailField(unique=True)
     pais = models.ForeignKey(Pais, on_delete=models.PROTECT)

@@ -1,5 +1,6 @@
+import re
+
 from django.http import HttpResponse
-from django.urls import register_converter
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -12,22 +13,16 @@ from .utils import hash_token
 from .views import datos_registro
 
 
-class TokenConverter:
-    """Token urlsafe (A-Z a-z 0-9 - _) de 20 a 100 caracteres."""
-    regex = r"[A-Za-z0-9_-]{20,100}"
-
-    def to_python(self, value):
-        return value
-
-    def to_url(self, value):
-        return value
-
-
-register_converter(TokenConverter, "token")
+FORMATO_TOKEN = re.compile(r"[A-Za-z0-9_-]{20,100}")
 
 
 def buscar_por_token(token):
-    """Busca por hash en ambos modelos; nunca por el token en claro."""
+    """Busca por hash en ambos modelos; nunca por el token en claro.
+
+    Un token con formato invalido (no urlsafe, longitud fuera de 20..100) no toca la BD.
+    """
+    if not FORMATO_TOKEN.fullmatch(token):
+        return None
     h = hash_token(token)
     for modelo in (AsistenteGeneral, UsuarioEspecial):
         registro = modelo.objects.select_related("asiento").filter(token_hash=h).first()

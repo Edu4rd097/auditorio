@@ -8,7 +8,6 @@ from rest_framework.views import APIView
 from apps.auditorio.serializers import datos_asiento
 
 from .correo import programar_confirmacion
-from .models import AsistenteGeneral
 from .serializers import RegistroEspecialSerializer, RegistroGeneralSerializer
 from .services import (
     AsignacionOcupada,
@@ -24,7 +23,7 @@ def datos_registro(registro):
     return {
         "folio": registro.folio,
         "nombre_completo": registro.nombre_completo,
-        "tipo": "GENERAL" if isinstance(registro, AsistenteGeneral) else "ESPECIAL",
+        "tipo": registro.TIPO,
         "asiento": datos_asiento(registro.asiento),
     }
 

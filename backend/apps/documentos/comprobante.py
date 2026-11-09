@@ -9,7 +9,6 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
 from apps.auditorio.models import BLOQUES, FILAS, SILLAS_POR_BLOQUE
-from apps.registros.models import AsistenteGeneral
 
 ACENTO = HexColor("#1f4e8c")
 GRIS_ASIENTO = HexColor("#d9d9d9")
@@ -23,7 +22,7 @@ ESCENARIO_H = 14.0
 
 
 def _tipo_texto(registro):
-    return "Asistente general" if isinstance(registro, AsistenteGeneral) else "Usuario especial"
+    return {"GENERAL": "Asistente general", "ESPECIAL": "Usuario especial"}[registro.TIPO]
 
 
 def _png_qr(url):
