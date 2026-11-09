@@ -1,0 +1,31 @@
+<h1>Mapa del auditorio</h1>
+@if (error()) {
+  <p class="alerta" role="alert">{{ error() }}</p>
+} @else if (cargando()) {
+  <p>Cargando...</p>
+} @else {
+  <p class="resumen">
+    <strong>{{ ocupados() }}</strong> ocupados &middot; <strong>{{ libres() }}</strong> libres
+  </p>
+  <div class="disposicion">
+    <app-mapa-auditorio modo="admin" [plano]="plano()" [ocupacion]="asientos()" (seleccion)="elegir($event)" />
+    <aside id="panel-asiento" class="tarjeta panel" tabindex="-1" aria-live="polite">
+      <h2>Detalle del asiento</h2>
+      @if (seleccionado(); as a) {
+        <dl>
+          <dt>Asiento</dt><dd>{{ a.etiqueta }}</dd>
+          <dt>Fila / bloque</dt><dd>Fila {{ a.fila }}, bloque {{ a.bloque }}</dd>
+          <dt>Tipo</dt><dd>{{ a.tipo === 'ESPECIAL' ? 'Especial' : 'General' }}</dd>
+          <dt>Estado</dt><dd>{{ a.ocupado ? 'Ocupado' : 'Libre' }}</dd>
+          @if (a.registro; as r) {
+            <dt>Nombre</dt><dd>{{ r.nombre_completo }}</dd>
+            <dt>Folio</dt><dd>{{ r.folio }}</dd>
+            <dt>Tipo de registro</dt><dd>{{ r.tipo === 'ESPECIAL' ? 'Especial' : 'General' }}</dd>
+          }
+        </dl>
+      } @else {
+        <p class="suave">Selecciona un asiento del mapa.</p>
+      }
+    </aside>
+  </div>
+}

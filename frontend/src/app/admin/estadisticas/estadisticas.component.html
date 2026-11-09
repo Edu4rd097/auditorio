@@ -1,0 +1,60 @@
+<h1>Estadísticas</h1>
+@if (error()) {
+  <p class="alerta" role="alert">{{ error() }}</p>
+}
+@if (datos(); as d) {
+  <div class="kpis">
+    <app-tarjeta-kpi titulo="Registrados" [valor]="d.totales.registrados" />
+    <app-tarjeta-kpi titulo="Generales" [valor]="d.totales.generales" />
+    <app-tarjeta-kpi titulo="Especiales" [valor]="d.totales.especiales" />
+    <app-tarjeta-kpi titulo="Ocupados" [valor]="d.totales.ocupados" />
+    <app-tarjeta-kpi titulo="Disponibles" [valor]="d.totales.disponibles" />
+    @if (d.totales.vehiculos !== undefined) {
+      <app-tarjeta-kpi titulo="Vehículos" [valor]="d.totales.vehiculos" />
+    }
+  </div>
+}
+
+<div class="graficas" [class.oculto]="!datos()">
+  <div class="tarjeta"><h2>Top 10 países</h2><canvas #lienzoPais aria-label="Registros por país" role="img"></canvas></div>
+  <div class="tarjeta"><h2>Top 10 estados</h2><canvas #lienzoEstado aria-label="Registros por estado" role="img"></canvas></div>
+  <div class="tarjeta"><h2>México vs Extranjero</h2><canvas #lienzoProcedencia aria-label="Procedencia" role="img"></canvas></div>
+</div>
+
+@if (datos(); as d) {
+  <div class="rankings">
+    <section class="tarjeta">
+      <h2>Por país</h2>
+      <table>
+        <thead><tr><th>País</th><th>Total</th><th>%</th></tr></thead>
+        <tbody>
+          @for (f of d.por_pais; track f.nombre) {
+            <tr><td>{{ f.nombre }}</td><td>{{ f.total }}</td><td>{{ f.porcentaje }}%</td></tr>
+          }
+        </tbody>
+      </table>
+    </section>
+    <section class="tarjeta">
+      <h2>Por estado</h2>
+      <table>
+        <thead><tr><th>Estado</th><th>Total</th><th>%</th></tr></thead>
+        <tbody>
+          @for (f of d.por_estado; track f.nombre) {
+            <tr><td>{{ f.nombre }}</td><td>{{ f.total }}</td><td>{{ f.porcentaje }}%</td></tr>
+          }
+        </tbody>
+      </table>
+    </section>
+    <section class="tarjeta">
+      <h2>Por municipio (top 50)</h2>
+      <table>
+        <thead><tr><th>Municipio</th><th>Total</th><th>%</th></tr></thead>
+        <tbody>
+          @for (f of municipios(); track f.nombre) {
+            <tr><td>{{ f.nombre }}</td><td>{{ f.total }}</td><td>{{ f.porcentaje }}%</td></tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  </div>
+}

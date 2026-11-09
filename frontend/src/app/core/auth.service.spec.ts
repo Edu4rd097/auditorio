@@ -61,3 +61,25 @@ describe('AuthService', () => {
     expect(auth.yo()).toBeNull();
   });
 });
+
+describe('AuthService reintento', () => {
+  it('un error distinto de 403 no se memoiza: la siguiente carga reintenta', async () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const auth = TestBed.inject(AuthService);
+    const http = TestBed.inject(HttpTestingController);
+
+    const p1 = auth.cargar();
+    http.expectOne('/api/auth/csrf/').flush({});
+    await Promise.resolve();
+    http.expectOne('/api/auth/yo/').flush({}, { status: 500, statusText: 'Error' });
+    await p1;
+    expect(auth.yo()).toBeNull();
+
+    const p2 = auth.cargar();
+    http.expectOne('/api/auth/csrf/').flush({});
+    await Promise.resolve();
+    http.expectOne('/api/auth/yo/').flush({ usuario: 'd', rol: 'r', permisos: [] });
+    await p2;
+    expect(auth.yo()?.usuario).toBe('d');
+  });
+});

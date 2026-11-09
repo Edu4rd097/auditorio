@@ -1,0 +1,19 @@
+<header class="barra">
+  <button type="button" class="secundario hamburguesa" aria-controls="menu-admin" [attr.aria-expanded]="menuAbierto()" (click)="alternarMenu()">
+    Menú
+  </button>
+  <strong class="titulo">Panel administrativo</strong>
+  <span class="usuario">{{ auth.yo()?.usuario }} <span class="rol">({{ auth.yo()?.rol }})</span></span>
+  <button type="button" class="secundario" (click)="salir()">Cerrar sesión</button>
+</header>
+
+<div class="cuerpo">
+  <nav id="menu-admin" class="menu" [class.abierto]="menuAbierto()" aria-label="Secciones del panel">
+    @for (s of secciones(); track s.ruta) {
+      <a [routerLink]="['/admin', s.ruta]" routerLinkActive="activo" (click)="cerrarMenu()">{{ s.etiqueta }}</a>
+    }
+  </nav>
+  <section class="contenido">
+    <router-outlet />
+  </section>
+</div>

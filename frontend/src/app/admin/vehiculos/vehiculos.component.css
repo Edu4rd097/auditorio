@@ -1,0 +1,8 @@
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.vehiculo { padding: 12px; }
+.vehiculo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radio); background: var(--gris-suave); }
+.vehiculo h2 { font-size: 1.05rem; margin: 10px 0 4px; }
+.vehiculo p { margin: 0 0 4px; }
+.placas { font-weight: 600; color: var(--acento); }
+.suave { color: var(--texto-suave); font-size: 0.9rem; }
+.acciones { display: flex; gap: 8px; margin-top: 8px; }

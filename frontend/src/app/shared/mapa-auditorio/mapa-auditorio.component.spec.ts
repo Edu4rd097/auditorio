@@ -89,6 +89,18 @@ describe('MapaAuditorioComponent', () => {
     expect(emitidos[0].registro?.nombre_completo).toBe('Ana Ocupa');
   });
 
+  it('modo admin: aria-label igual al titulo y enlace para saltar el mapa mueve el foco', () => {
+    const el = montarAdmin();
+    const boton = el.querySelectorAll('button.asiento')[11];
+    expect(boton.getAttribute('aria-label')).toBe('P12 - Ana Ocupa');
+    const saltar = el.querySelector('a.saltar') as HTMLAnchorElement;
+    expect(saltar.textContent).toContain('Saltar el mapa');
+    document.body.appendChild(el);
+    saltar.click();
+    expect(document.activeElement?.id).toBe('fin-mapa');
+    el.remove();
+  });
+
   it('el slider cambia el zoom', () => {
     const el = montarPrivado();
     const rango = el.querySelector('input[type=range]') as HTMLInputElement;

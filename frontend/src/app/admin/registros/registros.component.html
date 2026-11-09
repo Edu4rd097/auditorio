@@ -1,0 +1,63 @@
+<h1>Registros</h1>
+<div class="pestanas" role="tablist">
+  <button type="button" role="tab" class="secundario" [class.sel]="tipo() === 'general'" [attr.aria-selected]="tipo() === 'general'" (click)="cambiarTipo('general')">General</button>
+  <button type="button" role="tab" class="secundario" [class.sel]="tipo() === 'especial'" [attr.aria-selected]="tipo() === 'especial'" (click)="cambiarTipo('especial')">Especial</button>
+</div>
+<div class="campo">
+  <label for="busqueda-registros">Buscar</label>
+  <input id="busqueda-registros" type="search" placeholder="Nombre, folio o correo" (input)="buscar($any($event.target).value)" />
+</div>
+@if (error()) {
+  <p class="alerta" role="alert">{{ error() }}</p>
+}
+@if (datos(); as d) {
+  <div class="tabla">
+    <table>
+      <thead>
+        <tr>
+          <th>Folio</th>
+          <th>Nombre</th>
+          @if (tipo() === 'especial') { <th>Correo</th> }
+          <th>Asiento</th>
+          <th>País</th>
+          <th>Estado</th>
+          @if (tipo() === 'general') { <th>Municipio</th> }
+          <th>Creado</th>
+          @if (auth.tiene('gestionar_asistentes')) { <th></th> }
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of d.results; track f.id) {
+          <tr>
+            <td>{{ f.folio }}</td>
+            <td>{{ f.nombre_completo }}</td>
+            @if (tipo() === 'especial') { <td>{{ correo(f) }}</td> }
+            <td>{{ f.asiento }}</td>
+            <td>{{ f.pais }}</td>
+            <td>{{ f.estado }}</td>
+            @if (tipo() === 'general') { <td>{{ municipio(f) }}</td> }
+            <td>{{ f.creado }}</td>
+            @if (auth.tiene('gestionar_asistentes')) {
+              <td><button type="button" class="secundario" (click)="reemitir(f)">Reemitir enlace</button></td>
+            }
+          </tr>
+        } @empty {
+          <tr><td colspan="9">Sin resultados.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-paginador [pagina]="pagina()" [total]="d.count" [tamano]="50" (cambia)="irAPagina($event)" />
+}
+
+@if (enlace(); as url) {
+  <div class="fondo"></div>
+  <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="enlace-titulo">
+    <h2 id="enlace-titulo">Nuevo enlace privado</h2>
+    <input readonly [value]="url" aria-label="Enlace privado" />
+    <div class="acciones">
+      <button type="button" (click)="copiar()">{{ copiado() ? 'Copiado' : 'Copiar' }}</button>
+      <button type="button" class="secundario" (click)="cerrarEnlace()">Cerrar</button>
+    </div>
+  </div>
+}

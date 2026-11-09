@@ -1,7 +1,8 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from './api.service';
-import { Yo } from './modelos';
+import { Permiso, Yo } from './modelos';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -20,8 +21,10 @@ export class AuthService {
     try {
       await firstValueFrom(this.api.csrf());
       this.yo.set(await firstValueFrom(this.api.yo()));
-    } catch {
+    } catch (e) {
       this.yo.set(null);
+      // Solo 403 (sin sesion) se memoiza; con otros errores la siguiente llamada reintenta.
+      if (!(e instanceof HttpErrorResponse && e.status === 403)) this.carga = null;
     }
   }
 
@@ -38,10 +41,11 @@ export class AuthService {
       await firstValueFrom(this.api.logout());
     } finally {
       this.yo.set(null);
+      this.carga = Promise.resolve();
     }
   }
 
-  tiene(permiso: string): boolean {
+  tiene(permiso: Permiso): boolean {
     return this.yo()?.permisos.includes(permiso) ?? false;
   }
 }

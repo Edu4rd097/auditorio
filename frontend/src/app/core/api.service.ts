@@ -144,6 +144,10 @@ export class ApiService {
     return `${BASE}/admin/pulseras.pdf?${q.toString()}`;
   }
 
+  pulserasPdf(params: ParamsPulseras = {}): Observable<Blob> {
+    return this.http.get(this.pulserasUrl(params), { responseType: 'blob' });
+  }
+
   adminAuditoria(pagina?: number): Observable<Pagina<EntradaAuditoria>> {
     return this.http.get<Pagina<EntradaAuditoria>>(`${BASE}/admin/auditoria/`, {
       params: paramsLista(undefined, pagina, 'page'),

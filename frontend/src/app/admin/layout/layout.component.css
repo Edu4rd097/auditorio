@@ -1,0 +1,18 @@
+:host { display: block; }
+.barra { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 0 14px; border-bottom: 1px solid var(--gris-borde); margin-bottom: 16px; }
+.titulo { color: var(--acento); flex: 1; }
+.usuario { font-size: 0.9rem; }
+.rol { color: var(--texto-suave); }
+.hamburguesa { display: none; }
+.cuerpo { display: flex; gap: 24px; align-items: flex-start; }
+.menu { display: flex; flex-direction: column; gap: 4px; width: 180px; flex: none; }
+.menu a { padding: 8px 12px; border-radius: var(--radio); text-decoration: none; color: var(--texto); }
+.menu a:hover { background: var(--gris-suave); }
+.menu a.activo { background: var(--acento); color: #fff; }
+.contenido { flex: 1; min-width: 0; }
+@media (max-width: 768px) {
+  .hamburguesa { display: inline-block; }
+  .cuerpo { flex-direction: column; gap: 12px; }
+  .menu { display: none; width: 100%; }
+  .menu.abierto { display: flex; }
+}

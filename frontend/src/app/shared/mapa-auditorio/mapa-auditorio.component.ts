@@ -29,6 +29,7 @@ export class MapaAuditorioComponent implements AfterViewInit {
   readonly propio = input<MiAsiento | null>(null);
   readonly ocupacion = input<AsientoAdmin[] | null>(null);
   readonly seleccion = output<AsientoAdmin>();
+  private readonly finMapa = viewChild<ElementRef<HTMLElement>>('finMapa');
 
   readonly zoom = signal(this.zoomInicial());
   readonly globoAbierto = signal(false);
@@ -63,6 +64,11 @@ export class MapaAuditorioComponent implements AfterViewInit {
   cambiarZoom(valor: string): void {
     const n = Number(valor);
     if (Number.isFinite(n)) this.zoom.set(Math.min(150, Math.max(40, n)));
+  }
+
+  saltarMapa(ev: Event): void {
+    ev.preventDefault();
+    this.finMapa()?.nativeElement.focus();
   }
 
   alternarGlobo(): void {

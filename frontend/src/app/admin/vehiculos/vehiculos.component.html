@@ -1,0 +1,28 @@
+<h1>Vehículos</h1>
+<div class="campo">
+  <label for="busqueda-vehiculos">Buscar por propietario o placas</label>
+  <input id="busqueda-vehiculos" type="search" (input)="buscar($any($event.target).value)" />
+</div>
+@if (error()) {
+  <p class="alerta" role="alert">{{ error() }}</p>
+}
+@if (datos(); as d) {
+  <div class="rejilla">
+    @for (v of d.resultados; track v.id) {
+      <article class="tarjeta vehiculo">
+        <img [src]="v.foto_url" [alt]="'Foto de ' + v.marca + ' ' + v.modelo" loading="lazy" />
+        <h2>{{ v.marca }} {{ v.modelo }} {{ v.anio }}</h2>
+        <p class="placas">{{ v.placas }}</p>
+        <p>{{ v.propietario }}</p>
+        <p class="suave">{{ v.telefono }}</p>
+        <div class="acciones">
+          <a class="boton" [href]="v.whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a class="boton secundario" [href]="v.llamada">Llamar</a>
+        </div>
+      </article>
+    } @empty {
+      <p>Sin resultados.</p>
+    }
+  </div>
+  <app-paginador [pagina]="pagina()" [total]="d.count" [tamano]="30" (cambia)="irAPagina($event)" />
+}

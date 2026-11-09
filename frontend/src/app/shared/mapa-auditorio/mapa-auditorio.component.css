@@ -71,3 +71,8 @@ button.asiento:not(.propio) {
 button.asiento.especial:not(.ocupado) { border-color: #c9a86a; }
 button.asiento.ocupado { background: #9fb8d6; border-color: #7f9cc0; }
 button.asiento:not(.propio):hover { outline: 2px solid var(--acento); outline-offset: 1px; }
+
+button.asiento:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; z-index: 1; }
+.saltar { position: absolute; left: -9999px; }
+.saltar:focus { position: static; display: inline-block; margin-bottom: 8px; }
+#fin-mapa:focus { outline: none; }

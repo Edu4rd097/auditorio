@@ -14,6 +14,10 @@
   </label>
 </div>
 
+@if (modo() === 'admin') {
+  <a class="saltar" href="#fin-mapa" (click)="saltarMapa($event)">Saltar el mapa</a>
+}
+
 <div class="visor">
   <div class="marco" [style.width.px]="anchoBase * escala()" [style.height.px]="altoBase * escala()">
     <div class="sala" [style.width.px]="anchoBase" [style.transform]="'scale(' + escala() + ')'">
@@ -50,6 +54,7 @@
                     [class.ocupado]="a.ocupado"
                     [class.especial]="a.tipo === 'ESPECIAL'"
                     [attr.title]="titulo(a)"
+                    [attr.aria-label]="titulo(a)"
                     (click)="seleccion.emit(a)"
                   >
                     {{ a.etiqueta }}
@@ -85,3 +90,7 @@
     </div>
   </div>
 </div>
+
+@if (modo() === 'admin') {
+  <div id="fin-mapa" #finMapa tabindex="-1"></div>
+}
