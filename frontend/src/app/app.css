@@ -1,0 +1,9 @@
+.encabezado {
+  border-bottom: 1px solid var(--gris-borde);
+  padding: 14px 24px;
+  background: var(--fondo);
+}
+.encabezado__titulo {
+  font-weight: 600;
+  color: var(--acento);
+}
