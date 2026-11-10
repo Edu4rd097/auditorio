@@ -13,7 +13,7 @@
   <p class="alerta" role="alert"><app-icono nombre="circle-alert" />{{ error() }}</p>
 }
 @if (datos(); as d) {
-  <div class="tabla">
+  <div class="tabla" role="region" tabindex="0" aria-label="Tabla de registros">
     <table>
       <thead>
         <tr>

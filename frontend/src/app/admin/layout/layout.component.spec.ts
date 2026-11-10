@@ -53,9 +53,67 @@ describe('LayoutComponent', () => {
     expect(el.querySelector('aside.lateral')!.classList).toContain('abierta');
     expect(boton.getAttribute('aria-expanded')).toBe('true');
     (el.querySelector('.velo') as HTMLElement).click();
-    fixture.detectChanges();
+    await fixture.whenStable();
     expect(el.querySelector('aside.lateral')!.classList).not.toContain('abierta');
     expect(el.querySelector('.velo')).toBeNull();
+    expect(document.activeElement).toBe(boton);
+  });
+
+  describe('cajon en pantallas chicas', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    async function abrir() {
+      TestBed.inject(AuthService).yo.set({ usuario: 'ana', rol: 'admin', permisos: ['ver_vehiculos'] });
+      const fixture = TestBed.createComponent(LayoutComponent);
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      const boton = el.querySelector<HTMLButtonElement>('button.boton-menu')!;
+      boton.focus();
+      boton.click();
+      await fixture.whenStable();
+      return { fixture, el, boton };
+    }
+
+    it('es un dialogo modal y al abrirse enfoca el boton de cerrar; el resto queda inerte', async () => {
+      const { el } = await abrir();
+      const cajon = el.querySelector('aside.lateral')!;
+      expect(cajon.getAttribute('role')).toBe('dialog');
+      expect(cajon.getAttribute('aria-modal')).toBe('true');
+      expect(cajon.getAttribute('aria-label')).toBe('Menú');
+      expect(document.activeElement).toBe(el.querySelector('button.cerrar-cajon'));
+      expect(el.querySelector('.principal')!.hasAttribute('inert')).toBe(true);
+    });
+
+    it('Escape cierra el cajon, quita lo inerte y devuelve el foco al boton de menu', async () => {
+      const { fixture, el, boton } = await abrir();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await fixture.whenStable();
+      expect(el.querySelector('aside.lateral')!.classList).not.toContain('abierta');
+      expect(el.querySelector('.principal')!.hasAttribute('inert')).toBe(false);
+      expect(document.activeElement).toBe(boton);
+    });
+
+    it('elegir una seccion cierra el cajon y devuelve el foco al boton de menu', async () => {
+      const { fixture, el, boton } = await abrir();
+      vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      (el.querySelector('nav a') as HTMLAnchorElement).click();
+      await fixture.whenStable();
+      expect(el.querySelector('aside.lateral')!.classList).not.toContain('abierta');
+      expect(document.activeElement).toBe(boton);
+    });
+
+    it('con el cajon cerrado Escape no hace nada ni mueve el foco', async () => {
+      TestBed.inject(AuthService).yo.set({ usuario: 'ana', rol: 'admin', permisos: ['ver_vehiculos'] });
+      const fixture = TestBed.createComponent(LayoutComponent);
+      await fixture.whenStable();
+      const otro = document.createElement('button');
+      document.body.appendChild(otro);
+      otro.focus();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(otro);
+      otro.remove();
+    });
   });
 
   it('el titulo de la barra superior corresponde a la seccion activa', async () => {

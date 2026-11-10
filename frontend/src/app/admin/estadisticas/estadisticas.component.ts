@@ -17,7 +17,7 @@ import { IconoComponent } from '../../shared/icono/icono.component';
 Chart.register(...registerables);
 
 const ACENTO = '#1e3a8a';
-const SUAVE = '#cbd5e1';
+const SUAVE = '#64748b';
 const TINTA = '#0f172a';
 const GRIS_TEXTO = '#64748b';
 const GRIS_BORDE = '#e2e8f0';

@@ -99,7 +99,7 @@ input, select, textarea {
   padding: 10px 12px;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-input::placeholder, textarea::placeholder { color: #94a3b8; }
+input::placeholder, textarea::placeholder { color: var(--gris-texto); }
 input:hover, select:hover, textarea:hover { border-color: #cbd5e1; }
 input:focus, select:focus, textarea:focus {
   outline: none;
@@ -140,7 +140,7 @@ button, .boton {
   transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 button:hover:not(:disabled), .boton:hover { background: var(--acento-hover); border-color: var(--acento-hover); color: #ffffff; }
-button:focus-visible, .boton:focus-visible { outline: none; box-shadow: var(--anillo); }
+button:focus-visible, .boton:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; box-shadow: var(--anillo); }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 button.secundario, .boton.secundario {

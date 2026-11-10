@@ -2,6 +2,16 @@ import { TestBed } from '@angular/core/testing';
 import { LogoComponent } from './logo.component';
 
 describe('LogoComponent', () => {
+  it('el compacto decorativo no repite el nombre junto a un "E.M" visible', () => {
+    const fixture = TestBed.createComponent(LogoComponent);
+    fixture.componentRef.setInput('variante', 'compacto');
+    fixture.componentRef.setInput('decorativo', true);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.sr-solo')).toBeNull();
+    expect(el.getAttribute('aria-hidden')).toBe('true');
+  });
+
   function montar(variante?: 'completo' | 'compacto') {
     const fixture = TestBed.createComponent(LogoComponent);
     if (variante) fixture.componentRef.setInput('variante', variante);

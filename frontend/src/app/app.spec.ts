@@ -3,10 +3,30 @@ import { Subject } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
-import { App } from './app';
+import { App, esRutaAdmin } from './app';
 
 @Component({ template: '' })
 class Vacio {}
+
+let creadas = 0;
+@Component({ template: 'pagina admin' })
+class Contada {
+  constructor() {
+    creadas++;
+  }
+}
+
+describe('esRutaAdmin', () => {
+  it('solo reconoce /admin y /admin/...', () => {
+    expect(esRutaAdmin('/admin')).toBe(true);
+    expect(esRutaAdmin('/admin/mapa')).toBe(true);
+    expect(esRutaAdmin('/admin?x=1')).toBe(true);
+    expect(esRutaAdmin('/admin#a')).toBe(true);
+    expect(esRutaAdmin('/administrador')).toBe(false);
+    expect(esRutaAdmin('/')).toBe(false);
+    expect(esRutaAdmin('/registro')).toBe(false);
+  });
+});
 
 describe('App', () => {
   beforeEach(async () => {
@@ -21,6 +41,8 @@ describe('App', () => {
       ],
     }).compileComponents();
   });
+
+  afterEach(() => history.replaceState({}, '', '/'));
 
   it('muestra la marca E.M y no el nombre anterior', async () => {
     const fixture = TestBed.createComponent(App);
@@ -60,8 +82,44 @@ describe('App', () => {
   it('el pie muestra el anio y la marca', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const pie = (fixture.nativeElement as HTMLElement).querySelector('footer.pie')!;
-    expect(pie.textContent).toContain(`© ${new Date().getFullYear()} E.M`);
+    const pie = (fixture.nativeElement as HTMLElement).querySelector('footer.pie')!.cloneNode(true) as HTMLElement;
+    // Lo que lee un lector de pantalla: sin lo marcado aria-hidden (el monograma decorativo).
+    pie.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+    expect(pie.textContent?.replace(/\s+/g, ' ').trim()).toBe(`© ${new Date().getFullYear()} E.M`);
+  });
+
+  it('Escape cierra el menu publico y devuelve el foco al boton', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const raiz = fixture.nativeElement as HTMLElement;
+    const boton = raiz.querySelector<HTMLButtonElement>('button.boton-menu')!;
+    boton.click();
+    await fixture.whenStable();
+    (raiz.querySelector('nav.navegacion a') as HTMLAnchorElement).focus();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(raiz.querySelector('nav.navegacion')!.classList).not.toContain('abierta');
+    expect(document.activeElement).toBe(boton);
+  });
+
+  it('un cambio de ruta cierra el menu publico', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const raiz = fixture.nativeElement as HTMLElement;
+    raiz.querySelector<HTMLButtonElement>('button.boton-menu')!.click();
+    await fixture.whenStable();
+    await TestBed.inject(Router).navigateByUrl('/registro');
+    await fixture.whenStable();
+    expect(raiz.querySelector('nav.navegacion')!.classList).not.toContain('abierta');
+  });
+
+  it('al cargar directo en /admin/... no dibuja el armazon publico ni en la primera deteccion', () => {
+    history.replaceState({}, '', '/admin/mapa');
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const raiz = fixture.nativeElement as HTMLElement;
+    expect(raiz.querySelector('header.encabezado')).toBeNull();
+    expect(raiz.querySelector('footer.pie')).toBeNull();
   });
 
   it('en /admin oculta el encabezado y el pie publicos pero conserva el aviso sin conexion', async () => {
@@ -92,6 +150,26 @@ describe('App', () => {
     window.dispatchEvent(new Event('online'));
     fixture.detectChanges();
     expect(raiz.querySelector('.sin-conexion')).toBeNull();
+  });
+});
+
+describe('App al entrar al panel', () => {
+  afterEach(() => history.replaceState({}, '', '/'));
+
+  it('la pagina del panel se crea una sola vez al pasar del armazon publico al del panel', async () => {
+    creadas = 0;
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter([{ path: '', component: Vacio }, { path: 'admin/mapa', component: Contada }])],
+    });
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    await TestBed.inject(Router).navigateByUrl('/admin/mapa');
+    await fixture.whenStable();
+    const raiz = fixture.nativeElement as HTMLElement;
+    expect(raiz.querySelector('header.encabezado')).toBeNull();
+    expect(raiz.textContent).toContain('pagina admin');
+    expect(creadas).toBe(1);
   });
 });
 

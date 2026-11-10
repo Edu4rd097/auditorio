@@ -1,11 +1,18 @@
-<aside id="menu-admin" class="lateral" [class.abierta]="menuAbierto()" aria-label="Panel administrativo">
+<aside
+  id="menu-admin"
+  class="lateral"
+  [class.abierta]="menuAbierto()"
+  [attr.role]="esCajon() ? 'dialog' : null"
+  [attr.aria-modal]="esCajon() ? 'true' : null"
+  [attr.aria-label]="esCajon() ? 'Menú' : 'Panel administrativo'"
+>
   <div class="lateral__marca">
-    <app-logo variante="compacto" [tamano]="36" />
+    <app-logo variante="compacto" [tamano]="36" [decorativo]="true" />
     <div class="lateral__textos">
       <strong>E.M</strong>
       <span>Panel administrativo</span>
     </div>
-    <button type="button" class="fantasma solo-icono cerrar-cajon" aria-label="Cerrar menú" (click)="cerrarMenu()">
+    <button #botonCerrar type="button" class="fantasma solo-icono cerrar-cajon" aria-label="Cerrar menú" (click)="cerrarMenu()">
       <app-icono nombre="x" />
     </button>
   </div>
@@ -22,9 +29,10 @@
   <div class="velo" aria-hidden="true" (click)="cerrarMenu()"></div>
 }
 
-<div class="principal">
+<div class="principal" [attr.inert]="menuAbierto() && esCajon() ? '' : null">
   <header class="barra">
     <button
+      #botonMenu
       type="button"
       class="fantasma solo-icono boton-menu"
       aria-controls="menu-admin"

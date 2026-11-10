@@ -16,7 +16,7 @@ import { IconoComponent } from '../../shared/icono/icono.component';
       <p class="alerta" role="alert"><app-icono nombre="circle-alert" />{{ error() }}</p>
     }
     @if (datos(); as d) {
-      <div class="tabla">
+      <div class="tabla" role="region" tabindex="0" aria-label="Tabla de bitácora">
         <table>
           <thead>
             <tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Objeto</th><th>IP</th></tr>

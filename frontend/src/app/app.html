@@ -4,15 +4,14 @@
     <span>Sin conexión. Los registros requieren internet.</span>
   </div>
 }
-@if (enAdmin()) {
-  <router-outlet />
-} @else {
+@if (!enAdmin()) {
   <header class="encabezado">
     <div class="encabezado__interior">
       <a class="encabezado__marca" routerLink="/" aria-label="E.M, ir al inicio" (click)="cerrarMenu()">
         <app-logo variante="completo" />
       </a>
       <button
+        #botonMenu
         type="button"
         class="fantasma solo-icono boton-menu"
         aria-controls="navegacion-publica"
@@ -29,12 +28,15 @@
       </nav>
     </div>
   </header>
-  <main class="contenedor">
-    <router-outlet />
-  </main>
+}
+<!-- Un solo router-outlet: cambiar de armazon no vuelve a crear la pagina activa. -->
+<div class="cuerpo" [class.contenedor]="!enAdmin()" [attr.role]="enAdmin() ? null : 'main'">
+  <router-outlet />
+</div>
+@if (!enAdmin()) {
   <footer class="pie">
     <div class="pie__interior">
-      <app-logo variante="compacto" [tamano]="28" />
+      <app-logo variante="compacto" [tamano]="28" [decorativo]="true" />
       <span>© {{ anio }} E.M</span>
     </div>
   </footer>

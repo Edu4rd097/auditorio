@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 @Component({
   selector: 'app-logo',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[attr.aria-hidden]': 'decorativo() ? "true" : null' },
   template: `
     <svg class="monograma" [style.width.px]="tamano()" [style.height.px]="tamano()" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
       <rect width="48" height="48" rx="11" fill="#1e3a8a" />
@@ -24,7 +25,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
         <span class="marca">E.M</span>
         <span class="subtitulo">Registro de evento</span>
       </span>
-    } @else {
+    } @else if (!decorativo()) {
       <span class="sr-solo">E.M</span>
     }
   `,
@@ -39,4 +40,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export class LogoComponent {
   readonly variante = input<'completo' | 'compacto'>('completo');
   readonly tamano = input(40);
+  /** Compacto junto a un "E.M" visible: sin nombre accesible propio para no repetirlo. */
+  readonly decorativo = input(false);
 }

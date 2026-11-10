@@ -71,9 +71,11 @@
     height: auto;
     transform: translateX(-100%);
     visibility: hidden;
-    transition: transform 0.2s ease, visibility 0.2s;
+    /* Al cerrar, la visibilidad cambia al terminar el deslizamiento. */
+    transition: transform 0.2s ease, visibility 0s linear 0.2s;
   }
-  .lateral.abierta { transform: none; visibility: visible; box-shadow: var(--sombra-elevada); }
+  /* Al abrir, visible de inmediato para poder enfocar el boton de cerrar. */
+  .lateral.abierta { transform: none; visibility: visible; box-shadow: var(--sombra-elevada); transition: transform 0.2s ease, visibility 0s; }
   .cerrar-cajon { display: inline-flex; }
   .boton-menu { display: inline-flex; }
   .velo { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(15, 23, 42, 0.4); }
