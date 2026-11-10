@@ -38,6 +38,9 @@ export const ICONOS = {
   'user': [['path', { d: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2' }], ['circle', { cx: '12', cy: '7', r: '4' }]],
   'info': [['circle', { cx: '12', cy: '12', r: '10' }], ['path', { d: 'M12 16v-4' }], ['path', { d: 'M12 8h.01' }]],
   'arrow-right': [['path', { d: 'M5 12h14' }], ['path', { d: 'm12 5 7 7-7 7' }]],
+  'zoom-in': [['circle', { cx: '11', cy: '11', r: '8' }], ['path', { d: 'm21 21-4.34-4.34' }], ['line', { x1: '11', x2: '11', y1: '8', y2: '14' }], ['line', { x1: '8', x2: '14', y1: '11', y2: '11' }]],
+  'zoom-out': [['circle', { cx: '11', cy: '11', r: '8' }], ['path', { d: 'm21 21-4.34-4.34' }], ['line', { x1: '8', x2: '14', y1: '11', y2: '11' }]],
+  'maximize': [['path', { d: 'M8 3H5a2 2 0 0 0-2 2v3' }], ['path', { d: 'M21 8V5a2 2 0 0 0-2-2h-3' }], ['path', { d: 'M3 16v3a2 2 0 0 0 2 2h3' }], ['path', { d: 'M16 21h3a2 2 0 0 0 2-2v-3' }]],
 } satisfies Record<string, NodoIcono[]>;
 
 export type NombreIcono = keyof typeof ICONOS;

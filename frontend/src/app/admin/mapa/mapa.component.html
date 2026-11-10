@@ -3,29 +3,30 @@
 } @else if (cargando()) {
   <p class="suave" role="status">Cargando...</p>
 } @else {
-  <p class="resumen">
-    <span class="insignia">{{ ocupados() }} ocupados</span>
-    <span class="insignia insignia-gris">{{ libres() }} libres</span>
-  </p>
-  <div class="disposicion">
-    <app-mapa-auditorio modo="admin" [plano]="plano()" [ocupacion]="asientos()" (seleccion)="elegir($event)" />
-    <aside id="panel-asiento" class="tarjeta panel" tabindex="-1" aria-live="polite">
-      <h2>Detalle del asiento</h2>
-      @if (seleccionado(); as a) {
-        <dl>
-          <dt>Asiento</dt><dd>{{ a.etiqueta }}</dd>
-          <dt>Fila / bloque</dt><dd>Fila {{ a.fila }}, bloque {{ a.bloque }}</dd>
-          <dt>Tipo</dt><dd>{{ a.tipo === 'ESPECIAL' ? 'Especial' : 'General' }}</dd>
-          <dt>Estado</dt><dd>{{ a.ocupado ? 'Ocupado' : 'Libre' }}</dd>
-          @if (a.registro; as r) {
-            <dt>Nombre</dt><dd>{{ r.nombre_completo }}</dd>
-            <dt>Folio</dt><dd>{{ r.folio }}</dd>
-            <dt>Tipo de registro</dt><dd>{{ r.tipo === 'ESPECIAL' ? 'Especial' : 'General' }}</dd>
-          }
-        </dl>
-      } @else {
-        <p class="suave">Selecciona un asiento del mapa.</p>
-      }
-    </aside>
+  <div class="pagina">
+    <div class="resumen">
+      <p class="cifras">
+        <span><strong>{{ ocupados() }}</strong> ocupados</span>
+        <span><strong>{{ libres() }}</strong> libres</span>
+        <span><strong>{{ asientos().length }}</strong> en total</span>
+      </p>
+      <ul class="leyenda" aria-label="Leyenda del mapa">
+        <li><span class="muestra muestra-ocupado"></span>Ocupado</li>
+        <li><span class="muestra"></span>Libre</li>
+        <li><span class="muestra muestra-especial"></span>Especial</li>
+      </ul>
+    </div>
+    <app-mapa-auditorio
+      class="mapa"
+      modo="admin"
+      [completo]="true"
+      [ajusteInicial]="true"
+      [plano]="plano()"
+      [ocupacion]="asientos()"
+      (seleccion)="elegir($event)"
+    />
   </div>
+  @if (seleccionado(); as a) {
+    <app-asiento-dialogo [asiento]="a" (cerrar)="cerrarDialogo()" />
+  }
 }

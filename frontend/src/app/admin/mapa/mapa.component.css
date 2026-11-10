@@ -1,9 +1,13 @@
-.resumen { display: flex; gap: var(--e-2); flex-wrap: wrap; margin-bottom: var(--e-3); }
-.disposicion { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; align-items: start; }
-.panel { position: sticky; top: 80px; }
-.panel:focus { outline: 2px solid var(--acento); }
-dl { margin: 0; }
-dt { font-size: 0.75rem; color: var(--texto-suave); text-transform: uppercase; margin-top: 8px; }
-dd { margin: 0; font-weight: 500; }
-.suave { color: var(--texto-suave); }
-@media (max-width: 1199px) { .disposicion { grid-template-columns: 1fr; } .panel { position: static; } }
+:host { display: block; }
+.pagina { display: flex; flex-direction: column; gap: var(--e-2); height: calc(100vh - 64px - 2 * var(--e-4)); min-height: 420px; }
+.resumen { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); flex-wrap: wrap; flex: none; }
+.cifras { display: flex; gap: var(--e-3); flex-wrap: wrap; margin: 0; font-size: 0.95rem; color: var(--gris-texto); }
+.cifras strong { color: var(--tinta); font-size: 1.05rem; }
+.leyenda { display: flex; gap: var(--e-3); list-style: none; margin: 0; padding: 0; font-size: 0.8rem; color: var(--gris-texto); }
+.leyenda li { display: flex; align-items: center; gap: 6px; }
+.muestra { display: inline-block; width: 14px; height: 12px; border-radius: 3px 3px 1px 1px; border: 1px solid #b8c0cc; border-bottom-width: 3px; background: #fff; }
+.muestra-ocupado { background: #9fb8d6; border-color: #7f9cc0; }
+.muestra-especial { border-color: #c9a86a; }
+.mapa { flex: 1; min-height: 0; }
+.suave { color: var(--gris-texto); }
+@media (max-width: 1023px) { .pagina { height: calc(100vh - 64px - 2 * var(--e-3)); } }

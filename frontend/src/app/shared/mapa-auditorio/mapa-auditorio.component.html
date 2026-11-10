@@ -1,26 +1,39 @@
-<div class="controles">
-  <label class="zoom">
-    Zoom
-    <input
-      type="range"
-      min="40"
-      max="150"
-      step="5"
-      [value]="zoom()"
-      (input)="cambiarZoom($any($event.target).value)"
-      aria-label="Zoom del mapa"
-    />
-    <span>{{ zoom() }}%</span>
-  </label>
+<div class="controles" role="group" aria-label="Controles de zoom">
+  @if (modo() === 'admin') {
+    <button type="button" class="secundario solo-icono" aria-label="Alejar" [disabled]="zoom() <= zoomMin" (click)="alejar()">
+      <app-icono nombre="zoom-out" [tamano]="18" />
+    </button>
+  }
+  <input
+    type="range"
+    [min]="zoomMin"
+    [max]="zoomMax"
+    step="5"
+    [value]="zoom()"
+    (input)="cambiarZoom($any($event.target).value)"
+    aria-label="Zoom del mapa"
+  />
+  @if (modo() === 'admin') {
+    <button type="button" class="secundario solo-icono" aria-label="Acercar" [disabled]="zoom() >= zoomMax" (click)="acercar()">
+      <app-icono nombre="zoom-in" [tamano]="18" />
+    </button>
+  }
+  <span class="porcentaje" aria-live="polite">{{ zoom() }}%</span>
+  @if (modo() === 'admin') {
+    <button type="button" class="secundario" (click)="ajustar()">
+      <app-icono nombre="maximize" [tamano]="18" />
+      Ajustar
+    </button>
+  }
 </div>
 
 @if (modo() === 'admin') {
   <a class="saltar" href="#fin-mapa" (click)="saltarMapa($event)">Saltar el mapa</a>
 }
 
-<div class="visor">
-  <div class="marco" [style.width.px]="anchoBase * escala()" [style.height.px]="altoBase * escala()">
-    <div class="sala" [style.width.px]="anchoBase" [style.transform]="'scale(' + escala() + ')'">
+<div #visor class="visor">
+  <div class="marco" [style.width.px]="medidaSala().ancho * escala()" [style.height.px]="medidaSala().alto * escala()">
+    <div #sala class="sala" [style.width.px]="anchoBase" [style.transform]="'scale(' + escala() + ')'">
       <div class="escenario">
         <div class="item item-madera"></div>
         <div class="item item-pulpito">PÚLPITO</div>
@@ -55,6 +68,7 @@
                     [class.especial]="a.tipo === 'ESPECIAL'"
                     [attr.title]="titulo(a)"
                     [attr.aria-label]="titulo(a)"
+                    [attr.data-numero]="a.numero"
                     (click)="seleccion.emit(a)"
                   >
                     {{ a.etiqueta }}

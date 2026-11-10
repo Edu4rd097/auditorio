@@ -1,8 +1,13 @@
 :host { display: block; }
 
-.controles { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-.zoom { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.8rem; color: var(--texto-suave); }
-.zoom input { width: 120px; accent-color: var(--acento); }
+:host(.completo) { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+:host(.completo) .visor { flex: 1; max-height: none; min-height: 0; }
+
+.controles { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 8px; flex: none; }
+.controles input { width: 120px; accent-color: var(--acento); }
+.controles button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; }
+.controles button.solo-icono { padding: 6px; }
+.porcentaje { min-width: 3.2em; text-align: center; font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .visor {
   overflow: auto;

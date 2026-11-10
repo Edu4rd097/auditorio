@@ -111,3 +111,45 @@ describe('MapaAuditorioComponent', () => {
     expect((el.querySelector('.sala') as HTMLElement).style.transform).toBe('scale(0.8)');
   });
 });
+
+describe('MapaAuditorioComponent - ajuste al ancho', () => {
+  function montar(anchoVisor: number) {
+    TestBed.configureTestingModule({ imports: [MapaAuditorioComponent] });
+    const fixture = TestBed.createComponent(MapaAuditorioComponent);
+    fixture.componentRef.setInput('modo', 'admin');
+    fixture.componentRef.setInput('plano', planoDePrueba());
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    Object.defineProperty(el.querySelector('.visor'), 'clientWidth', { configurable: true, value: anchoVisor });
+    return { fixture, el };
+  }
+
+  it('Ajustar calcula el zoom con el ancho medido del contenedor', () => {
+    const { fixture, el } = montar(1032); // (1032 - 32) / 1872 = 53%
+    const boton = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Ajustar'))!;
+    boton.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.zoom()).toBe(53);
+    expect(el.querySelector('.porcentaje')?.textContent).toContain('53%');
+  });
+
+  it('el ajuste se limita entre 30 y 150', () => {
+    const a = montar(200);
+    a.fixture.componentInstance.ajustar();
+    expect(a.fixture.componentInstance.zoom()).toBe(30);
+    TestBed.resetTestingModule();
+    const b = montar(9000);
+    b.fixture.componentInstance.ajustar();
+    expect(b.fixture.componentInstance.zoom()).toBe(150);
+  });
+
+  it('acercar y alejar cambian el zoom en pasos de 10', () => {
+    const { fixture, el } = montar(1000);
+    const z0 = fixture.componentInstance.zoom();
+    (el.querySelector('button[aria-label="Acercar"]') as HTMLButtonElement).click();
+    expect(fixture.componentInstance.zoom()).toBe(Math.min(150, z0 + 10));
+    (el.querySelector('button[aria-label="Alejar"]') as HTMLButtonElement).click();
+    (el.querySelector('button[aria-label="Alejar"]') as HTMLButtonElement).click();
+    expect(fixture.componentInstance.zoom()).toBe(z0 - 10);
+  });
+});
