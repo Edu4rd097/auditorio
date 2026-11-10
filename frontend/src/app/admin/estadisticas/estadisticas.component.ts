@@ -3,7 +3,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  computed,
   effect,
   inject,
   signal,
@@ -13,15 +12,23 @@ import { Chart, ChartConfiguration, registerables } from 'chart.js';
 import { ApiService } from '../../core/api.service';
 import { Estadisticas, FilaEstadistica } from '../../core/modelos';
 import { TarjetaKpiComponent } from '../../shared/tarjeta-kpi/tarjeta-kpi.component';
+import { IconoComponent } from '../../shared/icono/icono.component';
 
 Chart.register(...registerables);
 
-const ACENTO = '#1f4e8c';
-const SUAVE = '#9fb8d6';
+const ACENTO = '#1e3a8a';
+const SUAVE = '#cbd5e1';
+const TINTA = '#0f172a';
+const GRIS_TEXTO = '#64748b';
+const GRIS_BORDE = '#e2e8f0';
+
+Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+Chart.defaults.color = GRIS_TEXTO;
+Chart.defaults.borderColor = GRIS_BORDE;
 
 @Component({
   selector: 'app-estadisticas',
-  imports: [TarjetaKpiComponent],
+  imports: [TarjetaKpiComponent, IconoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './estadisticas.component.html',
   styleUrl: './estadisticas.component.css',
@@ -36,8 +43,7 @@ export class EstadisticasComponent {
   readonly lienzoEstado = viewChild<ElementRef<HTMLCanvasElement>>('lienzoEstado');
   readonly lienzoProcedencia = viewChild<ElementRef<HTMLCanvasElement>>('lienzoProcedencia');
 
-
-  private graficas: Chart[] = [];
+  private graficas: Chart<'bar' | 'doughnut'>[] = [];
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.destruirGraficas());
@@ -65,27 +71,33 @@ export class EstadisticasComponent {
     this.graficas = [];
   }
 
-  private barras(etiqueta: string, filas: FilaEstadistica[]): ChartConfiguration {
+  private barras(etiqueta: string, filas: FilaEstadistica[]): ChartConfiguration<'bar'> {
     return {
       type: 'bar',
       data: {
         labels: filas.map((f) => f.nombre),
-        datasets: [{ label: etiqueta, data: filas.map((f) => f.total), backgroundColor: ACENTO }],
+        datasets: [
+          { label: etiqueta, data: filas.map((f) => f.total), backgroundColor: ACENTO, hoverBackgroundColor: '#1e40af', borderRadius: 6, maxBarThickness: 36 },
+        ],
       },
-      options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 } } },
+      },
     };
   }
 
-  private dona(porPais: FilaEstadistica[]): ChartConfiguration {
+  private dona(porPais: FilaEstadistica[]): ChartConfiguration<'doughnut'> {
     const mexico = porPais.filter((f) => f.nombre === 'México').reduce((s, f) => s + f.total, 0);
     const extranjero = porPais.filter((f) => f.nombre !== 'México').reduce((s, f) => s + f.total, 0);
     return {
       type: 'doughnut',
       data: {
         labels: ['México', 'Extranjero'],
-        datasets: [{ data: [mexico, extranjero], backgroundColor: [ACENTO, SUAVE] }],
+        datasets: [{ data: [mexico, extranjero], backgroundColor: [ACENTO, SUAVE], borderColor: '#ffffff', borderWidth: 2 }],
       },
-      options: { responsive: true },
+      options: { responsive: true, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { color: TINTA, usePointStyle: true } } } },
     };
   }
 }

@@ -1,7 +1,9 @@
 import { Component } from '@angular/core';
+import { IconoComponent } from '../../shared/icono/icono.component';
 
 @Component({
   selector: 'app-sin-secciones',
-  template: `<p class="tarjeta">Tu cuenta no tiene secciones asignadas.</p>`,
+  imports: [IconoComponent],
+  template: `<p class="alerta alerta-info"><app-icono nombre="info" />Tu cuenta no tiene secciones asignadas.</p>`,
 })
 export class SinSeccionesComponent {}

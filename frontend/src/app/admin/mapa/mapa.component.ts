@@ -3,10 +3,11 @@ import { forkJoin } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AsientoAdmin, AsientoPlano } from '../../core/modelos';
 import { MapaAuditorioComponent } from '../../shared/mapa-auditorio/mapa-auditorio.component';
+import { IconoComponent } from '../../shared/icono/icono.component';
 
 @Component({
   selector: 'app-mapa-admin',
-  imports: [MapaAuditorioComponent],
+  imports: [MapaAuditorioComponent, IconoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './mapa.component.html',
   styleUrl: './mapa.component.css',

@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
@@ -5,6 +6,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { AuthService } from '../../core/auth.service';
 import { adminRoutes } from '../admin.routes';
 import { LayoutComponent } from './layout.component';
+
+@Component({ template: '' })
+class Vacio {}
 
 describe('LayoutComponent', () => {
   beforeEach(() => {
@@ -22,6 +26,52 @@ describe('LayoutComponent', () => {
     expect(enlaces).toEqual(['Vehículos']);
     expect(el.textContent).toContain('Panel administrativo');
     expect(el.textContent).toContain('ana');
+  });
+
+  it('la barra lateral lleva logo compacto e iconos en cada seccion', async () => {
+    TestBed.inject(AuthService).yo.set({ usuario: 'ana', rol: 'admin', permisos: ['ver_asientos', 'ver_vehiculos'] });
+    const fixture = TestBed.createComponent(LayoutComponent);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('aside.lateral app-logo')).not.toBeNull();
+    const enlaces = Array.from(el.querySelectorAll('nav a'));
+    expect(enlaces.length).toBe(2);
+    enlaces.forEach((a) => expect(a.querySelector('app-icono svg')).not.toBeNull());
+    const salir = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Cerrar sesión'))!;
+    expect(salir.querySelector('app-icono')).not.toBeNull();
+  });
+
+  it('el boton de menu abre el cajon lateral y el fondo lo cierra', async () => {
+    TestBed.inject(AuthService).yo.set({ usuario: 'ana', rol: 'admin', permisos: ['ver_vehiculos'] });
+    const fixture = TestBed.createComponent(LayoutComponent);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const boton = el.querySelector<HTMLButtonElement>('button.boton-menu')!;
+    expect(boton.getAttribute('aria-label')).toBe('Abrir menú');
+    boton.click();
+    fixture.detectChanges();
+    expect(el.querySelector('aside.lateral')!.classList).toContain('abierta');
+    expect(boton.getAttribute('aria-expanded')).toBe('true');
+    (el.querySelector('.velo') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('aside.lateral')!.classList).not.toContain('abierta');
+    expect(el.querySelector('.velo')).toBeNull();
+  });
+
+  it('el titulo de la barra superior corresponde a la seccion activa', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: 'admin/vehiculos', component: Vacio }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
+    });
+    TestBed.inject(AuthService).yo.set({ usuario: 'ana', rol: 'admin', permisos: ['ver_vehiculos'] });
+    await TestBed.inject(Router).navigateByUrl('/admin/vehiculos');
+    const fixture = TestBed.createComponent(LayoutComponent);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.barra h1, .barra .titulo')?.textContent?.trim()).toBe('Vehículos');
   });
 
   it('salir navega al login aunque falle el cierre de sesion', async () => {

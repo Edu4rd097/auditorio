@@ -1,13 +1,39 @@
+/* Sistema de diseno E.M: paleta, tokens y componentes base. Sin tema oscuro. */
 :root {
-  --acento: #1f4e8c;
+  color-scheme: light;
+
+  /* Paleta */
   --fondo: #ffffff;
-  --gris-borde: #e5e7eb;
-  --gris-suave: #f9fafb;
-  --texto: #1f2937;
-  --texto-suave: #6b7280;
-  --exito: #2e7d4f;
-  --error: #b42318;
+  --tinta: #0f172a;
+  --acento: #1e3a8a;
+  --acento-hover: #1e40af;
+  --acento-suave: #eef2fb;
+  --gris-suave: #f8fafc;
+  --gris-borde: #e2e8f0;
+  --gris-texto: #64748b;
+  --exito: #047857;
+  --exito-suave: #ecfdf5;
+  --error: #b91c1c;
+  --error-suave: #fef2f2;
+
+  /* Alias usados por los componentes */
+  --texto: var(--tinta);
+  --texto-suave: var(--gris-texto);
+
+  /* Espaciado (escala de 8 px) */
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 16px;
+  --e-4: 24px;
+  --e-5: 32px;
+  --e-6: 48px;
+
+  /* Radios y sombras */
   --radio: 8px;
+  --radio-tarjeta: 10px;
+  --sombra: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --sombra-elevada: 0 10px 30px rgba(15, 23, 42, 0.12);
+  --anillo: 0 0 0 3px rgba(30, 58, 138, 0.25);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -17,89 +43,184 @@ html, body { margin: 0; padding: 0; }
 body {
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 15px;
-  line-height: 1.5;
-  color: var(--texto);
+  line-height: 1.55;
+  color: var(--tinta);
   background: var(--fondo);
+  -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 { line-height: 1.25; margin: 0 0 12px; font-weight: 600; }
+h1, h2, h3 { line-height: 1.25; margin: 0 0 var(--e-2); font-weight: 600; color: var(--tinta); letter-spacing: -0.01em; }
 h1 { font-size: 1.6rem; }
-h2 { font-size: 1.25rem; }
-a { color: var(--acento); }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1rem; }
+p { margin: 0 0 var(--e-2); }
+a { color: var(--acento); text-underline-offset: 2px; }
+a:hover { color: var(--acento-hover); }
 
-.contenedor { max-width: 1100px; margin: 0 auto; padding: 24px; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
+.sr-solo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Contenedores */
+.contenedor { max-width: 1100px; margin: 0 auto; padding: var(--e-4) var(--e-3); }
+@media (min-width: 768px) { .contenedor { padding: var(--e-5) var(--e-4); } }
+
+.encabezado-pagina { margin-bottom: var(--e-4); }
+.encabezado-pagina p { color: var(--gris-texto); margin: 0; }
 
 .tarjeta {
   background: var(--fondo);
   border: 1px solid var(--gris-borde);
-  border-radius: var(--radio);
-  padding: 20px;
+  border-radius: var(--radio-tarjeta);
+  box-shadow: var(--sombra);
+  padding: var(--e-4);
 }
 
-label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 4px; }
+/* Formularios */
+label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; color: var(--tinta); }
 
 input, select, textarea {
   width: 100%;
   font: inherit;
-  color: var(--texto);
+  color: var(--tinta);
   background: var(--fondo);
   border: 1px solid var(--gris-borde);
   border-radius: var(--radio);
-  padding: 9px 12px;
+  padding: 10px 12px;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-
-input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible {
-  outline: 2px solid var(--acento);
-  outline-offset: 1px;
+input::placeholder, textarea::placeholder { color: #94a3b8; }
+input:hover, select:hover, textarea:hover { border-color: #cbd5e1; }
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--acento);
+  box-shadow: var(--anillo);
 }
+input[type='file'] { padding: 8px; background: var(--gris-suave); }
+input[type='range'] { padding: 0; border: none; box-shadow: none; }
+input[readonly] { background: var(--gris-suave); }
 
 input.ng-invalid.ng-touched, select.ng-invalid.ng-touched { border-color: var(--error); }
 
-.campo { margin-bottom: 14px; }
-.error { color: var(--error); font-size: 0.85rem; margin-top: 4px; }
+.campo { margin-bottom: var(--e-3); }
+.error { color: var(--error); font-size: 0.85rem; margin-top: var(--e-1); }
 .exito { color: var(--exito); }
+.pista { color: var(--gris-texto); font-size: 0.85rem; margin-top: var(--e-1); }
 
+.buscador { position: relative; }
+.buscador app-icono { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--gris-texto); pointer-events: none; }
+.buscador input { padding-left: 40px; }
+
+/* Botones: primario (por omision), secundario y fantasma */
 button, .boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-2);
   font: inherit;
   font-weight: 500;
+  line-height: 1.25;
   cursor: pointer;
   border: 1px solid var(--acento);
   background: var(--acento);
   color: #ffffff;
   border-radius: var(--radio);
-  padding: 9px 18px;
+  padding: 10px 18px;
   text-decoration: none;
-  display: inline-block;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
-
-button:hover:not(:disabled), .boton:hover { filter: brightness(1.1); }
+button:hover:not(:disabled), .boton:hover { background: var(--acento-hover); border-color: var(--acento-hover); color: #ffffff; }
+button:focus-visible, .boton:focus-visible { outline: none; box-shadow: var(--anillo); }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 button.secundario, .boton.secundario {
   background: var(--fondo);
   color: var(--acento);
+  border-color: var(--gris-borde);
+}
+button.secundario:hover:not(:disabled), .boton.secundario:hover {
+  background: var(--acento-suave);
+  border-color: var(--acento);
+  color: var(--acento);
 }
 
+button.fantasma, .boton.fantasma {
+  background: transparent;
+  border-color: transparent;
+  color: var(--tinta);
+}
+button.fantasma:hover:not(:disabled), .boton.fantasma:hover { background: var(--gris-suave); border-color: transparent; color: var(--acento); }
+
+button.solo-icono, .boton.solo-icono { padding: 8px; }
+
+/* Tablas */
+.tabla {
+  overflow: auto;
+  max-height: 70vh;
+  border: 1px solid var(--gris-borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--fondo);
+}
 table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--gris-borde); }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--gris-borde); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--gris-suave); }
 th {
-  font-size: 0.8rem;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--texto-suave);
+  letter-spacing: 0.04em;
+  color: var(--gris-texto);
   font-weight: 600;
   background: var(--gris-suave);
+  white-space: nowrap;
 }
+.tarjeta table th { position: static; }
+.tabla td { white-space: nowrap; }
+
+/* Alertas */
+.alerta {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid #fecaca;
+  color: var(--error);
+  background: var(--error-suave);
+  border-radius: var(--radio);
+  padding: 12px 16px;
+  margin: 0 0 var(--e-3);
+}
+.alerta app-icono { margin-top: 1px; }
+.alerta.alerta-exito { border-color: #a7f3d0; color: var(--exito); background: var(--exito-suave); }
+.alerta.alerta-info { border-color: #c7d2fe; color: var(--acento); background: var(--acento-suave); }
+
+/* Insignias */
+.insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--acento-suave);
+  color: var(--acento);
+}
+.insignia.insignia-gris { background: var(--gris-suave); color: var(--gris-texto); border: 1px solid var(--gris-borde); }
 
 /* Formularios publicos */
 .formulario { max-width: 640px; margin: 0 auto; }
-.alerta {
-  border: 1px solid var(--error);
-  color: var(--error);
-  background: #fef3f2;
-  border-radius: var(--radio);
-  padding: 10px 14px;
-  margin-bottom: 14px;
-}
-.formulario button[type='submit'] { width: 100%; padding: 13px 18px; font-size: 1rem; }
-.pista { color: var(--texto-suave); font-size: 0.85rem; }
+.formulario > form, form.formulario { margin-top: var(--e-3); }
+.formulario button[type='submit'] { width: 100%; padding: 13px 18px; font-size: 1rem; margin-top: var(--e-2); }

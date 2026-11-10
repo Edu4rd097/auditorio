@@ -6,13 +6,14 @@ import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { Pagina, RegistroEspecialAdmin, RegistroGeneralAdmin } from '../../core/modelos';
 import { PaginadorComponent } from '../../shared/paginador/paginador.component';
+import { IconoComponent } from '../../shared/icono/icono.component';
 
 type Tipo = 'general' | 'especial';
 type Fila = RegistroGeneralAdmin | RegistroEspecialAdmin;
 
 @Component({
   selector: 'app-registros',
-  imports: [PaginadorComponent, DatePipe],
+  imports: [PaginadorComponent, DatePipe, IconoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './registros.component.html',
   styleUrl: './registros.component.css',
@@ -117,9 +118,5 @@ export class RegistrosComponent {
 
   correo(f: Fila): string {
     return 'correo' in f ? f.correo : '';
-  }
-
-  telefono(f: Fila): string {
-    return f.telefono ?? '';
   }
 }

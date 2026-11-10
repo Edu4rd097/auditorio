@@ -1,16 +1,15 @@
-<h1>Estadísticas</h1>
 @if (error()) {
-  <p class="alerta" role="alert">{{ error() }}</p>
+  <p class="alerta" role="alert"><app-icono nombre="circle-alert" />{{ error() }}</p>
 }
 @if (datos(); as d) {
   <div class="kpis">
-    <app-tarjeta-kpi titulo="Registrados" [valor]="d.totales.registrados" />
-    <app-tarjeta-kpi titulo="Generales" [valor]="d.totales.generales" />
-    <app-tarjeta-kpi titulo="Especiales" [valor]="d.totales.especiales" />
-    <app-tarjeta-kpi titulo="Ocupados" [valor]="d.totales.ocupados" />
-    <app-tarjeta-kpi titulo="Disponibles" [valor]="d.totales.disponibles" />
+    <app-tarjeta-kpi titulo="Registrados" icono="users" [valor]="d.totales.registrados" />
+    <app-tarjeta-kpi titulo="Generales" icono="user" [valor]="d.totales.generales" />
+    <app-tarjeta-kpi titulo="Especiales" icono="award" [valor]="d.totales.especiales" />
+    <app-tarjeta-kpi titulo="Ocupados" icono="circle-check" [valor]="d.totales.ocupados" />
+    <app-tarjeta-kpi titulo="Disponibles" icono="map-pin" [valor]="d.totales.disponibles" />
     @if (d.totales.vehiculos !== undefined) {
-      <app-tarjeta-kpi titulo="Vehículos" [valor]="d.totales.vehiculos" />
+      <app-tarjeta-kpi titulo="Vehículos" icono="car" [valor]="d.totales.vehiculos" />
     }
   </div>
 }

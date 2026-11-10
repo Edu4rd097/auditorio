@@ -7,20 +7,23 @@ import { ModalConfirmacionComponent } from '../../shared/modal-confirmacion/moda
 import { ProcedenciaComponent, ValorProcedencia } from '../../shared/procedencia/procedencia.component';
 import { MENSAJE_TELEFONO, telefonoValido, textoRequerido } from '../errores-registro';
 import { RegistroBase } from '../registro-base';
+import { IconoComponent } from '../../shared/icono/icono.component';
 
 @Component({
   selector: 'app-registro-general',
-  imports: [ReactiveFormsModule, ProcedenciaComponent, ModalConfirmacionComponent],
+  imports: [ReactiveFormsModule, ProcedenciaComponent, ModalConfirmacionComponent, IconoComponent],
   template: `
     <div class="formulario">
-      <h1>Registro general</h1>
-      <p class="pista">Todos los campos son obligatorios. Tu asiento se asigna automáticamente.</p>
+      <header class="encabezado-pagina">
+        <h1>Registro general</h1>
+        <p>Todos los campos son obligatorios. Tu asiento se asigna automáticamente.</p>
+      </header>
 
       @if (alerta()) {
-        <div class="alerta" role="alert">{{ alerta() }}</div>
+        <div class="alerta" role="alert"><app-icono nombre="circle-alert" />{{ alerta() }}</div>
       }
 
-      <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+      <form class="tarjeta" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
         @for (c of campos; track c.nombre) {
           <div class="campo">
             <label [for]="c.nombre">{{ c.etiqueta }}</label>

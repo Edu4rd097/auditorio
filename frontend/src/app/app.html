@@ -1,9 +1,41 @@
 @if (!enLinea()) {
-  <div class="sin-conexion" role="status">Sin conexión. Los registros requieren internet.</div>
+  <div class="sin-conexion" role="status">
+    <app-icono nombre="wifi-off" [tamano]="16" />
+    <span>Sin conexión. Los registros requieren internet.</span>
+  </div>
 }
-<header class="encabezado">
-  <span class="encabezado__titulo">Registro del Auditorio</span>
-</header>
-<main class="contenedor">
+@if (enAdmin()) {
   <router-outlet />
-</main>
+} @else {
+  <header class="encabezado">
+    <div class="encabezado__interior">
+      <a class="encabezado__marca" routerLink="/" aria-label="E.M, ir al inicio" (click)="cerrarMenu()">
+        <app-logo variante="completo" />
+      </a>
+      <button
+        type="button"
+        class="fantasma solo-icono boton-menu"
+        aria-controls="navegacion-publica"
+        [attr.aria-expanded]="menuAbierto()"
+        [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'"
+        (click)="alternarMenu()"
+      >
+        <app-icono [nombre]="menuAbierto() ? 'x' : 'menu'" [tamano]="22" />
+      </button>
+      <nav id="navegacion-publica" class="navegacion" [class.abierta]="menuAbierto()" aria-label="Registros">
+        <a routerLink="/registro" routerLinkActive="activo" (click)="cerrarMenu()">Registro general</a>
+        <a routerLink="/registro-especial" routerLinkActive="activo" (click)="cerrarMenu()">Registro especial</a>
+        <a routerLink="/vehiculos/registro" routerLinkActive="activo" (click)="cerrarMenu()">Vehículos</a>
+      </nav>
+    </div>
+  </header>
+  <main class="contenedor">
+    <router-outlet />
+  </main>
+  <footer class="pie">
+    <div class="pie__interior">
+      <app-logo variante="compacto" [tamano]="28" />
+      <span>© {{ anio }} E.M</span>
+    </div>
+  </footer>
+}

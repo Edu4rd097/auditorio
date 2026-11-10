@@ -1,11 +1,11 @@
-<h1>Mapa del auditorio</h1>
 @if (error()) {
-  <p class="alerta" role="alert">{{ error() }}</p>
+  <p class="alerta" role="alert"><app-icono nombre="circle-alert" />{{ error() }}</p>
 } @else if (cargando()) {
-  <p>Cargando...</p>
+  <p class="suave" role="status">Cargando...</p>
 } @else {
   <p class="resumen">
-    <strong>{{ ocupados() }}</strong> ocupados &middot; <strong>{{ libres() }}</strong> libres
+    <span class="insignia">{{ ocupados() }} ocupados</span>
+    <span class="insignia insignia-gris">{{ libres() }} libres</span>
   </p>
   <div class="disposicion">
     <app-mapa-auditorio modo="admin" [plano]="plano()" [ocupacion]="asientos()" (seleccion)="elegir($event)" />

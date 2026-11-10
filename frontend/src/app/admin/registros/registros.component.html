@@ -1,14 +1,16 @@
-<h1>Registros</h1>
 <div class="pestanas" role="tablist">
   <button type="button" role="tab" class="secundario" [class.sel]="tipo() === 'general'" [attr.aria-selected]="tipo() === 'general'" (click)="cambiarTipo('general')">General</button>
   <button type="button" role="tab" class="secundario" [class.sel]="tipo() === 'especial'" [attr.aria-selected]="tipo() === 'especial'" (click)="cambiarTipo('especial')">Especial</button>
 </div>
 <div class="campo">
   <label for="busqueda-registros">Buscar</label>
-  <input id="busqueda-registros" type="search" placeholder="Nombre, folio o correo" (input)="buscar($any($event.target).value)" />
+  <div class="buscador">
+    <app-icono nombre="search" [tamano]="18" />
+    <input id="busqueda-registros" type="search" placeholder="Nombre, folio o correo" (input)="buscar($any($event.target).value)" />
+  </div>
 </div>
 @if (error()) {
-  <p class="alerta" role="alert">{{ error() }}</p>
+  <p class="alerta" role="alert"><app-icono nombre="circle-alert" />{{ error() }}</p>
 }
 @if (datos(); as d) {
   <div class="tabla">
@@ -32,17 +34,17 @@
             <td>{{ f.folio }}</td>
             <td>{{ f.nombre_completo }}</td>
             @if (tipo() === 'especial') { <td>{{ correo(f) }}</td> }
-            <td>@if (f.telefono) { <a [href]="'tel:' + f.telefono">{{ f.telefono }}</a> }</td>
+            <td class="nowrap">@if (f.telefono) { <a [href]="'tel:' + f.telefono">{{ f.telefono }}</a> }</td>
             <td>{{ f.asiento }}</td>
             <td>{{ f.pais }}</td>
             <td>{{ f.estado }}</td>
             <td>{{ f.creado | date: 'dd/MM/yyyy HH:mm' }}</td>
             @if (auth.tiene('gestionar_asistentes')) {
-              <td><button type="button" class="secundario" (click)="reemitir(f)">Reemitir enlace</button></td>
+              <td><button type="button" class="secundario chico" (click)="reemitir(f)"><app-icono nombre="link" [tamano]="16" /> Reemitir enlace</button></td>
             }
           </tr>
         } @empty {
-          <tr><td colspan="9">Sin resultados.</td></tr>
+          <tr><td colspan="9" class="vacio">Sin resultados.</td></tr>
         }
       </tbody>
     </table>
@@ -56,8 +58,8 @@
     <h2 id="enlace-titulo">Nuevo enlace privado</h2>
     <input readonly [value]="url" aria-label="Enlace privado" />
     <div class="acciones">
-      <button type="button" (click)="copiar()">{{ copiado() ? 'Copiado' : 'Copiar' }}</button>
-      <button type="button" class="secundario" (click)="cerrarEnlace()">Cerrar</button>
+      <button type="button" (click)="copiar()"><app-icono [nombre]="copiado() ? 'circle-check' : 'copy'" [tamano]="18" /> {{ copiado() ? 'Copiado' : 'Copiar' }}</button>
+      <button type="button" class="secundario" (click)="cerrarEnlace()"><app-icono nombre="x" [tamano]="18" /> Cerrar</button>
     </div>
   </div>
 }

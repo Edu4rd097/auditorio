@@ -2,10 +2,11 @@ import { AfterViewInit, Component, OnDestroy, ElementRef, HostListener, inject, 
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { RespuestaRegistro } from '../../core/modelos';
+import { IconoComponent } from '../icono/icono.component';
 
 @Component({
   selector: 'app-modal-confirmacion',
-  imports: [RouterLink],
+  imports: [RouterLink, IconoComponent],
   template: `
     <div class="fondo"></div>
     <div
@@ -16,6 +17,10 @@ import { RespuestaRegistro } from '../../core/modelos';
       aria-labelledby="modal-titulo"
       tabindex="-1"
     >
+      <button type="button" class="fantasma solo-icono equis" aria-label="Cerrar" (click)="cerrar.emit()">
+        <app-icono nombre="x" />
+      </button>
+      <span class="sello"><app-icono nombre="circle-check" [tamano]="28" /></span>
       <h2 id="modal-titulo">Registro confirmado</h2>
       <p class="nombre">{{ respuesta().nombre_completo }}</p>
       <p class="asiento" aria-label="Asiento {{ respuesta().asiento.etiqueta }}">
@@ -31,9 +36,11 @@ import { RespuestaRegistro } from '../../core/modelos';
 
       <div class="acciones">
         <a class="boton" [href]="api.comprobanteUrl(respuesta().token)" download>
+          <app-icono nombre="download" [tamano]="18" />
           Descargar comprobante (PDF)
         </a>
         <a class="boton secundario" [routerLink]="['/mi-asiento', respuesta().token]">
+          <app-icono nombre="map-pin" [tamano]="18" />
           Ver mi lugar en el mapa
         </a>
       </div>
@@ -42,7 +49,7 @@ import { RespuestaRegistro } from '../../core/modelos';
         <label for="url-privada">Tu enlace privado</label>
         <div class="enlace">
           <input id="url-privada" type="text" readonly [value]="respuesta().url_privada" />
-          <button type="button" class="secundario" (click)="copiar()">Copiar enlace</button>
+          <button type="button" class="secundario" (click)="copiar()"><app-icono nombre="copy" [tamano]="18" /> Copiar enlace</button>
         </div>
         @if (mensajeCopia()) {
           <div class="pista" role="status">{{ mensajeCopia() }}</div>
@@ -54,17 +61,18 @@ import { RespuestaRegistro } from '../../core/modelos';
         <p class="aviso">También te enviamos esta información por correo.</p>
       }
 
-      <button type="button" class="cerrar" (click)="cerrar.emit()">Cerrar</button>
+      <button type="button" class="fantasma cerrar" (click)="cerrar.emit()">Cerrar</button>
     </div>
   `,
   styles: `
     :host { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .fondo { position: absolute; inset: 0; background: rgba(17, 24, 39, 0.5); }
+    .fondo { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.5); }
     .dialogo {
       position: relative;
       background: var(--fondo);
-      border-radius: var(--radio);
-      padding: 24px;
+      border-radius: var(--radio-tarjeta);
+      box-shadow: var(--sombra-elevada);
+      padding: var(--e-5) var(--e-4) var(--e-4);
       width: 100%;
       max-width: 520px;
       max-height: 100%;
@@ -72,11 +80,13 @@ import { RespuestaRegistro } from '../../core/modelos';
       text-align: center;
     }
     .dialogo:focus { outline: none; }
+    .equis { position: absolute; top: var(--e-2); right: var(--e-2); color: var(--gris-texto); }
+    .sello { display: inline-flex; color: var(--exito); background: var(--exito-suave); border-radius: 999px; padding: 10px; margin-bottom: var(--e-2); }
     .nombre { font-size: 1.1rem; font-weight: 600; margin: 0 0 8px; }
     .asiento { font-size: 3rem; font-weight: 700; color: var(--acento); margin: 0; line-height: 1.1; }
     .ubicacion { font-size: 1.1rem; margin: 4px 0 12px; }
     .datos { color: var(--texto-suave); }
-    .acciones { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+    .acciones { display: flex; flex-direction: column; gap: 10px; margin: var(--e-3) 0; }
     .acciones .boton { padding: 13px 18px; }
     .campo { text-align: left; }
     .enlace { display: flex; gap: 8px; }

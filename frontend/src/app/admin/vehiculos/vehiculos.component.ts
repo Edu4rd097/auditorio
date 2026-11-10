@@ -4,10 +4,11 @@ import { Subject, catchError, debounceTime, of, startWith, switchMap } from 'rxj
 import { ApiService } from '../../core/api.service';
 import { PaginaVehiculos } from '../../core/modelos';
 import { PaginadorComponent } from '../../shared/paginador/paginador.component';
+import { IconoComponent } from '../../shared/icono/icono.component';
 
 @Component({
   selector: 'app-vehiculos',
-  imports: [PaginadorComponent],
+  imports: [PaginadorComponent, IconoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './vehiculos.component.html',
   styleUrl: './vehiculos.component.css',

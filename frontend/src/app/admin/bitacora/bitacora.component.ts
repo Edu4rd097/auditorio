@@ -5,15 +5,15 @@ import { Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { EntradaAuditoria, Pagina } from '../../core/modelos';
 import { PaginadorComponent } from '../../shared/paginador/paginador.component';
+import { IconoComponent } from '../../shared/icono/icono.component';
 
 @Component({
   selector: 'app-bitacora',
-  imports: [PaginadorComponent, DatePipe],
+  imports: [PaginadorComponent, DatePipe, IconoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1>Bitácora</h1>
     @if (error()) {
-      <p class="alerta" role="alert">{{ error() }}</p>
+      <p class="alerta" role="alert"><app-icono nombre="circle-alert" />{{ error() }}</p>
     }
     @if (datos(); as d) {
       <div class="tabla">
@@ -24,14 +24,14 @@ import { PaginadorComponent } from '../../shared/paginador/paginador.component';
           <tbody>
             @for (e of d.results; track e.id) {
               <tr>
-                <td>{{ e.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td class="nowrap">{{ e.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
                 <td>{{ e.usuario }}</td>
                 <td>{{ e.accion }}</td>
                 <td>{{ e.objeto }}</td>
                 <td>{{ e.ip }}</td>
               </tr>
             } @empty {
-              <tr><td colspan="5">Sin entradas.</td></tr>
+              <tr><td colspan="5" class="vacio">Sin entradas.</td></tr>
             }
           </tbody>
         </table>
@@ -39,7 +39,10 @@ import { PaginadorComponent } from '../../shared/paginador/paginador.component';
       <app-paginador [pagina]="pagina()" [total]="d.count" [tamano]="50" (cambia)="cargar($event)" />
     }
   `,
-  styles: `.tabla { overflow-x: auto; }`,
+  styles: `
+    .nowrap { white-space: nowrap; }
+    .vacio { color: var(--gris-texto); text-align: center; padding: var(--e-4); }
+  `,
 })
 export class BitacoraComponent {
   private readonly api = inject(ApiService);

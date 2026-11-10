@@ -2,14 +2,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, ParamsPulseras } from '../../core/api.service';
+import { IconoComponent } from '../../shared/icono/icono.component';
 
 @Component({
   selector: 'app-pulseras',
-  imports: [FormsModule],
+  imports: [FormsModule, IconoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1>Pulseras</h1>
-    <form class="tarjeta formulario" (ngSubmit)="descargar()">
+    <form class="tarjeta formulario pulseras" (ngSubmit)="descargar()">
+      <p class="pista">Genera un PDF con las pulseras de los asistentes registrados.</p>
       <div class="campo">
         <label for="tipo-pulseras">Tipo</label>
         <select id="tipo-pulseras" name="tipo" [ngModel]="tipo()" (ngModelChange)="tipo.set($event)">
@@ -23,12 +24,17 @@ import { ApiService, ParamsPulseras } from '../../core/api.service';
         <textarea id="folios-pulseras" name="folios" rows="4" [ngModel]="folios()" (ngModelChange)="folios.set($event)"></textarea>
       </div>
       @if (error()) {
-        <p class="alerta" role="alert">{{ error() }}</p>
+        <p class="alerta" role="alert"><app-icono nombre="circle-alert" />{{ error() }}</p>
       }
       <button type="submit" [disabled]="descargando()">
+        <app-icono nombre="download" [tamano]="18" />
         {{ descargando() ? 'Generando...' : 'Descargar PDF' }}
       </button>
     </form>
+  `,
+  styles: `
+    .pulseras { margin: 0; }
+    .pulseras .pista { margin: 0 0 var(--e-3); }
   `,
 })
 export class PulserasComponent {

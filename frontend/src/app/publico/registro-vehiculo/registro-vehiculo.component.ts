@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ApiService } from '../../core/api.service';
 import { VehiculoCreado } from '../../core/modelos';
 import { MENSAJE_SIN_CONEXION, textoRequerido, traducirError } from '../errores-registro';
+import { IconoComponent } from '../../shared/icono/icono.component';
 
 export const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp'];
 export const MAX_FOTO = 5 * 1024 * 1024;
@@ -20,25 +21,27 @@ const MAXIMOS: Record<Exclude<Campo, 'anio'>, number> = {
 
 @Component({
   selector: 'app-registro-vehiculo',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, IconoComponent],
   template: `
     <div class="formulario">
-      <h1>Registro de vehículos</h1>
-      <p class="pista">Todos los campos son obligatorios.</p>
+      <header class="encabezado-pagina">
+        <h1>Registro de vehículos</h1>
+        <p>Todos los campos son obligatorios.</p>
+      </header>
 
       @if (creado(); as c) {
-        <div class="tarjeta" role="status">
-          <h2>Vehículo registrado</h2>
+        <div class="tarjeta registrado" role="status">
+          <h2><app-icono nombre="circle-check" [tamano]="24" /> Vehículo registrado</h2>
           <p>Placas: <strong>{{ c.placas }}</strong></p>
           <p>Propietario: <strong>{{ c.propietario }}</strong></p>
           <button type="button" (click)="registrarOtro()">Registrar otro</button>
         </div>
       } @else {
         @if (alerta()) {
-          <div class="alerta" role="alert">{{ alerta() }}</div>
+          <div class="alerta" role="alert"><app-icono nombre="circle-alert" />{{ alerta() }}</div>
         }
 
-        <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+        <form class="tarjeta" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
           <div class="campo">
             <label for="propietario">Propietario</label>
             <input id="propietario" formControlName="propietario" type="text" autocomplete="off" />
@@ -119,7 +122,8 @@ const MAXIMOS: Record<Exclude<Campo, 'anio'>, number> = {
     </div>
   `,
   styles: `
-    .previa { display: block; max-width: 100%; max-height: 240px; margin-top: 8px; border-radius: var(--radio); }
+    .previa { display: block; max-width: 100%; max-height: 240px; margin-top: var(--e-2); border-radius: var(--radio); border: 1px solid var(--gris-borde); }
+    .registrado h2 { display: flex; align-items: center; gap: var(--e-2); color: var(--exito); }
   `,
 })
 export class RegistroVehiculoComponent implements OnDestroy {

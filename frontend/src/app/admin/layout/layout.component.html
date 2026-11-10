@@ -1,19 +1,51 @@
-<header class="barra">
-  <button type="button" class="secundario hamburguesa" aria-controls="menu-admin" [attr.aria-expanded]="menuAbierto()" (click)="alternarMenu()">
-    Menú
-  </button>
-  <strong class="titulo">Panel administrativo</strong>
-  <span class="usuario">{{ auth.yo()?.usuario }} <span class="rol">({{ auth.yo()?.rol }})</span></span>
-  <button type="button" class="secundario" (click)="salir()">Cerrar sesión</button>
-</header>
-
-<div class="cuerpo">
-  <nav id="menu-admin" class="menu" [class.abierto]="menuAbierto()" aria-label="Secciones del panel">
+<aside id="menu-admin" class="lateral" [class.abierta]="menuAbierto()" aria-label="Panel administrativo">
+  <div class="lateral__marca">
+    <app-logo variante="compacto" [tamano]="36" />
+    <div class="lateral__textos">
+      <strong>E.M</strong>
+      <span>Panel administrativo</span>
+    </div>
+    <button type="button" class="fantasma solo-icono cerrar-cajon" aria-label="Cerrar menú" (click)="cerrarMenu()">
+      <app-icono nombre="x" />
+    </button>
+  </div>
+  <nav class="menu" aria-label="Secciones del panel">
     @for (s of secciones(); track s.ruta) {
-      <a [routerLink]="['/admin', s.ruta]" routerLinkActive="activo" (click)="cerrarMenu()">{{ s.etiqueta }}</a>
+      <a [routerLink]="['/admin', s.ruta]" routerLinkActive="activo" ariaCurrentWhenActive="page" (click)="cerrarMenu()">
+        <app-icono [nombre]="s.icono" />
+        {{ s.etiqueta }}
+      </a>
     }
   </nav>
-  <section class="contenido">
+</aside>
+@if (menuAbierto()) {
+  <div class="velo" aria-hidden="true" (click)="cerrarMenu()"></div>
+}
+
+<div class="principal">
+  <header class="barra">
+    <button
+      type="button"
+      class="fantasma solo-icono boton-menu"
+      aria-controls="menu-admin"
+      aria-label="Abrir menú"
+      [attr.aria-expanded]="menuAbierto()"
+      (click)="alternarMenu()"
+    >
+      <app-icono nombre="menu" [tamano]="22" />
+    </button>
+    <h1 class="titulo">{{ titulo() }}</h1>
+    <div class="usuario">
+      <app-icono nombre="user" [tamano]="18" />
+      <span class="usuario__nombre">{{ auth.yo()?.usuario }}</span>
+      <span class="insignia insignia-gris">{{ auth.yo()?.rol }}</span>
+    </div>
+    <button type="button" class="secundario salir" (click)="salir()">
+      <app-icono nombre="log-out" [tamano]="18" />
+      <span class="salir__texto">Cerrar sesión</span>
+    </button>
+  </header>
+  <main class="contenido">
     <router-outlet />
-  </section>
+  </main>
 </div>

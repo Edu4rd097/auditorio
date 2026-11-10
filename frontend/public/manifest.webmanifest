@@ -1,9 +1,9 @@
 {
-  "name": "Registro del Auditorio",
-  "short_name": "Auditorio",
-  "description": "Registro de asistentes al evento en el auditorio.",
+  "name": "E.M · Registro de evento",
+  "short_name": "E.M",
+  "description": "Registro de asistentes, invitados especiales y vehículos del evento.",
   "lang": "es",
-  "theme_color": "#ffffff",
+  "theme_color": "#1e3a8a",
   "background_color": "#ffffff",
   "display": "standalone",
   "scope": "/",

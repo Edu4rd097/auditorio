@@ -5,14 +5,15 @@ import { forkJoin } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AsientoPlano, MiAsiento } from '../../core/modelos';
 import { MapaAuditorioComponent } from '../../shared/mapa-auditorio/mapa-auditorio.component';
+import { IconoComponent } from '../../shared/icono/icono.component';
 
 type Estado = 'cargando' | 'listo' | 'no-valido' | 'error';
 
 @Component({
   selector: 'app-mi-asiento',
-  imports: [MapaAuditorioComponent, RouterLink],
+  imports: [MapaAuditorioComponent, RouterLink, IconoComponent],
   template: `
-    <div class="contenedor">
+    <div>
       @switch (estado()) {
         @case ('cargando') {
           <p role="status">Cargando tu asiento...</p>
@@ -21,13 +22,13 @@ type Estado = 'cargando' | 'listo' | 'no-valido' | 'error';
           <div class="tarjeta">
             <h1>Enlace no válido</h1>
             <p>Revisa que el enlace esté completo o solicita uno nuevo a los organizadores.</p>
-            <a class="boton" routerLink="/">Ir al inicio</a>
+            <a class="boton" routerLink="/">Ir al inicio <app-icono nombre="arrow-right" [tamano]="18" /></a>
           </div>
         }
         @case ('error') {
           <div class="tarjeta">
-            <p class="alerta" role="alert">No se pudo cargar la información. Intenta de nuevo.</p>
-            <button type="button" class="reintentar" (click)="cargar()">Reintentar</button>
+            <p class="alerta" role="alert"><app-icono nombre="circle-alert" />No se pudo cargar la información. Intenta de nuevo.</p>
+            <button type="button" class="reintentar" (click)="cargar()"><app-icono nombre="refresh-cw" [tamano]="18" /> Reintentar</button>
           </div>
         }
         @case ('listo') {
@@ -40,7 +41,7 @@ type Estado = 'cargando' | 'listo' | 'no-valido' | 'error';
                 Folio: <strong>{{ m.folio }}</strong><br />
                 Tipo: {{ m.tipo === 'ESPECIAL' ? 'Invitado especial' : 'General' }}
               </p>
-              <a class="boton" [href]="api.comprobanteUrl(token)" download>Descargar comprobante (PDF)</a>
+              <a class="boton" [href]="api.comprobanteUrl(token)" download><app-icono nombre="download" [tamano]="18" /> Descargar comprobante (PDF)</a>
             </div>
             @if (plano(); as p) {
               <app-mapa-auditorio modo="privado" [plano]="p" [propio]="m" />
@@ -51,8 +52,8 @@ type Estado = 'cargando' | 'listo' | 'no-valido' | 'error';
     </div>
   `,
   styles: `
-    .ficha { margin-bottom: 20px; }
-    .asiento { font-size: 2.6rem; font-weight: 700; color: var(--acento); margin: 4px 0; }
+    .ficha { margin-bottom: var(--e-4); }
+    .asiento { font-size: 2.6rem; font-weight: 700; color: var(--acento); margin: var(--e-1) 0; letter-spacing: -0.02em; }
   `,
 })
 export class MiAsientoComponent {

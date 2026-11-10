@@ -1,11 +1,16 @@
 import { Component, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
-import { RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
+import { IconoComponent } from './shared/icono/icono.component';
+import { LogoComponent } from './shared/logo/logo.component';
+
+const esRutaAdmin = (url: string) => url === '/admin' || url.startsWith('/admin/') || url.startsWith('/admin?');
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconoComponent, LogoComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: {
@@ -15,7 +20,19 @@ import { RouterOutlet } from '@angular/router';
 })
 export class App {
   protected readonly enLinea = signal(typeof navigator === 'undefined' ? true : navigator.onLine);
+  protected readonly menuAbierto = signal(false);
+  protected readonly anio = new Date().getFullYear();
   private readonly sw = inject(SwUpdate, { optional: true });
+  private readonly router = inject(Router);
+
+  /** El panel administrativo tiene su propio armazon: aqui se oculta el encabezado publico. */
+  protected readonly enAdmin = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => esRutaAdmin(e.urlAfterRedirects)),
+    ),
+    { initialValue: esRutaAdmin(this.router.url) },
+  );
 
   constructor() {
     const sw = this.sw;
@@ -26,6 +43,14 @@ export class App {
       }
     });
     sw.unrecoverable.pipe(takeUntilDestroyed()).subscribe(() => this.recargar());
+  }
+
+  protected alternarMenu(): void {
+    this.menuAbierto.update((v) => !v);
+  }
+
+  protected cerrarMenu(): void {
+    this.menuAbierto.set(false);
   }
 
   private recargar(): void {

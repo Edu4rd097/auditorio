@@ -2,15 +2,16 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from './auth.service';
 import { Permiso } from './modelos';
+import { NombreIcono } from '../shared/icono/iconos';
 
 /** Secciones del panel en orden de prioridad para la redireccion inicial. */
-export const SECCIONES: { ruta: string; etiqueta: string; permiso: Permiso }[] = [
-  { ruta: 'mapa', etiqueta: 'Mapa', permiso: 'ver_asientos' },
-  { ruta: 'registros', etiqueta: 'Registros', permiso: 'ver_asistentes' },
-  { ruta: 'vehiculos', etiqueta: 'Vehículos', permiso: 'ver_vehiculos' },
-  { ruta: 'estadisticas', etiqueta: 'Estadísticas', permiso: 'ver_estadisticas' },
-  { ruta: 'pulseras', etiqueta: 'Pulseras', permiso: 'generar_pulseras' },
-  { ruta: 'bitacora', etiqueta: 'Bitácora', permiso: 'ver_auditoria' },
+export const SECCIONES: { ruta: string; etiqueta: string; permiso: Permiso; icono: NombreIcono }[] = [
+  { ruta: 'mapa', etiqueta: 'Mapa', permiso: 'ver_asientos', icono: 'map' },
+  { ruta: 'registros', etiqueta: 'Registros', permiso: 'ver_asistentes', icono: 'users' },
+  { ruta: 'vehiculos', etiqueta: 'Vehículos', permiso: 'ver_vehiculos', icono: 'car' },
+  { ruta: 'estadisticas', etiqueta: 'Estadísticas', permiso: 'ver_estadisticas', icono: 'chart-column' },
+  { ruta: 'pulseras', etiqueta: 'Pulseras', permiso: 'generar_pulseras', icono: 'ticket' },
+  { ruta: 'bitacora', etiqueta: 'Bitácora', permiso: 'ver_auditoria', icono: 'history' },
 ];
 
 /** Exige sesion iniciada; si no, envia a /admin/login. */

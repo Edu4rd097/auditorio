@@ -1,17 +1,82 @@
-.encabezado {
-  border-bottom: 1px solid var(--gris-borde);
-  padding: 14px 24px;
-  background: var(--fondo);
-}
-.encabezado__titulo {
-  font-weight: 600;
-  color: var(--acento);
-}
+:host { display: flex; flex-direction: column; min-height: 100vh; }
+
 .sin-conexion {
-  padding: 6px 24px;
-  background: var(--gris-suave);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-2);
+  padding: var(--e-2) var(--e-3);
+  background: var(--acento-suave);
   border-bottom: 1px solid var(--gris-borde);
   color: var(--acento);
   font-size: 0.875rem;
+  font-weight: 500;
   text-align: center;
+}
+
+.encabezado {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--fondo);
+  border-bottom: 1px solid var(--gris-borde);
+}
+.encabezado__interior {
+  position: relative;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px var(--e-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+}
+.encabezado__marca { display: inline-flex; text-decoration: none; border-radius: var(--radio); }
+
+.navegacion { display: flex; align-items: center; gap: var(--e-1); }
+.navegacion a {
+  padding: var(--e-2) 12px;
+  border-radius: var(--radio);
+  text-decoration: none;
+  color: var(--gris-texto);
+  font-weight: 500;
+  font-size: 0.925rem;
+}
+.navegacion a:hover { color: var(--tinta); background: var(--gris-suave); }
+.navegacion a.activo { color: var(--acento); background: var(--acento-suave); }
+
+.boton-menu { display: none; color: var(--tinta); }
+
+@media (max-width: 767px) {
+  .boton-menu { display: inline-flex; }
+  .navegacion {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: var(--e-2) var(--e-3) var(--e-3);
+    background: var(--fondo);
+    border-bottom: 1px solid var(--gris-borde);
+    box-shadow: var(--sombra-elevada);
+  }
+  .navegacion.abierta { display: flex; }
+  .navegacion a { padding: 12px; }
+}
+
+main { flex: 1; width: 100%; }
+
+.pie { border-top: 1px solid var(--gris-borde); background: var(--gris-suave); }
+.pie__interior {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--e-3);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--gris-texto);
+  font-size: 0.85rem;
 }

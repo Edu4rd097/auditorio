@@ -9,6 +9,7 @@ import {
 } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { Estado, Pais } from '../../core/modelos';
+import { IconoComponent } from '../icono/icono.component';
 
 export interface ValorProcedencia {
   pais: number | null;
@@ -24,6 +25,7 @@ const porNombre = (a: { nombre: string }, b: { nombre: string }) => a.nombre.loc
 
 @Component({
   selector: 'app-procedencia',
+  imports: [IconoComponent],
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ProcedenciaComponent), multi: true },
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => ProcedenciaComponent), multi: true },
@@ -44,7 +46,7 @@ const porNombre = (a: { nombre: string }, b: { nombre: string }) => a.nombre.loc
         }
       </select>
       @if (errorPaises()) {
-        <div class="error" role="alert">No se pudo cargar la lista. <button type="button" class="secundario" (click)="cargarPaises()">Reintentar</button></div>
+        <div class="error" role="alert">No se pudo cargar la lista. <button type="button" class="secundario" (click)="cargarPaises()"><app-icono nombre="refresh-cw" [tamano]="16" /> Reintentar</button></div>
       }
       @if (errores()?.pais) {
         <div class="error" id="error-pais">{{ errores()?.pais }}</div>
@@ -67,7 +69,7 @@ const porNombre = (a: { nombre: string }, b: { nombre: string }) => a.nombre.loc
           }
         </select>
         @if (errorEstados()) {
-          <div class="error" role="alert">No se pudo cargar la lista. <button type="button" class="secundario" (click)="cargarEstados()">Reintentar</button></div>
+          <div class="error" role="alert">No se pudo cargar la lista. <button type="button" class="secundario" (click)="cargarEstados()"><app-icono nombre="refresh-cw" [tamano]="16" /> Reintentar</button></div>
         }
         @if (errores()?.estado) {
           <div class="error" id="error-estado">{{ errores()?.estado }}</div>
