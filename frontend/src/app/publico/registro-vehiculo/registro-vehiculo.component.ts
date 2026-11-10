@@ -28,6 +28,23 @@ const MAXIMOS: Record<Exclude<Campo, 'anio'>, number> = {
         <h1>Registro de vehículos</h1>
         <p>Todos los campos son obligatorios.</p>
       </header>
+      <details class="aviso">
+        <summary><app-icono nombre="info" [tamano]="18" /> Antes de estacionarte</summary>
+        <div class="aviso-cuerpo">
+          <p>Te recordamos lo que establece el Reglamento de Tránsito y Vialidad del Municipio de Apodaca, N.L.:</p>
+          <ul>
+            <li><strong>Cocheras y entradas (art. 79).</strong> Debe respetarse una distancia mínima de 50 cm a cada lado de cocheras y entradas a estacionamientos; esa área se considera prohibida para el estacionamiento de personas ajenas al domicilio.</li>
+            <li><strong>Guarniciones pintadas (art. 81, fr. XX).</strong> No está permitido estacionarse junto a guarniciones o cordones pintados de amarillo, rojo o azul. Tampoco en las esquinas, aunque no haya señalamiento: deben respetarse 5 m lineales en ambos sentidos de las calles que convergen.</li>
+            <li><strong>Otros lugares prohibidos (art. 81).</strong> Entre otros: sobre banquetas y zonas peatonales; frente a hidrantes, rampas de acceso para personas con discapacidad o cocheras (fr. VII); a menos de un metro de los cruces peatonales; y en cajones exclusivos para personas con discapacidad sin el permiso correspondiente.</li>
+          </ul>
+          <a href="/docs/reglamento-transito-apodaca.pdf" target="_blank" rel="noopener">
+            Consultar el Reglamento de Tránsito y Vialidad de Apodaca (PDF, 1.8 MB)
+            <app-icono nombre="external-link" [tamano]="14" />
+          </a>
+          <p class="fuente">Última reforma publicada en el Periódico Oficial del Estado n.º 24, 23 de febrero de 2024.</p>
+        </div>
+      </details>
+
 
       @if (creado(); as c) {
         <div class="tarjeta registrado" role="status">
@@ -122,6 +139,15 @@ const MAXIMOS: Record<Exclude<Campo, 'anio'>, number> = {
     </div>
   `,
   styles: `
+    .aviso { background: var(--gris-fondo, #f8fafc); border: 1px solid var(--gris-borde, #e2e8f0); border-radius: var(--radio); margin-bottom: var(--e-4, 16px); font-size: 0.875rem; color: #334155; }
+    .aviso summary { display: flex; align-items: center; gap: var(--e-2); padding: 10px 14px; cursor: pointer; font-weight: 600; color: var(--tinta, #0f172a); }
+    .aviso-cuerpo { padding: 0 14px 14px; }
+    .aviso-cuerpo p { margin: 0 0 8px; }
+    .aviso-cuerpo ul { margin: 0 0 10px; padding-left: 18px; }
+    .aviso-cuerpo li { margin-bottom: 6px; }
+    .aviso-cuerpo a { display: inline-flex; align-items: center; gap: 6px; color: #1e3a8a; font-weight: 600; }
+    .aviso-cuerpo a:hover { color: #1e40af; }
+    .aviso .fuente { margin: 8px 0 0; font-size: 0.75rem; color: #64748b; }
     .previa { display: block; max-width: 100%; max-height: 240px; margin-top: var(--e-2); border-radius: var(--radio); border: 1px solid var(--gris-borde); }
     .registrado h2 { display: flex; align-items: center; gap: var(--e-2); color: var(--exito); }
   `,

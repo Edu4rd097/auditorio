@@ -114,4 +114,26 @@ describe('RegistroVehiculoComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('.alerta')?.textContent).toContain('Sin conexión. Tu registro no se guardó.');
   });
+
+  describe('aviso de estacionamiento', () => {
+    it('es un details cerrado por defecto con su titulo', () => {
+      const d = el.querySelector('details.aviso') as HTMLDetailsElement;
+      expect(d).toBeTruthy();
+      expect(d.open).toBe(false);
+      expect(d.querySelector('summary')?.textContent).toContain('Antes de estacionarte');
+    });
+
+    it('cita los articulos del reglamento', () => {
+      const t = el.querySelector('details.aviso')?.textContent ?? '';
+      expect(t).toContain('art. 79');
+      expect(t).toContain('art. 81, fr. XX');
+    });
+
+    it('enlaza al PDF en nueva pestana', () => {
+      const a = el.querySelector('details.aviso a') as HTMLAnchorElement;
+      expect(a.getAttribute('href')).toBe('/docs/reglamento-transito-apodaca.pdf');
+      expect(a.target).toBe('_blank');
+      expect(a.rel).toContain('noopener');
+    });
+  });
 });
