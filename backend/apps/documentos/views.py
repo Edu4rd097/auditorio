@@ -24,7 +24,7 @@ class PulserasView(SinCacheMixin, APIView):
         folios = [f.strip().upper() for f in crudo.split(",") if f.strip()]
         if len(folios) > MAX_FOLIOS:
             return JsonResponse(
-                {"detalle": f"Se permiten como maximo {MAX_FOLIOS} folios."}, status=400)
+                {"detalle": f"Se permiten como máximo {MAX_FOLIOS} folios."}, status=400)
 
         modelos = []
         if folios or tipo in ("general", "todos"):

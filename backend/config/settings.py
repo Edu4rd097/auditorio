@@ -19,7 +19,6 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "false").lower() in ("1", "true", "yes", 
 ALLOWED_HOSTS = _lista(os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver"))
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -126,6 +125,9 @@ REST_FRAMEWORK = {
     },
 }
 
+if not DEBUG:
+    REST_FRAMEWORK["DEFAULT_RENDERER_CLASSES"] = ["rest_framework.renderers.JSONRenderer"]
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "API del sistema de auditorio",
     "VERSION": "1.0.0",
@@ -138,7 +140,7 @@ EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() in ("1", "true", "yes", "si")
-DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_FROM", "no-responder@example.com")
+DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_FROM", "registro@ejemplo.test")
 EMAIL_BACKEND = (
     "django.core.mail.backends.smtp.EmailBackend"
     if EMAIL_HOST

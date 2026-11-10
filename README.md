@@ -100,9 +100,10 @@ El despliegue se documenta aquí pero no se automatiza.
      falsearlo. `CSRF_TRUSTED_ORIGINS` (separados por comas, por defecto vacío) lista los orígenes
      HTTPS confiables, por ejemplo `https://auditorio.example.com`.
    - SMTP: `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`,
-     `EMAIL_FROM`.
-   - `EVENTO_NOMBRE`, `EVENTO_FECHA`, `EVENTO_LUGAR` y `URL_PUBLICA_FRONTEND` (dominio público, con
-     https).
+     `EMAIL_FROM`. Con `DJANGO_DEBUG=False`, `EMAIL_HOST` es obligatorio (el sistema no arranca si
+     está vacío) salvo que se defina `EMAIL_PERMITIR_CONSOLA=true`.
+   - `EVENTO_NOMBRE`, `EVENTO_FECHA`, `EVENTO_LUGAR` y `URL_PUBLICA_FRONTEND` (dominio público; con
+     `DJANGO_DEBUG=False` debe comenzar con `https://` o el sistema no arranca).
    - `NUM_PROXIES`: número de proxies inversos de confianza delante de Django. Es importante para los
      límites de peticiones por IP: con 0 se ignora `X-Forwarded-For` y, detrás de un proxy, todos los
      clientes compartirían la misma IP; con un valor mayor al real, un cliente podría falsear su IP.
@@ -120,7 +121,7 @@ El despliegue se documenta aquí pero no se automatiza.
    no debe exponer esa carpeta.
 7. Use HTTPS en todo el sitio. Los enlaces privados de "Mi asiento" contienen un token secreto y
    viajan en la URL.
-8. No ejecute `demo_cargar` en producción.
+8. No ejecute `demo_cargar` en producción: con `DJANGO_DEBUG=False` se niega a correr salvo `--forzar`.
 
 ## Estructura del repositorio
 

@@ -3,6 +3,7 @@ from rest_framework.authentication import SessionAuthentication
 from rest_framework.generics import ListAPIView
 from rest_framework.pagination import PageNumberPagination
 
+from apps.cuentas.mixins import SinCacheMixin
 from apps.cuentas.permisos import requiere
 
 from .models import RegistroAuditoria
@@ -23,7 +24,7 @@ class RegistroAuditoriaSerializer(serializers.ModelSerializer):
         fields = ["id", "usuario", "accion", "objeto", "ip", "detalle", "fecha"]
 
 
-class AuditoriaListView(ListAPIView):
+class AuditoriaListView(SinCacheMixin, ListAPIView):
     authentication_classes = [SessionAuthentication]
     permission_classes = [requiere("ver_auditoria")]
     serializer_class = RegistroAuditoriaSerializer

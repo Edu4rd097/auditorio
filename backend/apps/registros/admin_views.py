@@ -57,15 +57,16 @@ class RegistrosListaBase(SinCacheMixin, ListAPIView):
         q = (self.request.query_params.get("q") or "").strip()
         qs = self.modelo.objects.select_related("asiento", "pais", "estado")
         if q:
-            filtro = Q(folio__icontains=q) | Q(asiento__etiqueta__iexact=q)
-            for campo in self.campos_texto:
-                filtro |= Q(**{f"{campo}__icontains": q})
-            qs = qs.filter(filtro)
+            for termino in q.split():
+                filtro = Q(folio__icontains=termino) | Q(asiento__etiqueta__iexact=termino)
+                for campo in self.campos_texto:
+                    filtro |= Q(**{f"{campo}__icontains": termino})
+                qs = qs.filter(filtro)
         return qs.order_by("asiento__numero")
 
     def list(self, request, *args, **kwargs):
         registrar(request, "consulta_registros",
-                  detalle={"tipo": self.tipo, "q": request.query_params.get("q", "")})
+                  detalle={"tipo": self.tipo, "q": request.query_params.get("q", "")[:100]})
         pagina = self.paginate_queryset(self.get_queryset())
         return self.get_paginated_response([self.fila(r) for r in pagina])
 
@@ -92,7 +93,7 @@ class GeneralesListView(RegistrosListaBase):
 class EspecialesListView(RegistrosListaBase):
     modelo = UsuarioEspecial
     tipo = "especial"
-    campos_texto = ("nombre_completo",)
+    campos_texto = ("nombre_completo", "correo")
 
     def fila(self, r):
         return {**super().fila(r), "correo": r.correo}

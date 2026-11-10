@@ -150,3 +150,31 @@ def test_admin_asientos_no_puede_reemitir(api_como, general_factory, api):
 def test_reemitir_sin_sesion_403(api, general_factory):
     g, _ = general_factory()
     assert api.post(f"/api/admin/registros/general/{g.id}/reemitir-enlace/").status_code == 403
+
+
+def test_busqueda_especial_por_correo(api_como, especial_factory):
+    e1, _ = especial_factory(correo="alguien.raro@ejemplo.test")
+    especial_factory()
+    r = api_como("asientos").get("/api/admin/registros/especiales/", {"q": "alguien.raro"})
+    assert [f["id"] for f in r.json()["results"]] == [e1.id]
+
+
+def test_busqueda_varios_terminos(api_como, general_factory):
+    g, _ = general_factory(nombres="Juan", apellido_paterno="Pérez", apellido_materno="García")
+    general_factory(nombres="Juan", apellido_paterno="López", apellido_materno="Ruiz")
+    cliente = api_como("asientos")
+    url = "/api/admin/registros/generales/"
+
+    def ids(q):
+        return {f["id"] for f in cliente.get(url, {"q": q}).json()["results"]}
+
+    assert ids("juan pérez") == {g.id}
+    assert ids("  garcía   juan ") == {g.id}
+    assert len(ids("juan")) == 2
+    assert ids("juan zzzz") == set()
+
+
+def test_busqueda_se_audita_recortada(api_como):
+    api_como("asientos").get("/api/admin/registros/generales/", {"q": "a" * 300})
+    reg = RegistroAuditoria.objects.get(accion="consulta_registros")
+    assert len(reg.detalle["q"]) == 100

@@ -55,18 +55,18 @@ class Command(BaseCommand):
         parser.add_argument("--reiniciar", action="store_true",
                             help="Borra antes los datos demo existentes.")
         parser.add_argument("--forzar", action="store_true",
-                            help="Permite --reiniciar aunque DEBUG esté desactivado.")
+                            help="Permite cargar la demo aunque DEBUG esté desactivado.")
         parser.add_argument("--credenciales", default=str(settings.BASE_DIR / ".demo-credenciales.txt"),
                             help="Archivo donde se escriben las credenciales demo.")
 
     def handle(self, *args, vehiculos, semilla, reiniciar, forzar, credenciales, **opciones):
         if vehiculos < 0:
             raise CommandError("--vehiculos no puede ser negativo.")
+        if not settings.DEBUG and not forzar:
+            raise CommandError("DEBUG está desactivado; use --forzar para cargar los datos demo.")
         if hay_datos_demo():
             if not reiniciar:
                 raise CommandError("Ya hay datos de demostración. Use --reiniciar para reemplazarlos.")
-            if not settings.DEBUG and not forzar:
-                raise CommandError("DEBUG está desactivado; --reiniciar requiere --forzar.")
             borrar_demo()
         self.rng = random.Random(semilla)
         self._cargar_catalogos()

@@ -152,3 +152,10 @@ def test_credenciales_se_imprimen_aunque_falle_la_escritura(cargar, tmp_path, ca
     with pytest.raises(CommandError):
         call_command("demo_cargar", vehiculos=0, credenciales=str(tmp_path / "no" / "existe" / "c.txt"))
     assert "demo_general" in capsys.readouterr().out
+
+
+def test_cargar_se_niega_sin_debug(db, tmp_path, settings):
+    settings.DEBUG = False
+    with pytest.raises(CommandError):
+        call_command("demo_cargar", credenciales=str(tmp_path / "c.txt"), vehiculos=0)
+    assert not AsistenteGeneral.objects.exists()

@@ -106,7 +106,7 @@ def generar_comprobante(registro, token) -> bytes:
 
     c.setFillColor(NEGRO)
     c.setFont("Helvetica-Bold", 11)
-    c.drawString(margen, alto - 336, "Ubicacion de tu asiento")
+    c.drawString(margen, alto - 336, "Ubicación de tu asiento")
     _dibujar_plano(c, margen, alto - 346, asiento)
 
     c.showPage()
