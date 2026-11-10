@@ -2,6 +2,7 @@
 import re
 
 from django.core.exceptions import ValidationError
+from rest_framework import serializers
 
 
 def normalizar_telefono(s) -> str:
@@ -24,3 +25,13 @@ def enlace_whatsapp(tel) -> str:
 
 def enlace_llamada(tel) -> str:
     return "tel:" + str(tel)
+
+
+class TelefonoMixin:
+    """Para serializers con un campo `telefono`: devuelve E.164 o error de campo."""
+
+    def validate_telefono(self, valor):
+        try:
+            return normalizar_telefono(valor)
+        except ValidationError:
+            raise serializers.ValidationError("Teléfono inválido")

@@ -1,8 +1,7 @@
-from django.core.exceptions import ValidationError as ErrorDjango
 from rest_framework import serializers
 
 from apps.catalogos.models import ISO_MEXICO, Estado, Pais
-from apps.comun.telefonos import normalizar_telefono
+from apps.comun.telefonos import TelefonoMixin
 
 
 def validar_estado(pais, estado):
@@ -14,14 +13,6 @@ def validar_estado(pais, estado):
             raise serializers.ValidationError({"estado": "El estado no pertenece al país."})
     elif estado is not None:
         raise serializers.ValidationError({"estado": "Solo aplica para personas de México."})
-
-
-class TelefonoMixin:
-    def validate_telefono(self, valor):
-        try:
-            return normalizar_telefono(valor)
-        except ErrorDjango:
-            raise serializers.ValidationError("Teléfono inválido")
 
 
 class RegistroGeneralSerializer(TelefonoMixin, serializers.Serializer):

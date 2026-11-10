@@ -65,3 +65,22 @@ def test_especiales_cuentan_en_pais_y_estado(api_como, general_factory, especial
     assert sum(f["total"] for f in d["por_pais"]) == 2
     assert sum(f["total"] for f in d["por_estado"]) == 2
     assert set(d) == {"totales", "por_pais", "por_estado"}
+
+
+def test_consulta_se_audita(api_como):
+    from apps.auditoria.models import RegistroAuditoria
+    api_como("asientos").get(URL)
+    assert RegistroAuditoria.objects.filter(accion="consulta_estadisticas").count() == 1
+
+
+def test_consultas_constantes(api_como, general_factory):
+    cliente = api_como("general")
+    general_factory()
+    with CaptureQueriesContext(connection) as uno:
+        cliente.get(URL)
+    for _ in range(9):
+        general_factory()
+    with CaptureQueriesContext(connection) as diez:
+        cliente.get(URL)
+    assert len(uno) == len(diez)
+    assert len(diez) <= 13  # medido: 13 (sesion, permisos, 7 de agregacion, auditoria)

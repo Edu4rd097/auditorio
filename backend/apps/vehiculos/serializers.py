@@ -1,11 +1,10 @@
 import warnings
 from datetime import date
 
-from django.core.exceptions import ValidationError as ErrorDjango
 from PIL import Image
 from rest_framework import serializers
 
-from apps.comun.telefonos import normalizar_telefono
+from apps.comun.telefonos import TelefonoMixin
 
 from .utils import normalizar_placas
 
@@ -15,7 +14,7 @@ FORMATOS = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
 MSG_FOTO = "La foto debe ser una imagen JPEG, PNG o WEBP válida."
 
 
-class VehiculoSerializer(serializers.Serializer):
+class VehiculoSerializer(TelefonoMixin, serializers.Serializer):
     propietario = serializers.CharField(max_length=160)
     marca = serializers.CharField(max_length=60)
     modelo = serializers.CharField(max_length=60)
@@ -35,12 +34,6 @@ class VehiculoSerializer(serializers.Serializer):
         if not 5 <= len(norm) <= 10:
             raise serializers.ValidationError("Las placas deben tener de 5 a 10 caracteres.")
         return norm
-
-    def validate_telefono(self, valor):
-        try:
-            return normalizar_telefono(valor)
-        except ErrorDjango:
-            raise serializers.ValidationError("Teléfono inválido")
 
     def validate_foto(self, archivo):
         if archivo.size > MAX_FOTO:
