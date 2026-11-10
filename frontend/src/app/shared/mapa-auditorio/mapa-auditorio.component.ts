@@ -1,6 +1,8 @@
 import {
   AfterViewInit,
   OnDestroy,
+  afterRenderEffect,
+  untracked,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
@@ -18,6 +20,8 @@ export const ZOOM_MIN = 30;
 export const ZOOM_MAX = 150;
 const PASO_ZOOM = 10;
 const RELLENO_VISOR = 32;
+/** Medida de respaldo (px) solo hasta que el salón se mida en el DOM (p. ej. sin layout). */
+const SALA_RESPALDO = { ancho: 1872, alto: 1130 };
 
 @Component({
   selector: 'app-mapa-auditorio',
@@ -29,8 +33,6 @@ const RELLENO_VISOR = 32;
 })
 export class MapaAuditorioComponent implements AfterViewInit, OnDestroy {
   /** Dimensiones de respaldo del salon (px); se usan las medidas reales cuando estan disponibles. */
-  readonly anchoBase = 1872;
-  readonly altoBase = 1130;
   readonly zoomMin = ZOOM_MIN;
   readonly zoomMax = ZOOM_MAX;
   readonly bloquesLetras = ['A', 'B', 'C', 'D', 'E'];
@@ -47,9 +49,10 @@ export class MapaAuditorioComponent implements AfterViewInit, OnDestroy {
   private readonly visor = viewChild<ElementRef<HTMLElement>>('visor');
   private readonly sala = viewChild<ElementRef<HTMLElement>>('sala');
   private observador: ResizeObserver | null = null;
-  private ajustado = false;
+  /** Mientras el usuario no cambie el zoom a mano, el mapa se reajusta al ancho al cambiar el visor. */
+  private zoomManual = false;
   /** Tamano natural medido del salon (sin zoom). */
-  readonly medidaSala = signal({ ancho: this.anchoBase, alto: this.altoBase });
+  readonly medidaSala = signal({ ...SALA_RESPALDO });
   private readonly finMapa = viewChild<ElementRef<HTMLElement>>('finMapa');
 
   readonly zoom = signal(this.zoomInicial());
@@ -67,14 +70,25 @@ export class MapaAuditorioComponent implements AfterViewInit, OnDestroy {
     return agruparPorFila(vista);
   });
 
+  constructor() {
+    // Vuelve a medir cuando cambia el plano o la ocupación (cambia el contenido del salón).
+    afterRenderEffect(() => {
+      this.filas();
+      untracked(() => {
+        this.medirSala();
+        if (this.ajusteInicial() && !this.zoomManual) this.ajustar();
+      });
+    });
+  }
+
   ngAfterViewInit(): void {
     this.medirSala();
-    if (this.ajusteInicial()) this.ajustarInicial();
+    if (this.ajusteInicial()) this.ajustar();
     const visor = this.visor()?.nativeElement;
     if (visor && typeof ResizeObserver !== 'undefined') {
       this.observador = new ResizeObserver(() => {
         this.medirSala();
-        if (this.ajusteInicial() && !this.ajustado) this.ajustarInicial();
+        if (this.ajusteInicial() && !this.zoomManual) this.ajustar();
       });
       this.observador.observe(visor);
     }
@@ -94,7 +108,9 @@ export class MapaAuditorioComponent implements AfterViewInit, OnDestroy {
 
   cambiarZoom(valor: string): void {
     const n = Number(valor);
-    if (Number.isFinite(n)) this.fijarZoom(n);
+    if (!Number.isFinite(n)) return;
+    this.zoomManual = true;
+    this.fijarZoom(n);
   }
 
   fijarZoom(n: number): void {
@@ -102,10 +118,12 @@ export class MapaAuditorioComponent implements AfterViewInit, OnDestroy {
   }
 
   acercar(): void {
+    this.zoomManual = true;
     this.fijarZoom(this.zoom() + PASO_ZOOM);
   }
 
   alejar(): void {
+    this.zoomManual = true;
     this.fijarZoom(this.zoom() - PASO_ZOOM);
   }
 
@@ -113,6 +131,7 @@ export class MapaAuditorioComponent implements AfterViewInit, OnDestroy {
   ajustar(): boolean {
     const visor = this.visor()?.nativeElement;
     if (!visor || visor.clientWidth <= 0) return false;
+    this.zoomManual = false;
     this.medirSala();
     const disponible = visor.clientWidth - RELLENO_VISOR;
     this.fijarZoom(Math.floor((disponible / this.medidaSala().ancho) * 100));
@@ -121,10 +140,6 @@ export class MapaAuditorioComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.observador?.disconnect();
-  }
-
-  private ajustarInicial(): void {
-    if (this.ajustar()) this.ajustado = true;
   }
 
   private medirSala(): void {

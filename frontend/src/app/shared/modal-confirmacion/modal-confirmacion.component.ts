@@ -1,16 +1,18 @@
-import { AfterViewInit, Component, OnDestroy, ElementRef, HostListener, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, OnDestroy, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { RespuestaRegistro } from '../../core/modelos';
+import { DialogoModalDirective } from '../dialogo/dialogo-modal.directive';
 import { IconoComponent } from '../icono/icono.component';
 
 @Component({
   selector: 'app-modal-confirmacion',
-  imports: [RouterLink, IconoComponent],
+  imports: [RouterLink, IconoComponent, DialogoModalDirective],
   template: `
     <div class="fondo"></div>
     <div
-      #dialogo
+      appDialogoModal
+      (cerrarDialogo)="cerrar.emit()"
       class="dialogo"
       role="dialog"
       aria-modal="true"
@@ -95,47 +97,14 @@ import { IconoComponent } from '../icono/icono.component';
     .cerrar { width: 100%; padding: 13px 18px; margin-top: 8px; }
   `,
 })
-export class ModalConfirmacionComponent implements AfterViewInit, OnDestroy {
+export class ModalConfirmacionComponent implements OnDestroy {
   protected readonly api = inject(ApiService);
 
   readonly respuesta = input.required<RespuestaRegistro>();
   readonly cerrar = output<void>();
 
   protected readonly mensajeCopia = signal('');
-  private readonly dialogo = viewChild.required<ElementRef<HTMLElement>>('dialogo');
   private readonly previo = document.activeElement as HTMLElement | null;
-
-  ngAfterViewInit(): void {
-    this.dialogo().nativeElement.focus();
-  }
-
-  @HostListener('document:keydown.escape')
-  protected alEscape(): void {
-    this.cerrar.emit();
-  }
-
-  @HostListener('document:keydown', ['$event'])
-  protected alTab(e: KeyboardEvent): void {
-    if (e.key !== 'Tab') return;
-    const dialogo = this.dialogo().nativeElement;
-    const f = Array.from(
-      dialogo.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled])'),
-    );
-    if (!f.length) return;
-    const primero = f[0];
-    const ultimo = f[f.length - 1];
-    const activo = document.activeElement;
-    if (!dialogo.contains(activo) || activo === dialogo) {
-      e.preventDefault();
-      (e.shiftKey ? ultimo : primero).focus();
-    } else if (e.shiftKey && activo === primero) {
-      e.preventDefault();
-      ultimo.focus();
-    } else if (!e.shiftKey && activo === ultimo) {
-      e.preventDefault();
-      primero.focus();
-    }
-  }
 
   protected async copiar(): Promise<void> {
     try {

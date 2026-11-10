@@ -33,6 +33,12 @@
   --radio-tarjeta: 10px;
   --sombra: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.04);
   --sombra-elevada: 0 10px 30px rgba(15, 23, 42, 0.12);
+  --barra-alto: 64px;
+  --asiento-borde: #b8c0cc;
+  --asiento-ocupado: #9fb8d6;
+  --asiento-ocupado-borde: #7f9cc0;
+  --asiento-especial-borde: #c9a86a;
+  --asiento-neutro: #d7dde5;
   --anillo: 0 0 0 3px rgba(30, 58, 138, 0.25);
 }
 

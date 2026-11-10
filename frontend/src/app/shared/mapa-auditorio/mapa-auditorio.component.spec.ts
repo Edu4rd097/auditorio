@@ -113,43 +113,107 @@ describe('MapaAuditorioComponent', () => {
 });
 
 describe('MapaAuditorioComponent - ajuste al ancho', () => {
-  function montar(anchoVisor: number) {
+  class ObservadorFalso {
+    static instancias: ObservadorFalso[] = [];
+    desconectado = false;
+    constructor(public cb: () => void) {
+      ObservadorFalso.instancias.push(this);
+    }
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {
+      this.desconectado = true;
+    }
+  }
+
+  let original: typeof ResizeObserver;
+  beforeEach(() => {
+    original = globalThis.ResizeObserver;
+    ObservadorFalso.instancias = [];
+    (globalThis as { ResizeObserver: unknown }).ResizeObserver = ObservadorFalso;
+  });
+  afterEach(() => {
+    (globalThis as { ResizeObserver: unknown }).ResizeObserver = original;
+  });
+
+  function medida(el: Element | null, props: Record<string, number>): void {
+    for (const [k, v] of Object.entries(props)) Object.defineProperty(el, k, { configurable: true, value: v });
+  }
+
+  function montar(ajusteInicial = false) {
     TestBed.configureTestingModule({ imports: [MapaAuditorioComponent] });
     const fixture = TestBed.createComponent(MapaAuditorioComponent);
     fixture.componentRef.setInput('modo', 'admin');
     fixture.componentRef.setInput('plano', planoDePrueba());
+    fixture.componentRef.setInput('ajusteInicial', ajusteInicial);
     fixture.detectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    Object.defineProperty(el.querySelector('.visor'), 'clientWidth', { configurable: true, value: anchoVisor });
-    return { fixture, el };
+    return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('Ajustar calcula el zoom con el ancho medido del contenedor', () => {
-    const { fixture, el } = montar(1032); // (1032 - 32) / 1872 = 53%
+  it('Ajustar calcula el zoom con el ancho medido del contenedor y de la sala', () => {
+    const { fixture, el } = montar();
+    medida(el.querySelector('.sala'), { offsetWidth: 2000, offsetHeight: 1200 });
+    medida(el.querySelector('.visor'), { clientWidth: 1032 }); // (1032 - 32) / 2000 = 50%
     const boton = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Ajustar'))!;
     boton.click();
     fixture.detectChanges();
+    expect(fixture.componentInstance.zoom()).toBe(50);
+    expect(fixture.componentInstance.medidaSala()).toEqual({ ancho: 2000, alto: 1200 });
+    expect(el.querySelector('.porcentaje')?.textContent).toContain('50%');
+    expect((el.querySelector('.marco') as HTMLElement).style.width).toBe('1000px');
+  });
+
+  it('el ajuste inicial se aplica al medir el visor y se reajusta hasta que el usuario cambia el zoom', () => {
+    const { fixture, el } = montar(true);
+    expect(fixture.componentInstance.zoom()).toBe(100); // sin medidas todavia
+    medida(el.querySelector('.sala'), { offsetWidth: 1872, offsetHeight: 1130 });
+    medida(el.querySelector('.visor'), { clientWidth: 1032 });
+    ObservadorFalso.instancias[0].cb();
     expect(fixture.componentInstance.zoom()).toBe(53);
-    expect(el.querySelector('.porcentaje')?.textContent).toContain('53%');
+    medida(el.querySelector('.visor'), { clientWidth: 1872 + 32 });
+    ObservadorFalso.instancias[0].cb();
+    expect(fixture.componentInstance.zoom()).toBe(100);
+    (el.querySelector('button[aria-label="Alejar"]') as HTMLButtonElement).click();
+    medida(el.querySelector('.visor'), { clientWidth: 2000 });
+    ObservadorFalso.instancias[0].cb();
+    expect(fixture.componentInstance.zoom()).toBe(90);
+  });
+
+  it('desconecta el observador al destruir el componente', () => {
+    const { fixture } = montar(true);
+    const obs = ObservadorFalso.instancias[0];
+    expect(obs.desconectado).toBe(false);
+    fixture.destroy();
+    expect(obs.desconectado).toBe(true);
+  });
+
+  it('vuelve a medir la sala cuando cambia el plano', async () => {
+    const { fixture, el } = montar();
+    medida(el.querySelector('.sala'), { offsetWidth: 1500, offsetHeight: 900 });
+    fixture.componentRef.setInput('plano', planoDePrueba().slice(0, 90));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.medidaSala()).toEqual({ ancho: 1500, alto: 900 });
   });
 
   it('el ajuste se limita entre 30 y 150', () => {
-    const a = montar(200);
-    a.fixture.componentInstance.ajustar();
-    expect(a.fixture.componentInstance.zoom()).toBe(30);
-    TestBed.resetTestingModule();
-    const b = montar(9000);
-    b.fixture.componentInstance.ajustar();
-    expect(b.fixture.componentInstance.zoom()).toBe(150);
+    const { fixture, el } = montar();
+    medida(el.querySelector('.sala'), { offsetWidth: 1872, offsetHeight: 1130 });
+    medida(el.querySelector('.visor'), { clientWidth: 200 });
+    fixture.componentInstance.ajustar();
+    expect(fixture.componentInstance.zoom()).toBe(30);
+    medida(el.querySelector('.visor'), { clientWidth: 9000 });
+    fixture.componentInstance.ajustar();
+    expect(fixture.componentInstance.zoom()).toBe(150);
   });
 
   it('acercar y alejar cambian el zoom en pasos de 10', () => {
-    const { fixture, el } = montar(1000);
-    const z0 = fixture.componentInstance.zoom();
+    const { fixture, el } = montar();
+    fixture.componentInstance.fijarZoom(100);
     (el.querySelector('button[aria-label="Acercar"]') as HTMLButtonElement).click();
-    expect(fixture.componentInstance.zoom()).toBe(Math.min(150, z0 + 10));
+    expect(fixture.componentInstance.zoom()).toBe(110);
     (el.querySelector('button[aria-label="Alejar"]') as HTMLButtonElement).click();
     (el.querySelector('button[aria-label="Alejar"]') as HTMLButtonElement).click();
-    expect(fixture.componentInstance.zoom()).toBe(z0 - 10);
+    expect(fixture.componentInstance.zoom()).toBe(90);
   });
 });

@@ -19,7 +19,7 @@
   -webkit-overflow-scrolling: touch;
 }
 .marco { position: relative; }
-.sala { transform-origin: top left; position: absolute; top: 0; left: 0; }
+.sala { transform-origin: top left; position: absolute; top: 0; left: 0; width: max-content; }
 
 .escenario {
   position: relative;
@@ -58,7 +58,7 @@
   border-radius: 8px 8px 3px 3px;
   font-family: inherit; font-size: 9px; font-weight: 600;
 }
-.neutro { background: #d7dde5; }
+.neutro { background: var(--asiento-neutro); }
 
 .propio { background: var(--acento); color: #fff; cursor: pointer; outline: 2px solid var(--acento); outline-offset: 2px; }
 .propio-envoltorio { position: relative; display: block; flex: none; }
@@ -71,10 +71,10 @@
 }
 
 button.asiento:not(.propio) {
-  background: #fff; color: var(--texto); border: 1px solid #b8c0cc; border-bottom-width: 4px; cursor: pointer;
+  background: var(--fondo); color: var(--texto); border: 1px solid var(--asiento-borde); border-bottom-width: 4px; cursor: pointer;
 }
-button.asiento.especial:not(.ocupado) { border-color: #c9a86a; }
-button.asiento.ocupado { background: #9fb8d6; border-color: #7f9cc0; }
+button.asiento.especial:not(.ocupado) { border-color: var(--asiento-especial-borde); }
+button.asiento.ocupado { background: var(--asiento-ocupado); border-color: var(--asiento-ocupado-borde); }
 button.asiento:not(.propio):hover { outline: 2px solid var(--acento); outline-offset: 1px; }
 
 button.asiento:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; z-index: 1; }

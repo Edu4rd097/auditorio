@@ -43,8 +43,10 @@ describe('MapaAdminComponent', () => {
   it('no existe panel lateral y muestra el resumen', () => {
     expect(el.querySelector('aside')).toBeNull();
     expect(el.querySelector('#panel-asiento')).toBeNull();
-    expect(el.querySelector('.cifras')?.textContent).toContain('2');
-    expect(el.querySelector('.cifras')?.textContent).toContain('1123');
+    const cifras = (el.querySelector('.cifras')?.textContent ?? '').replace(/\s+/g, ' ');
+    expect(cifras).toContain('2 ocupados');
+    expect(cifras).toContain('1123 libres');
+    expect(cifras).toContain('1125 en total');
   });
 
   it('clic en un asiento ocupado abre el dialogo con nombre, folio, etiqueta y telefono', () => {

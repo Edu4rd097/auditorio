@@ -1,6 +1,6 @@
 import { AfterViewInit, Directive, ElementRef, HostListener, inject, output } from '@angular/core';
 
-const FOCALIZABLES = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCALIZABLES = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * Comportamiento común de una ventana modal: foco inicial en el cuadro, foco atrapado con Tab
