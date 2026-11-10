@@ -11,11 +11,6 @@ export interface Estado {
   nombre: string;
 }
 
-export interface Municipio {
-  id: number;
-  nombre: string;
-}
-
 export interface AsientoPlano {
   numero: number;
   etiqueta: string;
@@ -44,14 +39,15 @@ export interface RegistroGeneralEntrada {
   nombres: string;
   apellido_paterno: string;
   apellido_materno: string;
+  telefono: string;
   pais: number;
   estado?: number;
-  municipio?: number;
 }
 
 export interface RegistroEspecialEntrada {
   nombre_completo: string;
   correo: string;
+  telefono: string;
   pais: number;
   estado?: number;
 }
@@ -76,6 +72,7 @@ export interface RegistroAsiento {
   nombre_completo: string;
   folio: string;
   tipo: TipoAsiento;
+  telefono: string;
 }
 
 export interface AsientoAdmin extends AsientoPlano {
@@ -95,9 +92,9 @@ export interface RegistroGeneralAdmin {
   nombre_completo: string;
   asiento: string;
   folio: string;
+  telefono: string;
   pais: string;
   estado: string | null;
-  municipio: string | null;
   creado: string;
 }
 
@@ -107,6 +104,7 @@ export interface RegistroEspecialAdmin {
   correo: string;
   asiento: string;
   folio: string;
+  telefono: string;
   pais: string;
   estado: string | null;
   creado: string;
@@ -170,7 +168,6 @@ export interface Estadisticas {
   };
   por_pais: FilaEstadistica[];
   por_estado: FilaEstadistica[];
-  por_municipio: FilaEstadistica[];
 }
 
 export interface EntradaAuditoria {

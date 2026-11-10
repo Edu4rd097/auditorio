@@ -119,7 +119,7 @@ export class RegistrosComponent {
     return 'correo' in f ? f.correo : '';
   }
 
-  municipio(f: Fila): string {
-    return 'municipio' in f ? (f.municipio ?? '') : '';
+  telefono(f: Fila): string {
+    return f.telefono ?? '';
   }
 }

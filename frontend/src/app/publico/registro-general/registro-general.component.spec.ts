@@ -37,7 +37,7 @@ describe('RegistroGeneralComponent', () => {
   });
 
   function llenarNombres() {
-    comp.form.patchValue({ nombres: 'Ana', apellido_paterno: 'Perez', apellido_materno: 'Ruiz' });
+    comp.form.patchValue({ nombres: 'Ana', apellido_paterno: 'Perez', apellido_materno: 'Ruiz', telefono: '81 1234 5678' });
   }
 
   function elegir(nombre: string, id: number) {
@@ -53,8 +53,6 @@ describe('RegistroGeneralComponent', () => {
     http.expectOne('/api/catalogos/estados/').flush([{ id: 10, nombre: 'Nuevo León' }]);
     fixture.detectChanges();
     elegir('estado', 10);
-    http.expectOne('/api/catalogos/estados/10/municipios/').flush([{ id: 100, nombre: 'Monterrey' }]);
-    fixture.detectChanges();
   }
 
   function enviar() {
@@ -62,16 +60,52 @@ describe('RegistroGeneralComponent', () => {
     fixture.detectChanges();
   }
 
-  it('con Mexico el formulario es invalido sin municipio', () => {
-    completarMexico();
+  it('con Mexico el formulario es valido con pais y estado, sin municipio', () => {
+    llenarNombres();
+    elegir('pais', 1);
+    http.expectOne('/api/catalogos/estados/').flush([{ id: 10, nombre: 'Nuevo León' }]);
+    fixture.detectChanges();
     expect(comp.form.invalid).toBe(true);
-    elegir('municipio', 100);
+    elegir('estado', 10);
     expect(comp.form.valid).toBe(true);
+    expect(el.querySelector('select[name="municipio"]')).toBeNull();
+  });
+
+  it('un telefono invalido bloquea el envio y muestra el mensaje', () => {
+    llenarNombres();
+    elegir('pais', 3);
+    comp.form.patchValue({ telefono: '12ab' });
+    enviar();
+    http.expectNone('/api/registros/general/');
+    expect(el.querySelector('#error-telefono')!.textContent).toContain(
+      'Escribe un teléfono válido (10 dígitos o formato internacional con +).',
+    );
+  });
+
+  it('acepta formatos con espacios, guiones y parentesis', () => {
+    for (const t of ['(81) 1234-5678', '+52 81 1234 5678', '81.1234.5678']) {
+      comp.form.patchValue({ telefono: t });
+      expect(comp.form.controls.telefono.valid, t).toBe(true);
+    }
+    for (const t of ['1234567', '+1234567890123456', '']) {
+      comp.form.patchValue({ telefono: t });
+      expect(comp.form.controls.telefono.valid, t).toBe(false);
+    }
+  });
+
+  it('un 400 del campo telefono se muestra bajo el campo', () => {
+    llenarNombres();
+    elegir('pais', 3);
+    enviar();
+    http
+      .expectOne('/api/registros/general/')
+      .flush({ telefono: ['Telefono no valido.'] }, { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+    expect(el.querySelector('#error-telefono')!.textContent).toContain('Telefono no valido.');
   });
 
   it('un error HTTP 0 no abre el modal y muestra sin conexion', () => {
     completarMexico();
-    elegir('municipio', 100);
     enviar();
     http.expectOne('/api/registros/general/').error(new ProgressEvent('error'), { status: 0 });
     fixture.detectChanges();
@@ -81,7 +115,6 @@ describe('RegistroGeneralComponent', () => {
 
   it('un 409 muestra el detalle y no abre el modal', () => {
     completarMexico();
-    elegir('municipio', 100);
     enviar();
     http
       .expectOne('/api/registros/general/')
@@ -93,7 +126,6 @@ describe('RegistroGeneralComponent', () => {
 
   it('un 400 muestra el mensaje bajo el campo', () => {
     completarMexico();
-    elegir('municipio', 100);
     enviar();
     http
       .expectOne('/api/registros/general/')
@@ -104,16 +136,15 @@ describe('RegistroGeneralComponent', () => {
 
   it('un 201 abre el modal y al cerrar reinicia el formulario', () => {
     completarMexico();
-    elegir('municipio', 100);
     enviar();
     const req = http.expectOne('/api/registros/general/');
     expect(req.request.body).toEqual({
       nombres: 'Ana',
       apellido_paterno: 'Perez',
       apellido_materno: 'Ruiz',
+      telefono: '81 1234 5678',
       pais: 1,
       estado: 10,
-      municipio: 100,
     });
     req.flush(RESPUESTA, { status: 201, statusText: 'Created' });
     fixture.detectChanges();
@@ -134,6 +165,7 @@ describe('RegistroGeneralComponent', () => {
       nombres: 'Ana',
       apellido_paterno: 'Perez',
       apellido_materno: 'Ruiz',
+      telefono: '81 1234 5678',
       pais: 3,
     });
   });

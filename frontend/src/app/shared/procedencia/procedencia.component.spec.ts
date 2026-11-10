@@ -7,10 +7,9 @@ import { ProcedenciaComponent, ValorProcedencia } from './procedencia.component'
 
 @Component({
   imports: [ReactiveFormsModule, ProcedenciaComponent],
-  template: `<app-procedencia [formControl]="control" [nivel]="nivel" />`,
+  template: `<app-procedencia [formControl]="control" />`,
 })
 class HostComponent {
-  nivel: 'municipio' | 'estado' = 'municipio';
   control = new FormControl<ValorProcedencia>({ pais: null });
 }
 
@@ -54,43 +53,38 @@ describe('ProcedenciaComponent', () => {
     expect(nombres).toEqual(['México', 'Árgentina', 'Brasil']);
   });
 
-  it('con otro pais oculta y limpia estado y municipio', () => {
+  it('no tiene buscador de pais ni selector de municipio', () => {
+    expect(el.querySelector('input')).toBeNull();
+    expect(el.querySelector('input[type="search"]')).toBeNull();
     elegir('pais', 1);
     http.expectOne('/api/catalogos/estados/').flush([{ id: 10, nombre: 'Nuevo León' }]);
     fixture.detectChanges();
     elegir('estado', 10);
-    http.expectOne('/api/catalogos/estados/10/municipios/').flush([{ id: 100, nombre: 'Monterrey' }]);
+    expect(el.querySelector('select[name="municipio"]')).toBeNull();
+    http.expectNone('/api/catalogos/estados/10/municipios/');
+  });
+
+  it('con Mexico muestra estado y con otro pais lo oculta y limpia', () => {
+    expect(el.querySelector('select[name="estado"]')).toBeNull();
+    elegir('pais', 1);
+    http.expectOne('/api/catalogos/estados/').flush([{ id: 10, nombre: 'Nuevo León' }]);
     fixture.detectChanges();
-    elegir('municipio', 100);
-    expect(host.control.value).toEqual({ pais: 1, estado: 10, municipio: 100 });
+    expect(el.querySelector('select[name="estado"]')).not.toBeNull();
+    elegir('estado', 10);
+    expect(host.control.value).toEqual({ pais: 1, estado: 10 });
     expect(host.control.valid).toBe(true);
 
     elegir('pais', 3);
     expect(el.querySelector('select[name="estado"]')).toBeNull();
-    expect(el.querySelector('select[name="municipio"]')).toBeNull();
-    expect(host.control.value).toEqual({ pais: 3, estado: null, municipio: null });
+    expect(host.control.value).toEqual({ pais: 3, estado: null });
     expect(host.control.valid).toBe(true);
   });
 
-  it('con Mexico es invalido sin estado o sin municipio', () => {
+  it('con Mexico es invalido sin estado', () => {
     elegir('pais', 1);
     http.expectOne('/api/catalogos/estados/').flush([{ id: 10, nombre: 'Nuevo León' }]);
     fixture.detectChanges();
     expect(host.control.errors).toEqual({ estadoRequerido: true });
-    elegir('estado', 10);
-    http.expectOne('/api/catalogos/estados/10/municipios/').flush([]);
-    expect(host.control.errors).toEqual({ municipioRequerido: true });
-  });
-
-  it('nivel estado no pide municipio', () => {
-    host.nivel = 'estado';
-    fixture.componentRef.changeDetectorRef.detectChanges();
-    elegir('pais', 1);
-    http.expectOne('/api/catalogos/estados/').flush([{ id: 10, nombre: 'Nuevo León' }]);
-    fixture.detectChanges();
-    elegir('estado', 10);
-    expect(el.querySelector('select[name="municipio"]')).toBeNull();
-    expect(host.control.valid).toBe(true);
   });
 
   it('sin pais es invalido con paisRequerido', () => {

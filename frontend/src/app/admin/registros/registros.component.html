@@ -18,10 +18,10 @@
           <th>Folio</th>
           <th>Nombre</th>
           @if (tipo() === 'especial') { <th>Correo</th> }
+          <th>Teléfono</th>
           <th>Asiento</th>
           <th>País</th>
           <th>Estado</th>
-          @if (tipo() === 'general') { <th>Municipio</th> }
           <th>Creado</th>
           @if (auth.tiene('gestionar_asistentes')) { <th></th> }
         </tr>
@@ -32,10 +32,10 @@
             <td>{{ f.folio }}</td>
             <td>{{ f.nombre_completo }}</td>
             @if (tipo() === 'especial') { <td>{{ correo(f) }}</td> }
+            <td>@if (f.telefono) { <a [href]="'tel:' + f.telefono">{{ f.telefono }}</a> }</td>
             <td>{{ f.asiento }}</td>
             <td>{{ f.pais }}</td>
             <td>{{ f.estado }}</td>
-            @if (tipo() === 'general') { <td>{{ municipio(f) }}</td> }
             <td>{{ f.creado | date: 'dd/MM/yyyy HH:mm' }}</td>
             @if (auth.tiene('gestionar_asistentes')) {
               <td><button type="button" class="secundario" (click)="reemitir(f)">Reemitir enlace</button></td>

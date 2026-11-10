@@ -5,7 +5,7 @@ import { ApiService } from '../../core/api.service';
 import { RegistroGeneralEntrada, RespuestaRegistro } from '../../core/modelos';
 import { ModalConfirmacionComponent } from '../../shared/modal-confirmacion/modal-confirmacion.component';
 import { ProcedenciaComponent, ValorProcedencia } from '../../shared/procedencia/procedencia.component';
-import { textoRequerido } from '../errores-registro';
+import { MENSAJE_TELEFONO, telefonoValido, textoRequerido } from '../errores-registro';
 import { RegistroBase } from '../registro-base';
 
 @Component({
@@ -37,7 +37,22 @@ import { RegistroBase } from '../registro-base';
           </div>
         }
 
-        <app-procedencia formControlName="procedencia" nivel="municipio" [errores]="erroresServidor()" />
+        <div class="campo">
+          <label for="telefono">Teléfono</label>
+          <input
+            id="telefono"
+            formControlName="telefono"
+            type="tel"
+            autocomplete="tel"
+            [attr.aria-describedby]="mensaje('telefono') ? 'error-telefono' : 'ayuda-telefono'"
+          />
+          <div class="pista" id="ayuda-telefono">10 dígitos o formato internacional con +</div>
+          @if (mensaje('telefono'); as m) {
+            <div class="error" id="error-telefono">{{ m }}</div>
+          }
+        </div>
+
+        <app-procedencia formControlName="procedencia" [errores]="erroresServidor()" />
         @if (form.controls.procedencia.touched && form.controls.procedencia.errors) {
           <div class="error">Completa tu lugar de procedencia.</div>
         }
@@ -66,16 +81,18 @@ export class RegistroGeneralComponent extends RegistroBase<RegistroGeneralEntrad
     nombres: new FormControl('', { nonNullable: true, validators: [textoRequerido(120)] }),
     apellido_paterno: new FormControl('', { nonNullable: true, validators: [textoRequerido(120)] }),
     apellido_materno: new FormControl('', { nonNullable: true, validators: [textoRequerido(120)] }),
+    telefono: new FormControl('', { nonNullable: true, validators: [telefonoValido()] }),
     procedencia: new FormControl<ValorProcedencia>({ pais: null }, { nonNullable: true }),
   });
 
-  protected readonly camposServidor = ['nombres', 'apellido_paterno', 'apellido_materno', 'pais', 'estado', 'municipio'];
+  protected readonly camposServidor = ['nombres', 'apellido_paterno', 'apellido_materno', 'telefono', 'pais', 'estado'];
 
   protected mensaje(nombre: string): string {
     const servidor = this.erroresServidor()[nombre];
     if (servidor) return servidor;
     const c = this.form.get(nombre);
     if (!c || !c.touched || !c.errors) return '';
+    if (nombre === 'telefono') return c.errors['required'] ? 'Este campo es obligatorio.' : MENSAJE_TELEFONO;
     return c.errors['maxlength'] ? 'Máximo 120 caracteres.' : 'Este campo es obligatorio.';
   }
 
@@ -85,12 +102,10 @@ export class RegistroGeneralComponent extends RegistroBase<RegistroGeneralEntrad
       nombres: v.nombres.trim(),
       apellido_paterno: v.apellido_paterno.trim(),
       apellido_materno: v.apellido_materno.trim(),
+      telefono: v.telefono.trim(),
       pais: v.procedencia.pais as number,
     };
-    if (v.procedencia.estado != null && v.procedencia.municipio != null) {
-      datos.estado = v.procedencia.estado;
-      datos.municipio = v.procedencia.municipio;
-    }
+    if (v.procedencia.estado != null) datos.estado = v.procedencia.estado;
     return datos;
   }
 
@@ -99,6 +114,6 @@ export class RegistroGeneralComponent extends RegistroBase<RegistroGeneralEntrad
   }
 
   protected valoresIniciales() {
-    return { nombres: '', apellido_paterno: '', apellido_materno: '', procedencia: { pais: null } };
+    return { nombres: '', apellido_paterno: '', apellido_materno: '', telefono: '', procedencia: { pais: null } };
   }
 }

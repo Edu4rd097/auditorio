@@ -61,7 +61,7 @@ describe('MapaAuditorioComponent', () => {
     const ocupacion: AsientoAdmin[] = plano.map((a) => ({
       ...a,
       ocupado: a.numero === 12,
-      registro: a.numero === 12 ? { nombre_completo: 'Ana Ocupa', folio: 'F2', tipo: 'ESPECIAL' } : null,
+      registro: a.numero === 12 ? { nombre_completo: 'Ana Ocupa', folio: 'F2', tipo: 'ESPECIAL', telefono: '+528112345678' } : null,
     }));
     fixture.componentRef.setInput('modo', 'admin');
     fixture.componentRef.setInput('plano', plano);

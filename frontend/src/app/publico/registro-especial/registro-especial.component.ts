@@ -5,7 +5,7 @@ import { ApiService } from '../../core/api.service';
 import { RegistroEspecialEntrada, RespuestaRegistro } from '../../core/modelos';
 import { ModalConfirmacionComponent } from '../../shared/modal-confirmacion/modal-confirmacion.component';
 import { ProcedenciaComponent, ValorProcedencia } from '../../shared/procedencia/procedencia.component';
-import { correoValido, textoRequerido } from '../errores-registro';
+import { correoValido, MENSAJE_TELEFONO, telefonoValido, textoRequerido } from '../errores-registro';
 import { RegistroBase } from '../registro-base';
 
 @Component({
@@ -49,7 +49,22 @@ import { RegistroBase } from '../registro-base';
           }
         </div>
 
-        <app-procedencia formControlName="procedencia" nivel="estado" [errores]="erroresServidor()" />
+        <div class="campo">
+          <label for="telefono">Teléfono</label>
+          <input
+            id="telefono"
+            formControlName="telefono"
+            type="tel"
+            autocomplete="tel"
+            [attr.aria-describedby]="mensaje('telefono') ? 'error-telefono' : 'ayuda-telefono'"
+          />
+          <div class="pista" id="ayuda-telefono">10 dígitos o formato internacional con +</div>
+          @if (mensaje('telefono'); as m) {
+            <div class="error" id="error-telefono">{{ m }}</div>
+          }
+        </div>
+
+        <app-procedencia formControlName="procedencia" [errores]="erroresServidor()" />
         @if (form.controls.procedencia.touched && form.controls.procedencia.errors) {
           <div class="error">Completa tu lugar de procedencia.</div>
         }
@@ -71,17 +86,19 @@ export class RegistroEspecialComponent extends RegistroBase<RegistroEspecialEntr
   readonly form = new FormGroup({
     nombre_completo: new FormControl('', { nonNullable: true, validators: [textoRequerido(160)] }),
     correo: new FormControl('', { nonNullable: true, validators: [correoValido(254)] }),
+    telefono: new FormControl('', { nonNullable: true, validators: [telefonoValido()] }),
     procedencia: new FormControl<ValorProcedencia>({ pais: null }, { nonNullable: true }),
   });
 
-  protected readonly camposServidor = ['nombre_completo', 'correo', 'pais', 'estado'];
+  protected readonly camposServidor = ['nombre_completo', 'correo', 'telefono', 'pais', 'estado'];
 
-  protected mensaje(nombre: 'nombre_completo' | 'correo'): string {
+  protected mensaje(nombre: 'nombre_completo' | 'correo' | 'telefono'): string {
     const servidor = this.erroresServidor()[nombre];
     if (servidor) return servidor;
     const c = this.form.controls[nombre];
     if (!c.touched || !c.errors) return '';
     if (c.errors['required']) return 'Este campo es obligatorio.';
+    if (c.errors['telefono']) return MENSAJE_TELEFONO;
     if (c.errors['email']) return 'Escribe un correo válido.';
     return nombre === 'correo' ? 'Máximo 254 caracteres.' : 'Máximo 160 caracteres.';
   }
@@ -91,6 +108,7 @@ export class RegistroEspecialComponent extends RegistroBase<RegistroEspecialEntr
     const datos: RegistroEspecialEntrada = {
       nombre_completo: v.nombre_completo.trim(),
       correo: v.correo.trim(),
+      telefono: v.telefono.trim(),
       pais: v.procedencia.pais as number,
     };
     if (v.procedencia.estado != null) datos.estado = v.procedencia.estado;
@@ -102,6 +120,6 @@ export class RegistroEspecialComponent extends RegistroBase<RegistroEspecialEntr
   }
 
   protected valoresIniciales() {
-    return { nombre_completo: '', correo: '', procedencia: { pais: null } };
+    return { nombre_completo: '', correo: '', telefono: '', procedencia: { pais: null } };
   }
 }

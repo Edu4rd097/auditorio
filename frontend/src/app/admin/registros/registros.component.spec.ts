@@ -24,7 +24,7 @@ describe('RegistrosComponent', () => {
           folio: 'F1',
           pais: 'México',
           estado: 'NL',
-          municipio: 'Monterrey',
+          telefono: '+528112345678',
           creado: '2026-01-01T15:30:00',
         },
       ],
@@ -38,6 +38,16 @@ describe('RegistrosComponent', () => {
     expect(el.textContent).toContain('01/01/2026 15:30');
   });
 
+  it('muestra el telefono como enlace tel: y no hay columna Municipio', async () => {
+    const el = await montar(['ver_asistentes']);
+    const a = el.querySelector('a[href^="tel:"]') as HTMLAnchorElement;
+    expect(a.getAttribute('href')).toBe('tel:+528112345678');
+    expect(a.textContent).toContain('+528112345678');
+    const encabezados = Array.from(el.querySelectorAll('th')).map((t) => t.textContent!.trim());
+    expect(encabezados).toContain('Teléfono');
+    expect(encabezados).not.toContain('Municipio');
+  });
+
   it('el dialogo de enlace toma el foco, cierra con Escape y devuelve el foco', async () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     TestBed.inject(AuthService).yo.set({ usuario: 'u', rol: 'r', permisos: ['ver_asistentes', 'gestionar_asistentes'] });
@@ -47,7 +57,7 @@ describe('RegistrosComponent', () => {
     await fixture.whenStable();
     http.expectOne('/api/admin/registros/generales/?pagina=1').flush({
       count: 1, next: null, previous: null,
-      results: [{ id: 1, nombre_completo: 'Ana', asiento: 'P1', folio: 'F1', pais: 'MX', estado: null, municipio: null, creado: '2026-01-01T10:00:00' }],
+      results: [{ id: 1, nombre_completo: 'Ana', asiento: 'P1', folio: 'F1', pais: 'MX', estado: null, telefono: '+528112345678', creado: '2026-01-01T10:00:00' }],
     });
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;

@@ -45,16 +45,5 @@
         </tbody>
       </table>
     </section>
-    <section class="tarjeta">
-      <h2>Por municipio (top 50)</h2>
-      <table>
-        <thead><tr><th>Municipio</th><th>Total</th><th>%</th></tr></thead>
-        <tbody>
-          @for (f of municipios(); track f.nombre) {
-            <tr><td>{{ f.nombre }}</td><td>{{ f.total }}</td><td>{{ f.porcentaje }}%</td></tr>
-          }
-        </tbody>
-      </table>
-    </section>
   </div>
 }

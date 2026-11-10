@@ -8,7 +8,6 @@ import {
   Estadisticas,
   Estado,
   MiAsiento,
-  Municipio,
   Pagina,
   PaginaVehiculos,
   Pais,
@@ -48,10 +47,6 @@ export class ApiService {
 
   estados(): Observable<Estado[]> {
     return this.http.get<Estado[]>(`${BASE}/catalogos/estados/`);
-  }
-
-  municipios(estadoId: number): Observable<Municipio[]> {
-    return this.http.get<Municipio[]>(`${BASE}/catalogos/estados/${estadoId}/municipios/`);
   }
 
   plano(): Observable<PlanoAuditorio> {

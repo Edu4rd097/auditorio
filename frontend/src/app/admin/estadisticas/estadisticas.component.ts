@@ -36,7 +36,6 @@ export class EstadisticasComponent {
   readonly lienzoEstado = viewChild<ElementRef<HTMLCanvasElement>>('lienzoEstado');
   readonly lienzoProcedencia = viewChild<ElementRef<HTMLCanvasElement>>('lienzoProcedencia');
 
-  readonly municipios = computed(() => (this.datos()?.por_municipio ?? []).slice(0, 50));
 
   private graficas: Chart[] = [];
 
