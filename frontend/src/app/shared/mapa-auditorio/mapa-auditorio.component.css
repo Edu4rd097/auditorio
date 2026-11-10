@@ -12,6 +12,7 @@
 .visor {
   overflow: auto;
   max-height: 75vh;
+  scrollbar-gutter: stable;
   border: 1px solid var(--gris-borde);
   border-radius: var(--radio);
   background: var(--fondo);

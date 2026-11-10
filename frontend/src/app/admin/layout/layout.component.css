@@ -1,10 +1,11 @@
-:host { display: flex; min-height: 100vh; background: var(--gris-suave); }
+:host { display: flex; min-height: 100vh; min-height: 100dvh; background: var(--gris-suave); }
 
 .lateral {
   position: sticky;
   top: 0;
   width: 240px;
   height: 100vh;
+  height: 100dvh;
   flex: none;
   display: flex;
   flex-direction: column;

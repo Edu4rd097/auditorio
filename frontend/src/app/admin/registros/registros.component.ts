@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, catchError, debounceTime, map, of, startWith, switchMap } from 'rxjs';
 import { ApiService } from '../../core/api.service';
@@ -7,13 +7,14 @@ import { AuthService } from '../../core/auth.service';
 import { Pagina, RegistroEspecialAdmin, RegistroGeneralAdmin } from '../../core/modelos';
 import { PaginadorComponent } from '../../shared/paginador/paginador.component';
 import { IconoComponent } from '../../shared/icono/icono.component';
+import { DialogoModalDirective } from '../../shared/dialogo/dialogo-modal.directive';
 
 type Tipo = 'general' | 'especial';
 type Fila = RegistroGeneralAdmin | RegistroEspecialAdmin;
 
 @Component({
   selector: 'app-registros',
-  imports: [PaginadorComponent, DatePipe, IconoComponent],
+  imports: [PaginadorComponent, DatePipe, IconoComponent, DialogoModalDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './registros.component.html',
   styleUrl: './registros.component.css',
@@ -32,18 +33,9 @@ export class RegistrosComponent {
 
   private readonly busqueda$ = new Subject<string>();
   private readonly recarga$ = new Subject<void>();
-
-  private readonly dialogo = viewChild<ElementRef<HTMLElement>>('dialogo');
   private focoPrevio: HTMLElement | null = null;
 
   constructor() {
-    effect(() => {
-      const d = this.dialogo();
-      if (d) {
-        this.focoPrevio ??= document.activeElement as HTMLElement | null;
-        d.nativeElement.focus();
-      }
-    });
     const destruccion = inject(DestroyRef);
     this.busqueda$.pipe(debounceTime(300), takeUntilDestroyed(destruccion)).subscribe((v) => {
       this.q.set(v);
@@ -90,6 +82,7 @@ export class RegistrosComponent {
 
   reemitir(fila: Fila): void {
     if (!confirm('Se invalidará el enlace anterior. ¿Continuar?')) return;
+    this.focoPrevio = document.activeElement as HTMLElement | null;
     this.api.reemitirEnlace(this.tipo(), fila.id).subscribe({
       next: (r) => {
         this.copiado.set(false);

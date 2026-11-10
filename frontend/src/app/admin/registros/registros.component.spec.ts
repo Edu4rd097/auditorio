@@ -69,7 +69,13 @@ describe('RegistrosComponent', () => {
     await fixture.whenStable();
     const dialogo = el.querySelector('[role="dialog"]') as HTMLElement;
     expect(document.activeElement).toBe(dialogo);
-    dialogo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    const botones = dialogo.querySelectorAll('button');
+    botones[botones.length - 1].focus();
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    document.dispatchEvent(tab);
+    expect(tab.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(dialogo.querySelector('input'));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await fixture.whenStable();
     expect(el.querySelector('[role="dialog"]')).toBeNull();
     expect(document.activeElement).toBe(boton);

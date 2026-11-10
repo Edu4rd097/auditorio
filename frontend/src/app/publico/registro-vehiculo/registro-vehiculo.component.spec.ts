@@ -57,6 +57,21 @@ describe('RegistroVehiculoComponent', () => {
     expect(el.textContent).toContain('La foto debe ser JPG, PNG o WEBP de máximo 5 MB.');
   });
 
+  it('el telefono usa la misma validacion y mensaje que el servidor', () => {
+    for (const t of ['8112345678', '528112345678', '+12025550123', '(81) 1234-5678']) {
+      comp.form.patchValue({ telefono: t });
+      expect(comp.form.controls.telefono.valid, t).toBe(true);
+    }
+    for (const t of ['12345678', '1234567', '']) {
+      comp.form.patchValue({ telefono: t });
+      expect(comp.form.controls.telefono.valid, t).toBe(false);
+    }
+    comp.form.controls.telefono.setValue('12345678');
+    comp.form.controls.telefono.markAsTouched();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Escribe un teléfono válido (10 dígitos o formato internacional con +).');
+  });
+
   it('un archivo que no es imagen bloquea el envio', () => {
     llenar();
     elegirArchivo('application/pdf', 1000);

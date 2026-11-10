@@ -53,13 +53,15 @@
 }
 
 @if (enlace(); as url) {
+  <div class="modal">
   <div class="fondo"></div>
-  <div #dialogo class="dialogo" role="dialog" aria-modal="true" aria-labelledby="enlace-titulo" tabindex="-1" (keydown.escape)="cerrarEnlace()">
+  <div appDialogoModal (cerrarDialogo)="cerrarEnlace()" class="dialogo" role="dialog" aria-modal="true" aria-labelledby="enlace-titulo" tabindex="-1">
     <h2 id="enlace-titulo">Nuevo enlace privado</h2>
     <input readonly [value]="url" aria-label="Enlace privado" />
     <div class="acciones">
       <button type="button" (click)="copiar()"><app-icono [nombre]="copiado() ? 'circle-check' : 'copy'" [tamano]="18" /> {{ copiado() ? 'Copiado' : 'Copiar' }}</button>
       <button type="button" class="secundario" (click)="cerrarEnlace()"><app-icono nombre="x" [tamano]="18" /> Cerrar</button>
     </div>
+  </div>
   </div>
 }

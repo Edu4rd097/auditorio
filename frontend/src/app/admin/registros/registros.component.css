@@ -6,7 +6,8 @@
 .nowrap { white-space: nowrap; }
 .vacio { color: var(--gris-texto); text-align: center; padding: var(--e-4); }
 button.chico { padding: 6px 12px; font-size: 0.85rem; white-space: nowrap; }
-.fondo { position: fixed; inset: 0; z-index: 70; background: rgba(15, 23, 42, 0.5); }
-.dialogo { position: fixed; z-index: 71; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(520px, 92vw); background: var(--fondo); border: 1px solid var(--gris-borde); border-radius: var(--radio-tarjeta); box-shadow: var(--sombra-elevada); padding: var(--e-4); }
+.modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.fondo { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.5); }
+.dialogo { position: relative; width: min(520px, 100%); background: var(--fondo); border: 1px solid var(--gris-borde); border-radius: var(--radio-tarjeta); box-shadow: var(--sombra-elevada); padding: var(--e-4); }
 .dialogo:focus { outline: none; }
 .acciones { display: flex; gap: var(--e-2); margin-top: var(--e-3); flex-wrap: wrap; }

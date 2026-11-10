@@ -33,13 +33,14 @@ export function correoValido(max: number): ValidatorFn {
 
 export const MENSAJE_TELEFONO = 'Escribe un teléfono válido (10 dígitos o formato internacional con +).';
 
-/** Teléfono: se quitan espacios, guiones, puntos y paréntesis; debe quedar con + opcional y de 8 a 15 dígitos. */
+/** Teléfono: se quitan espacios, guiones, puntos y paréntesis; es válido con + y 8 a 15 dígitos, 10 dígitos, o 52 más 10 dígitos (igual que el servidor). */
 export function telefonoValido(): ValidatorFn {
   return (c: AbstractControl): ValidationErrors | null => {
     const v = String(c.value ?? '').trim();
     if (!v) return { required: true };
     const limpio = v.replace(/[\s\-.()]/g, '');
-    return /^\+?\d{8,15}$/.test(limpio) ? null : { telefono: true };
+    const t = /^\+\d{8,15}$/.test(limpio) || /^\d{10}$/.test(limpio) || /^52\d{10}$/.test(limpio);
+    return t ? null : { telefono: true };
   };
 }
 

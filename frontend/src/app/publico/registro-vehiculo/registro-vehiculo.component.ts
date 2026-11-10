@@ -2,7 +2,7 @@ import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { VehiculoCreado } from '../../core/modelos';
-import { MENSAJE_SIN_CONEXION, textoRequerido, traducirError } from '../errores-registro';
+import { MENSAJE_SIN_CONEXION, MENSAJE_TELEFONO, telefonoValido, textoRequerido, traducirError } from '../errores-registro';
 import { IconoComponent } from '../../shared/icono/icono.component';
 
 export const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp'];
@@ -44,7 +44,6 @@ const MAXIMOS: Record<Exclude<Campo, 'anio'>, number> = {
           <p class="fuente">Última reforma publicada en el Periódico Oficial del Estado n.º 24, 23 de febrero de 2024.</p>
         </div>
       </details>
-
 
       @if (creado(); as c) {
         <div class="tarjeta registrado" role="status">
@@ -139,7 +138,7 @@ const MAXIMOS: Record<Exclude<Campo, 'anio'>, number> = {
     </div>
   `,
   styles: `
-    .aviso { background: var(--gris-fondo, #f8fafc); border: 1px solid var(--gris-borde, #e2e8f0); border-radius: var(--radio); margin-bottom: var(--e-4, 16px); font-size: 0.875rem; color: #334155; }
+    .aviso { background: var(--gris-suave); border: 1px solid var(--gris-borde, #e2e8f0); border-radius: var(--radio); margin-bottom: var(--e-4, 16px); font-size: 0.875rem; color: var(--tinta); }
     .aviso summary { display: flex; align-items: center; gap: var(--e-2); padding: 10px 14px; cursor: pointer; font-weight: 600; color: var(--tinta, #0f172a); }
     .aviso-cuerpo { padding: 0 14px 14px; }
     .aviso-cuerpo p { margin: 0 0 8px; }
@@ -164,7 +163,7 @@ export class RegistroVehiculoComponent implements OnDestroy {
       validators: [Validators.required, Validators.min(1950), Validators.max(this.anioMaximo)],
     }),
     placas: new FormControl('', { nonNullable: true, validators: [textoRequerido(MAXIMOS.placas)] }),
-    telefono: new FormControl('', { nonNullable: true, validators: [textoRequerido(MAXIMOS.telefono)] }),
+    telefono: new FormControl('', { nonNullable: true, validators: [telefonoValido()] }),
   });
 
   protected readonly enviando = signal(false);
@@ -186,6 +185,7 @@ export class RegistroVehiculoComponent implements OnDestroy {
     const c = this.form.controls[nombre];
     if (!c.touched || !c.errors) return '';
     if (c.errors['required']) return 'Este campo es obligatorio.';
+    if (nombre === 'telefono') return MENSAJE_TELEFONO;
     if (nombre === 'anio') return `Escribe un año entre 1950 y ${this.anioMaximo}.`;
     return `Máximo ${MAXIMOS[nombre]} caracteres.`;
   }

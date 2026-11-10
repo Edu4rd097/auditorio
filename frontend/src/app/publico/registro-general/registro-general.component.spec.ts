@@ -83,11 +83,11 @@ describe('RegistroGeneralComponent', () => {
   });
 
   it('acepta formatos con espacios, guiones y parentesis', () => {
-    for (const t of ['(81) 1234-5678', '+52 81 1234 5678', '81.1234.5678']) {
+    for (const t of ['(81) 1234-5678', '+52 81 1234 5678', '81.1234.5678', '8112345678', '528112345678', '+12025550123', '+12345678']) {
       comp.form.patchValue({ telefono: t });
       expect(comp.form.controls.telefono.valid, t).toBe(true);
     }
-    for (const t of ['1234567', '+1234567890123456', '']) {
+    for (const t of ['1234567', '12345678', '123456789', '+1234567890123456', '+1234567', '821234567890', '']) {
       comp.form.patchValue({ telefono: t });
       expect(comp.form.controls.telefono.valid, t).toBe(false);
     }
