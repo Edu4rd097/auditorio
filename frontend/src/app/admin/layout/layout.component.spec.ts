@@ -23,6 +23,18 @@ describe('LayoutComponent', () => {
     expect(el.textContent).toContain('Panel administrativo');
     expect(el.textContent).toContain('ana');
   });
+
+  it('salir navega al login aunque falle el cierre de sesion', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const router = TestBed.inject(Router);
+    const navegar = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(LayoutComponent);
+    const salida = fixture.componentInstance.salir();
+    await new Promise((r) => setTimeout(r));
+    http.expectOne('/api/auth/logout/').flush({}, { status: 500, statusText: 'Error' });
+    await expect(salida).resolves.toBeUndefined();
+    expect(navegar).toHaveBeenCalledWith(['/admin/login']);
+  });
 });
 
 describe('rutas del panel', () => {

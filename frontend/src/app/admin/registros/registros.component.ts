@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, catchError, debounceTime, map, of, startWith, switchMap } from 'rxjs';
 import { ApiService } from '../../core/api.service';
@@ -11,7 +12,7 @@ type Fila = RegistroGeneralAdmin | RegistroEspecialAdmin;
 
 @Component({
   selector: 'app-registros',
-  imports: [PaginadorComponent],
+  imports: [PaginadorComponent, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './registros.component.html',
   styleUrl: './registros.component.css',
@@ -31,7 +32,17 @@ export class RegistrosComponent {
   private readonly busqueda$ = new Subject<string>();
   private readonly recarga$ = new Subject<void>();
 
+  private readonly dialogo = viewChild<ElementRef<HTMLElement>>('dialogo');
+  private focoPrevio: HTMLElement | null = null;
+
   constructor() {
+    effect(() => {
+      const d = this.dialogo();
+      if (d) {
+        this.focoPrevio ??= document.activeElement as HTMLElement | null;
+        d.nativeElement.focus();
+      }
+    });
     const destruccion = inject(DestroyRef);
     this.busqueda$.pipe(debounceTime(300), takeUntilDestroyed(destruccion)).subscribe((v) => {
       this.q.set(v);
@@ -100,6 +111,8 @@ export class RegistrosComponent {
 
   cerrarEnlace(): void {
     this.enlace.set(null);
+    this.focoPrevio?.focus();
+    this.focoPrevio = null;
   }
 
   correo(f: Fila): string {

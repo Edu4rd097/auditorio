@@ -1,11 +1,14 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { EntradaAuditoria, Pagina } from '../../core/modelos';
 import { PaginadorComponent } from '../../shared/paginador/paginador.component';
 
 @Component({
   selector: 'app-bitacora',
-  imports: [PaginadorComponent],
+  imports: [PaginadorComponent, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>Bitácora</h1>
@@ -21,7 +24,7 @@ import { PaginadorComponent } from '../../shared/paginador/paginador.component';
           <tbody>
             @for (e of d.results; track e.id) {
               <tr>
-                <td>{{ e.fecha }}</td>
+                <td>{{ e.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
                 <td>{{ e.usuario }}</td>
                 <td>{{ e.accion }}</td>
                 <td>{{ e.objeto }}</td>
@@ -45,18 +48,28 @@ export class BitacoraComponent {
   readonly datos = signal<Pagina<EntradaAuditoria> | null>(null);
   readonly error = signal('');
 
+  private readonly carga$ = new Subject<void>();
+
   constructor() {
-    this.cargar(1);
+    this.carga$
+      .pipe(
+        startWith(undefined),
+        switchMap(() =>
+          this.api.adminAuditoria(this.pagina()).pipe(
+            map((d) => ({ d, e: '' })),
+            catchError(() => of({ d: null, e: 'No se pudo cargar la bitácora.' })),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe(({ d, e }) => {
+        if (d) this.datos.set(d);
+        this.error.set(e);
+      });
   }
 
   cargar(p: number): void {
     this.pagina.set(p);
-    this.api.adminAuditoria(p).subscribe({
-      next: (d) => {
-        this.error.set('');
-        this.datos.set(d);
-      },
-      error: () => this.error.set('No se pudo cargar la bitácora.'),
-    });
+    this.carga$.next();
   }
 }

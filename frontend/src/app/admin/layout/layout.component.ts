@@ -31,6 +31,8 @@ export class LayoutComponent {
   async salir(): Promise<void> {
     try {
       await this.auth.logout();
+    } catch {
+      // Aunque falle el cierre en el servidor, se sale de todos modos.
     } finally {
       await this.router.navigate(['/admin/login']);
     }

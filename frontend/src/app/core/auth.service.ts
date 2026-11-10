@@ -28,6 +28,12 @@ export class AuthService {
     }
   }
 
+  /** Olvida la sesion local (por ejemplo tras un 403): queda memoizado como "sin sesion". */
+  reiniciarSesion(): void {
+    this.yo.set(null);
+    this.carga = Promise.resolve();
+  }
+
   async login(usuario: string, contrasena: string): Promise<Yo> {
     await firstValueFrom(this.api.csrf());
     const yo = await firstValueFrom(this.api.login(usuario, contrasena));

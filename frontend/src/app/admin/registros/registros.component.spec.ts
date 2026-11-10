@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Permiso } from '../../core/modelos';
 import { AuthService } from '../../core/auth.service';
 import { RegistrosComponent } from './registros.component';
 
 describe('RegistrosComponent', () => {
-  async function montar(permisos: string[]) {
+  async function montar(permisos: Permiso[]) {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     TestBed.inject(AuthService).yo.set({ usuario: 'u', rol: 'r', permisos });
     const fixture = TestBed.createComponent(RegistrosComponent);
@@ -24,13 +25,46 @@ describe('RegistrosComponent', () => {
           pais: 'México',
           estado: 'NL',
           municipio: 'Monterrey',
-          creado: '2026-01-01',
+          creado: '2026-01-01T15:30:00',
         },
       ],
     });
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
+
+  it('muestra la fecha con formato dd/MM/yyyy HH:mm', async () => {
+    const el = await montar(['ver_asistentes']);
+    expect(el.textContent).toContain('01/01/2026 15:30');
+  });
+
+  it('el dialogo de enlace toma el foco, cierra con Escape y devuelve el foco', async () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.inject(AuthService).yo.set({ usuario: 'u', rol: 'r', permisos: ['ver_asistentes', 'gestionar_asistentes'] });
+    const fixture = TestBed.createComponent(RegistrosComponent);
+    document.body.appendChild(fixture.nativeElement);
+    const http = TestBed.inject(HttpTestingController);
+    await fixture.whenStable();
+    http.expectOne('/api/admin/registros/generales/?pagina=1').flush({
+      count: 1, next: null, previous: null,
+      results: [{ id: 1, nombre_completo: 'Ana', asiento: 'P1', folio: 'F1', pais: 'MX', estado: null, municipio: null, creado: '2026-01-01T10:00:00' }],
+    });
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const boton = el.querySelector('td button') as HTMLButtonElement;
+    boton.focus();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    boton.click();
+    http.expectOne('/api/admin/registros/general/1/reemitir-enlace/').flush({ token: 't', url_privada: 'http://x/t' });
+    await fixture.whenStable();
+    const dialogo = el.querySelector('[role="dialog"]') as HTMLElement;
+    expect(document.activeElement).toBe(dialogo);
+    dialogo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await fixture.whenStable();
+    expect(el.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(boton);
+    fixture.nativeElement.remove();
+  });
 
   it('oculta Reemitir enlace sin gestionar_asistentes', async () => {
     const el = await montar(['ver_asistentes']);

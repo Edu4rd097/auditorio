@@ -36,7 +36,7 @@
             <td>{{ f.pais }}</td>
             <td>{{ f.estado }}</td>
             @if (tipo() === 'general') { <td>{{ municipio(f) }}</td> }
-            <td>{{ f.creado }}</td>
+            <td>{{ f.creado | date: 'dd/MM/yyyy HH:mm' }}</td>
             @if (auth.tiene('gestionar_asistentes')) {
               <td><button type="button" class="secundario" (click)="reemitir(f)">Reemitir enlace</button></td>
             }
@@ -52,7 +52,7 @@
 
 @if (enlace(); as url) {
   <div class="fondo"></div>
-  <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="enlace-titulo">
+  <div #dialogo class="dialogo" role="dialog" aria-modal="true" aria-labelledby="enlace-titulo" tabindex="-1" (keydown.escape)="cerrarEnlace()">
     <h2 id="enlace-titulo">Nuevo enlace privado</h2>
     <input readonly [value]="url" aria-label="Enlace privado" />
     <div class="acciones">

@@ -12,4 +12,5 @@ export const routes: Routes = [
   { path: 'mi-asiento/:token', component: MiAsientoComponent },
   { path: 'vehiculos/registro', component: RegistroVehiculoComponent },
   { path: 'admin', loadChildren: () => import('./admin/admin.routes').then((m) => m.adminRoutes) },
+  { path: '**', redirectTo: '' },
 ];

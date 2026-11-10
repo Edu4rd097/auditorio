@@ -1,4 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SwUpdate } from '@angular/service-worker';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
@@ -13,4 +15,20 @@ import { RouterOutlet } from '@angular/router';
 })
 export class App {
   protected readonly enLinea = signal(typeof navigator === 'undefined' ? true : navigator.onLine);
+  private readonly sw = inject(SwUpdate, { optional: true });
+
+  constructor() {
+    const sw = this.sw;
+    if (!sw?.isEnabled) return;
+    sw.versionUpdates.pipe(takeUntilDestroyed()).subscribe((e) => {
+      if (e.type === 'VERSION_READY') {
+        void sw.activateUpdate().then(() => this.recargar());
+      }
+    });
+    sw.unrecoverable.pipe(takeUntilDestroyed()).subscribe(() => this.recargar());
+  }
+
+  private recargar(): void {
+    document.location.reload();
+  }
 }

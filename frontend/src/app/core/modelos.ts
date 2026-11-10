@@ -175,11 +175,11 @@ export interface Estadisticas {
 
 export interface EntradaAuditoria {
   id: number;
-  usuario: string;
+  usuario: string | null;
   accion: string;
   objeto: string;
-  ip: string;
-  detalle: string;
+  ip: string | null;
+  detalle: Record<string, unknown> | null;
   fecha: string;
 }
 
@@ -195,7 +195,7 @@ export type Permiso =
 export interface Yo {
   usuario: string;
   rol: string;
-  permisos: string[];
+  permisos: Permiso[];
 }
 
 export interface ErrorNegocio {

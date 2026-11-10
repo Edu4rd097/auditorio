@@ -1,3 +1,5 @@
+import { SwUpdate } from '@angular/service-worker';
+import { Subject } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
@@ -31,5 +33,48 @@ describe('App', () => {
     window.dispatchEvent(new Event('online'));
     fixture.detectChanges();
     expect(raiz.querySelector('.sin-conexion')).toBeNull();
+  });
+});
+
+describe('App y actualizaciones del service worker', () => {
+  function montar(isEnabled: boolean) {
+    const versionUpdates = new Subject<{ type: string }>();
+    const unrecoverable = new Subject<unknown>();
+    const activateUpdate = vi.fn().mockResolvedValue(true);
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [
+        provideRouter([]),
+        { provide: SwUpdate, useValue: { isEnabled, versionUpdates, unrecoverable, activateUpdate } },
+      ],
+    });
+    const recargar = vi.fn();
+    vi.spyOn(App.prototype as unknown as { recargar: () => void }, 'recargar').mockImplementation(recargar);
+    TestBed.createComponent(App);
+    return { versionUpdates, unrecoverable, activateUpdate, recargar };
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('VERSION_READY activa la actualizacion y recarga', async () => {
+    const s = montar(true);
+    s.versionUpdates.next({ type: 'VERSION_DETECTED' });
+    expect(s.activateUpdate).not.toHaveBeenCalled();
+    s.versionUpdates.next({ type: 'VERSION_READY' });
+    await new Promise((r) => setTimeout(r));
+    expect(s.activateUpdate).toHaveBeenCalled();
+    expect(s.recargar).toHaveBeenCalledTimes(1);
+  });
+
+  it('un estado irrecuperable recarga', () => {
+    const s = montar(true);
+    s.unrecoverable.next({});
+    expect(s.recargar).toHaveBeenCalledTimes(1);
+  });
+
+  it('sin service worker no se suscribe', () => {
+    const s = montar(false);
+    s.versionUpdates.next({ type: 'VERSION_READY' });
+    expect(s.activateUpdate).not.toHaveBeenCalled();
   });
 });
