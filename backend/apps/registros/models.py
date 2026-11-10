@@ -1,7 +1,7 @@
 from django.db import models
 
 from apps.auditorio.models import Asiento
-from apps.catalogos.models import Estado, Municipio, Pais
+from apps.catalogos.models import Estado, Pais
 
 from .utils import clave_general
 
@@ -12,9 +12,9 @@ class AsistenteGeneral(models.Model):
     nombres = models.CharField(max_length=120)
     apellido_paterno = models.CharField(max_length=120)
     apellido_materno = models.CharField(max_length=120)
+    telefono = models.CharField(max_length=16)
     pais = models.ForeignKey(Pais, on_delete=models.PROTECT)
     estado = models.ForeignKey(Estado, on_delete=models.PROTECT, null=True, blank=True)
-    municipio = models.ForeignKey(Municipio, on_delete=models.PROTECT, null=True, blank=True)
     clave_unica = models.CharField(max_length=500, unique=True, editable=False)
     asiento = models.OneToOneField(Asiento, on_delete=models.PROTECT)
     folio = models.CharField(max_length=8, unique=True)
@@ -33,7 +33,7 @@ class AsistenteGeneral(models.Model):
     def save(self, *args, **kwargs):
         self.clave_unica = clave_general(
             self.nombres, self.apellido_paterno, self.apellido_materno,
-            self.pais_id, self.estado_id, self.municipio_id)
+            self.pais_id, self.estado_id)
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -45,6 +45,7 @@ class UsuarioEspecial(models.Model):
 
     nombre_completo = models.CharField(max_length=300)
     correo = models.EmailField(unique=True)
+    telefono = models.CharField(max_length=16)
     pais = models.ForeignKey(Pais, on_delete=models.PROTECT)
     estado = models.ForeignKey(Estado, on_delete=models.PROTECT, null=True, blank=True)
     asiento = models.OneToOneField(Asiento, on_delete=models.PROTECT)

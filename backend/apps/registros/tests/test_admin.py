@@ -27,6 +27,7 @@ def test_admin_asientos_ve_ocupacion(api_como, general_factory):
     fila = next(a for a in datos if a["numero"] == g.asiento.numero)
     assert fila["ocupado"] and fila["registro"]["nombre_completo"] == g.nombre_completo
     assert fila["registro"]["folio"] == g.folio and fila["registro"]["tipo"] == "GENERAL"
+    assert fila["registro"]["telefono"] == g.telefono
     libre = next(a for a in datos if not a["ocupado"])
     assert libre["registro"] is None
 
@@ -35,7 +36,7 @@ def test_admin_asientos_ve_especial(api_como, especial_factory):
     e, _ = especial_factory()
     fila = next(a for a in api_como("asientos").get("/api/admin/asientos/").json()
                 if a["numero"] == e.asiento.numero)
-    assert fila["registro"]["tipo"] == "ESPECIAL"
+    assert fila["registro"]["tipo"] == "ESPECIAL" and fila["registro"]["telefono"] == e.telefono
 
 
 def _consultas(cliente):
@@ -68,12 +69,14 @@ def test_listado_general_paginado_y_filas(api_como, general_factory):
     assert fila["id"] == g.id and fila["asiento"] == g.asiento.etiqueta
     assert fila["folio"] == g.folio and fila["nombre_completo"] == g.nombre_completo
     assert fila["pais"] == g.pais.nombre and "creado" in fila and "correo" not in fila
+    assert fila["telefono"] == g.telefono and "municipio" not in fila
 
 
 def test_listado_especial_incluye_correo(api_como, especial_factory):
     e, _ = especial_factory()
     fila = api_como("asientos").get("/api/admin/registros/especiales/").json()["results"][0]
     assert fila["correo"] == e.correo and fila["nombre_completo"] == e.nombre_completo
+    assert fila["telefono"] == e.telefono
 
 
 def test_busqueda_por_nombre_folio_y_asiento(api_como, general_factory):

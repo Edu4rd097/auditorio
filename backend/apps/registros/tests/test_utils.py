@@ -8,13 +8,13 @@ def test_normalizar():
 
 
 def test_clave_unica_ignora_acentos_y_espacios():
-    assert clave_general("José  Luis", "Pérez", "GARCÍA", 1, 2, 3) == \
-        clave_general("jose luis", "perez", "garcia ", 1, 2, 3)
+    assert clave_general("José  Luis", "Pérez", "GARCÍA", 1, 2) == \
+        clave_general("jose luis", "perez", "garcia ", 1, 2)
 
 
 def test_clave_distingue_procedencia():
-    assert clave_general("a", "b", "c", 1, 2, 3) != clave_general("a", "b", "c", 1, 2, 4)
-    assert clave_general("a", "b", "c", 1, None, None) != clave_general("a", "b", "c", 2, None, None)
+    assert clave_general("a", "b", "c", 1, 2) != clave_general("a", "b", "c", 1, 3)
+    assert clave_general("a", "b", "c", 1, None) != clave_general("a", "b", "c", 2, None)
 
 
 def test_token_hash():

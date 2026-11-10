@@ -6,8 +6,6 @@ from apps.auditorio.models import Asiento
 from apps.registros.models import AsistenteGeneral, UsuarioEspecial
 from apps.vehiculos.models import Vehiculo
 
-LIMITE_MUNICIPIOS = 50
-
 
 def _conteo(modelo, *campos):
     """Cuenta registros agrupados por los campos dados (una sola consulta)."""
@@ -43,14 +41,6 @@ def por_estado():
     return _lista(contador)
 
 
-def por_municipio():
-    contador = Counter()
-    consulta = _conteo(AsistenteGeneral, "municipio__nombre", "estado__nombre").filter(municipio__isnull=False)
-    for fila in consulta:
-        contador[f'{fila["municipio__nombre"]}, {fila["estado__nombre"]}'] += fila["total"]
-    return _lista(contador, LIMITE_MUNICIPIOS)
-
-
 def totales(incluir_vehiculos):
     generales = AsistenteGeneral.objects.count()
     especiales = UsuarioEspecial.objects.count()
@@ -72,5 +62,4 @@ def estadisticas(incluir_vehiculos):
         "totales": totales(incluir_vehiculos),
         "por_pais": por_pais(),
         "por_estado": por_estado(),
-        "por_municipio": por_municipio(),
     }

@@ -114,8 +114,7 @@ El despliegue se documenta aquí pero no se automatiza.
 5. Compile Angular con `npm run build` (salida en `frontend/dist`) y sírvalo desde el mismo origen
    que la API: el proxy inverso entrega los archivos estáticos de Angular y reenvía `/api/` a Django.
    La sesión usa cookie y CSRF, por lo que no se debe separar en dominios distintos.
-   El proxy debe exponer únicamente `/api/` hacia Django (y `/static/` solo si se necesitan los
-   estáticos del admin de Django o de Swagger). No exponga el resto de rutas de Django.
+   El proxy debe exponer únicamente `/api/` hacia Django. No exponga el resto de rutas de Django.
 6. `MEDIA_ROOT` (`backend/media`) NO debe servirse públicamente. Las fotos de vehículos solo se
    entregan por la API protegida (`/api/admin/vehiculos/<id>/foto/`, con sesión y permiso). El proxy
    no debe exponer esa carpeta.
@@ -127,7 +126,7 @@ El despliegue se documenta aquí pero no se automatiza.
 
 ```
 backend/             Django: config/ (settings, urls) y apps/
-  apps/catalogos     países, estados, municipios
+  apps/catalogos     países y estados
   apps/auditorio     asientos (1,125 fijos) y plano
   apps/registros     asistentes generales y especiales, asignación, token, correo
   apps/vehiculos     registro de vehículos y fotos protegidas

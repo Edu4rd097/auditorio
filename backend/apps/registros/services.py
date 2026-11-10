@@ -33,10 +33,9 @@ def primer_libre(tipo):
 
 
 def _clave_general(datos):
-    estado, municipio = datos.get("estado"), datos.get("municipio")
+    estado = datos.get("estado")
     return clave_general(datos["nombres"], datos["apellido_paterno"], datos["apellido_materno"],
-                         datos["pais"].pk, estado.pk if estado else None,
-                         municipio.pk if municipio else None)
+                         datos["pais"].pk, estado.pk if estado else None)
 
 
 def _correo(datos):

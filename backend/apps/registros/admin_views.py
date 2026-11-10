@@ -36,6 +36,7 @@ class AsientosAdminView(SinCacheMixin, APIView):
                     "nombre_completo": registro.nombre_completo,
                     "folio": registro.folio,
                     "tipo": registro.TIPO,
+                    "telefono": registro.telefono,
                 },
             })
         return Response(datos)
@@ -73,8 +74,8 @@ class RegistrosListaBase(SinCacheMixin, ListAPIView):
     def fila(self, r):
         return {
             "id": r.id, "nombre_completo": r.nombre_completo, "asiento": r.asiento.etiqueta,
-            "folio": r.folio, "pais": _nombre(r.pais), "estado": _nombre(r.estado),
-            "municipio": None, "creado": r.creado,
+            "folio": r.folio, "telefono": r.telefono, "pais": _nombre(r.pais),
+            "estado": _nombre(r.estado), "creado": r.creado,
         }
 
 
@@ -82,12 +83,6 @@ class GeneralesListView(RegistrosListaBase):
     modelo = AsistenteGeneral
     tipo = "general"
     campos_texto = ("nombres", "apellido_paterno", "apellido_materno")
-
-    def get_queryset(self):
-        return super().get_queryset().select_related("municipio")
-
-    def fila(self, r):
-        return {**super().fila(r), "municipio": _nombre(r.municipio)}
 
 
 class EspecialesListView(RegistrosListaBase):

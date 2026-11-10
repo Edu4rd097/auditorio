@@ -7,12 +7,13 @@ from apps.registros.models import UsuarioEspecial
 
 URL_E = "/api/registros/especial/"
 URL_G = "/api/registros/general/"
+TEL = "8112345678"
 
 
 def test_especial_asigna_p1_y_envia_correo(api, mx, nl, mailoutbox,
                                            django_capture_on_commit_callbacks):
     with django_capture_on_commit_callbacks(execute=True):
-        r = api.post(URL_E, {"nombre_completo": "Laura Ríos", "correo": "Laura@Ejemplo.test",
+        r = api.post(URL_E, {"telefono": TEL, "nombre_completo": "Laura Ríos", "correo": "Laura@Ejemplo.test",
                              "pais": mx.id, "estado": nl.id})
     assert len(mailoutbox) == 1 and "P1" in mailoutbox[0].body
     assert "/mi-asiento/" in mailoutbox[0].body
@@ -28,7 +29,7 @@ def test_correo_contiene_datos_del_evento(api, pais_es, mailoutbox, settings, dj
     settings.EVENTO_LUGAR = "Auditorio Central"
     settings.URL_PUBLICA_FRONTEND = "https://sitio.test"
     with django_capture_on_commit_callbacks(execute=True):
-        r = api.post(URL_E, {"nombre_completo": "Laura Ríos", "correo": "l@x.test",
+        r = api.post(URL_E, {"telefono": TEL, "nombre_completo": "Laura Ríos", "correo": "l@x.test",
                              "pais": pais_es.id})
     cuerpo = r.json()
     assert len(mailoutbox) == 1
@@ -43,8 +44,8 @@ def test_correo_contiene_datos_del_evento(api, pais_es, mailoutbox, settings, dj
 
 
 def test_correo_duplicado_insensible_a_mayusculas(api, pais_es):
-    api.post(URL_E, {"nombre_completo": "A", "correo": "a@x.test", "pais": pais_es.id})
-    r = api.post(URL_E, {"nombre_completo": "B", "correo": "A@X.TEST", "pais": pais_es.id})
+    api.post(URL_E, {"telefono": TEL, "nombre_completo": "A", "correo": "a@x.test", "pais": pais_es.id})
+    r = api.post(URL_E, {"telefono": TEL, "nombre_completo": "B", "correo": "A@X.TEST", "pais": pais_es.id})
     assert r.status_code == 409 and r.json()["codigo"] == "duplicado"
 
 
@@ -52,7 +53,7 @@ def test_falla_de_correo_no_revierte(api, pais_es, settings, caplog,
                                     django_capture_on_commit_callbacks):
     settings.MAILERS = {"default": {"BACKEND": "apps.registros.tests.backend_roto.Backend"}}
     with caplog.at_level(logging.ERROR, logger="apps.registros"),             django_capture_on_commit_callbacks(execute=True):
-        r = api.post(URL_E, {"nombre_completo": "C", "correo": "c@x.test", "pais": pais_es.id})
+        r = api.post(URL_E, {"telefono": TEL, "nombre_completo": "C", "correo": "c@x.test", "pais": pais_es.id})
     assert r.status_code == 201
     assert UsuarioEspecial.objects.filter(correo="c@x.test").exists()
     assert any("correo" in m.lower() for m in caplog.messages)
@@ -65,12 +66,12 @@ def test_enviar_confirmacion_devuelve_false_si_falla(especial_factory, settings)
 
 
 def test_mexicano_requiere_estado(api, mx):
-    r = api.post(URL_E, {"nombre_completo": "A", "correo": "a@x.test", "pais": mx.id})
+    r = api.post(URL_E, {"telefono": TEL, "nombre_completo": "A", "correo": "a@x.test", "pais": mx.id})
     assert r.status_code == 400 and "estado" in r.json()
 
 
 def test_extranjero_no_lleva_estado(api, pais_es, nl):
-    r = api.post(URL_E, {"nombre_completo": "A", "correo": "a@x.test", "pais": pais_es.id,
+    r = api.post(URL_E, {"telefono": TEL, "nombre_completo": "A", "correo": "a@x.test", "pais": pais_es.id,
                          "estado": nl.id})
     assert r.status_code == 400 and "estado" in r.json()
 
@@ -81,14 +82,12 @@ def test_extranjero_no_lleva_estado(api, pais_es, nl):
     {"nombre_completo": "A", "correo": "no-es-correo"},
 ])
 def test_datos_invalidos_400(api, pais_es, cuerpo):
-    assert api.post(URL_E, {**cuerpo, "pais": pais_es.id}).status_code == 400
+    assert api.post(URL_E, {"telefono": TEL, **cuerpo, "pais": pais_es.id}).status_code == 400
 
 
 def test_general_responde_tipo_general_y_no_store(api, mx, nl):
-    from apps.catalogos.models import Municipio
-    muni = Municipio.objects.filter(estado=nl).order_by("nombre").first()
     r = api.post(URL_G, {"nombres": "Ana", "apellido_paterno": "Perez", "apellido_materno": "Lopez",
-                         "pais": mx.id, "estado": nl.id, "municipio": muni.id})
+                         "telefono": "8112345678", "pais": mx.id, "estado": nl.id})
     assert r.status_code == 201 and r.json()["tipo"] == "GENERAL"
     assert r["Cache-Control"] == "no-store"
 
@@ -110,3 +109,20 @@ def test_falla_de_bitacora_no_rompe_enviar_confirmacion(especial_factory, settin
     monkeypatch.setattr("apps.registros.correo.registrar", roto)
     registro, token = especial_factory()
     assert enviar_confirmacion(registro, token) is False
+
+
+def test_telefono_obligatorio_y_validado(api, pais_es):
+    base = {"nombre_completo": "A", "correo": "a@x.test", "pais": pais_es.id}
+    r = api.post(URL_E, base)
+    assert r.status_code == 400 and "telefono" in r.json()
+    r = api.post(URL_E, {**base, "telefono": "abc"})
+    assert r.status_code == 400 and "telefono" in r.json()
+
+
+def test_telefono_normalizado_y_no_expuesto(api, pais_es):
+    r = api.post(URL_E, {"nombre_completo": "A", "correo": "a@x.test", "pais": pais_es.id,
+                         "telefono": "81 1234-5678"})
+    assert r.status_code == 201
+    assert UsuarioEspecial.objects.get().telefono == "+528112345678"
+    assert "telefono" not in r.json()
+    assert "5678" not in r.content.decode()

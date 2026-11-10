@@ -61,3 +61,11 @@ def test_pdf(api, general_factory):
     assert r["Content-Type"] == "application/pdf" and r.content.startswith(b"%PDF")
     assert r["Cache-Control"] == "no-store"
     assert r["Content-Disposition"] == f'attachment; filename="comprobante-{g.folio}.pdf"'
+
+
+def test_no_expone_telefono(api, general_factory, especial_factory):
+    for crear in (general_factory, especial_factory):
+        reg, t = crear()
+        r = api.get(f"/api/mi-asiento/{t}/")
+        assert "telefono" not in r.json()
+        assert reg.telefono not in r.content.decode()

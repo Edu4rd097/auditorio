@@ -1,33 +1,17 @@
 import pytest
 
-from apps.catalogos.models import Municipio
-
 URL = "/api/registros/general/"
-BASE = {"nombres": "Ana", "apellido_paterno": "Perez", "apellido_materno": "Lopez"}
+BASE = {"nombres": "Ana", "apellido_paterno": "Perez", "apellido_materno": "Lopez",
+        "telefono": "81 1234 5678"}
 
 
-@pytest.fixture
-def municipio_nl(nl):
-    return Municipio.objects.filter(estado=nl).order_by("nombre").first()
-
-
-@pytest.fixture
-def municipio_jalisco(mx):
-    return Municipio.objects.filter(estado__nombre="Jalisco").order_by("nombre").first()
-
-
-def test_mexicano_requiere_estado_y_municipio(api, mx):
+def test_mexicano_requiere_estado(api, mx):
     r = api.post(URL, {**BASE, "pais": mx.id})
     assert r.status_code == 400 and "estado" in r.json()
 
 
-def test_mexicano_con_estado_sin_municipio(api, mx, nl):
+def test_mexicano_completo_201(api, mx, nl, settings):
     r = api.post(URL, {**BASE, "pais": mx.id, "estado": nl.id})
-    assert r.status_code == 400 and "municipio" in r.json()
-
-
-def test_mexicano_completo_201(api, mx, nl, municipio_nl, settings):
-    r = api.post(URL, {**BASE, "pais": mx.id, "estado": nl.id, "municipio": municipio_nl.id})
     cuerpo = r.json()
     assert r.status_code == 201
     assert cuerpo["tipo"] == "GENERAL" and cuerpo["nombre_completo"] == "Ana Perez Lopez"
@@ -45,14 +29,36 @@ def test_extranjero_con_estado_rechazado(api, pais_es, nl):
     assert r.status_code == 400 and "estado" in r.json()
 
 
-def test_extranjero_con_municipio_rechazado(api, pais_es, municipio_nl):
-    r = api.post(URL, {**BASE, "pais": pais_es.id, "municipio": municipio_nl.id})
-    assert r.status_code == 400 and "municipio" in r.json()
+def test_municipio_se_ignora(api, pais_es):
+    r = api.post(URL, {**BASE, "pais": pais_es.id, "municipio": 123})
+    assert r.status_code == 201
 
 
-def test_municipio_de_otro_estado_rechazado(api, mx, nl, municipio_jalisco):
-    r = api.post(URL, {**BASE, "pais": mx.id, "estado": nl.id, "municipio": municipio_jalisco.id})
-    assert r.status_code == 400 and "municipio" in r.json()
+def test_telefono_obligatorio(api, pais_es):
+    datos = {k: v for k, v in BASE.items() if k != "telefono"}
+    r = api.post(URL, {**datos, "pais": pais_es.id})
+    assert r.status_code == 400 and "telefono" in r.json()
+
+
+@pytest.mark.parametrize("valor", ["abc", "123", "", "+12"])
+def test_telefono_invalido_400(api, pais_es, valor):
+    r = api.post(URL, {**BASE, "pais": pais_es.id, "telefono": valor})
+    assert r.status_code == 400 and "telefono" in r.json()
+
+
+def test_telefono_se_guarda_normalizado_y_no_se_expone(api, pais_es):
+    from apps.registros.models import AsistenteGeneral
+    r = api.post(URL, {**BASE, "pais": pais_es.id})
+    assert r.status_code == 201
+    assert AsistenteGeneral.objects.get().telefono == "+528112345678"
+    assert "telefono" not in r.json()
+    assert "5678" not in r.content.decode()
+
+
+def test_telefono_no_forma_parte_de_la_clave(api, pais_es):
+    api.post(URL, {**BASE, "pais": pais_es.id})
+    r = api.post(URL, {**BASE, "pais": pais_es.id, "telefono": "+5215512345678"})
+    assert r.status_code == 409
 
 
 def test_id_invalido_400(api, db):

@@ -5,7 +5,9 @@ from django.core.exceptions import ValidationError as ErrorDjango
 from PIL import Image
 from rest_framework import serializers
 
-from .utils import normalizar_placas, normalizar_telefono
+from apps.comun.telefonos import normalizar_telefono
+
+from .utils import normalizar_placas
 
 MAX_FOTO = 5 * 1024 * 1024
 MAX_PIXELES_FOTO = 25_000_000

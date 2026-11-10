@@ -22,7 +22,7 @@ def test_clave_unica_se_calcula_y_es_unica(db, general_factory):
     assert reg.clave_unica
     with pytest.raises(IntegrityError), transaction.atomic():
         general_factory(nombres="jose ", apellido_paterno="PEREZ", apellido_materno="garcia",
-                        pais=reg.pais, estado=reg.estado, municipio=reg.municipio)
+                        pais=reg.pais, estado=reg.estado)
 
 
 def test_factories_devuelven_tupla_y_rangos(db, general_factory, especial_factory):

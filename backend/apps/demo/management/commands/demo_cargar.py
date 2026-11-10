@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from apps.auditoria.services import registrar
 from apps.auditorio.models import Asiento
-from apps.catalogos.models import Estado, Municipio, Pais
+from apps.catalogos.models import Estado, Pais
 from apps.cuentas.permisos import ROLES
 from apps.demo import datos
 from apps.demo.servicios import USUARIOS_DEMO, borrar_demo, hay_datos_demo
@@ -92,21 +92,24 @@ class Command(BaseCommand):
     def _cargar_catalogos(self):
         self.mx = Pais.objects.get(iso2="MX")
         self.estados = list(Estado.objects.filter(pais=self.mx).order_by("pk"))
-        self.municipios = {}
-        for m in Municipio.objects.order_by("pk"):
-            self.municipios.setdefault(m.estado_id, []).append(m)
         self.extranjeros = [Pais.objects.get(iso2=i) for i in datos.PAISES_EXTRANJEROS]
+        self.telefonos = set()
         self.folios = (set(AsistenteGeneral.objects.values_list("folio", flat=True))
                        | set(UsuarioEspecial.objects.values_list("folio", flat=True)))
 
-    def _procedencia(self, con_municipio):
-        """Devuelve (pais, estado, municipio) con 70 % Mexico y 30 % en 12 paises."""
+    def _procedencia(self):
+        """Devuelve (pais, estado) con 70 % Mexico y 30 % en 12 paises."""
         if self.rng.random() < datos.PORCENTAJE_MEXICO:
-            estado = self.rng.choice(self.estados)
-            municipio = self.rng.choice(self.municipios[estado.pk]) \
-                if con_municipio and self.municipios.get(estado.pk) else None
-            return self.mx, estado, municipio
-        return self.rng.choice(self.extranjeros), None, None
+            return self.mx, self.rng.choice(self.estados)
+        return self.rng.choice(self.extranjeros), None
+
+    def _telefono(self):
+        """Telefono ficticio unico: +5281 y 8 digitos."""
+        while True:
+            tel = "+5281" + f"{self.rng.randrange(10**8):08d}"
+            if tel not in self.telefonos:
+                self.telefonos.add(tel)
+                return tel
 
     def _folio(self, prefijo):
         while True:
@@ -124,11 +127,12 @@ class Command(BaseCommand):
     def _especiales(self):
         filas = []
         for n, asiento in enumerate(self._asientos_libres(Asiento.Tipo.ESPECIAL), start=1):
-            pais, estado, _ = self._procedencia(False)
+            pais, estado = self._procedencia()
             nombre = " ".join([self.rng.choice(datos.NOMBRES), self.rng.choice(datos.APELLIDOS),
                                self.rng.choice(datos.APELLIDOS)])
             filas.append(UsuarioEspecial(
-                nombre_completo=nombre, correo=f"demo.{n}@ejemplo.test".lower(), pais=pais,
+                nombre_completo=nombre, correo=f"demo.{n}@ejemplo.test".lower(),
+                telefono=self._telefono(), pais=pais,
                 estado=estado, asiento=asiento, folio=self._folio("E"),
                 token_hash=nuevo_token()[1], es_demo=True))
         UsuarioEspecial.objects.bulk_create(filas, batch_size=500)
@@ -139,20 +143,20 @@ class Command(BaseCommand):
         filas = []
         for asiento in self._asientos_libres(Asiento.Tipo.GENERAL):
             while True:
-                pais, estado, municipio = self._procedencia(True)
+                pais, estado = self._procedencia()
                 nombres = self.rng.choice(datos.NOMBRES)
                 if self.rng.random() < 0.3:
                     nombres += " " + self.rng.choice(datos.NOMBRES)
                 pat, mat = self.rng.choice(datos.APELLIDOS), self.rng.choice(datos.APELLIDOS)
                 clave = clave_general(nombres, pat, mat, pais.pk,
-                                      estado.pk if estado else None,
-                                      municipio.pk if municipio else None)
+                                      estado.pk if estado else None)
                 if clave not in usadas:
                     usadas.add(clave)
                     break
             filas.append(AsistenteGeneral(
-                nombres=nombres, apellido_paterno=pat, apellido_materno=mat, pais=pais,
-                estado=estado, municipio=municipio, clave_unica=clave, asiento=asiento,
+                nombres=nombres, apellido_paterno=pat, apellido_materno=mat,
+                telefono=self._telefono(), pais=pais,
+                estado=estado, clave_unica=clave, asiento=asiento,
                 folio=self._folio("G"), token_hash=nuevo_token()[1], es_demo=True))
         AsistenteGeneral.objects.bulk_create(filas, batch_size=500)
         return len(filas)

@@ -24,16 +24,16 @@ def general_factory(db):
     """Devuelve (registro, token_claro). Acepta overrides como kwargs."""
     def crear(**kwargs):
         from apps.auditorio.models import Asiento
-        from apps.catalogos.models import Estado, Municipio, Pais
+        from apps.catalogos.models import Estado, Pais
         from apps.registros.models import AsistenteGeneral
         from apps.registros.utils import nuevo_folio, nuevo_token
         n = next(_contador)
         pais = Pais.objects.get(iso2="MX")
         estado = Estado.objects.get(pais=pais, nombre="Nuevo León")
-        municipio = Municipio.objects.filter(estado=estado).order_by("nombre").first()
         claro, h = nuevo_token()
         datos = dict(nombres=f"Nombre{n}", apellido_paterno=f"Paterno{n}", apellido_materno=f"Materno{n}",
-                     pais=pais, estado=estado, municipio=municipio, folio=nuevo_folio("G"), token_hash=h)
+                     telefono=f"+5281{n:08d}",
+                     pais=pais, estado=estado, folio=nuevo_folio("G"), token_hash=h)
         datos.update(kwargs)
         if "asiento" not in datos:
             datos["asiento"] = _siguiente_asiento(Asiento.Tipo.GENERAL, 136)
@@ -51,7 +51,7 @@ def especial_factory(db):
         from apps.registros.utils import nuevo_folio, nuevo_token
         n = next(_contador)
         claro, h = nuevo_token()
-        datos = dict(nombre_completo=f"Especial {n}", correo=f"especial{n}@ejemplo.test",
+        datos = dict(nombre_completo=f"Especial {n}", correo=f"especial{n}@ejemplo.test", telefono=f"+5282{n:08d}",
                      pais=Pais.objects.exclude(iso2="MX").order_by("iso2").first(),
                      folio=nuevo_folio("E"), token_hash=h)
         datos.update(kwargs)
@@ -69,12 +69,11 @@ def datos_general(db):
     difieren en mayusculas producen la misma clave_unica.
     """
     def crear(nombre):
-        from apps.catalogos.models import Estado, Municipio, Pais
+        from apps.catalogos.models import Estado, Pais
         pais = Pais.objects.get(iso2="MX")
         estado = Estado.objects.get(pais=pais, nombre="Nuevo León")
-        municipio = Municipio.objects.filter(estado=estado).order_by("nombre").first()
         return dict(nombres=nombre, apellido_paterno="Perez", apellido_materno="Lopez",
-                    pais=pais, estado=estado, municipio=municipio)
+                    telefono="+528112345678", pais=pais, estado=estado)
     return crear
 
 
@@ -84,7 +83,8 @@ def datos_especial(db):
     def crear(correo):
         from apps.catalogos.models import Pais
         pais = Pais.objects.exclude(iso2="MX").order_by("iso2").first()
-        return dict(nombre_completo="Invitado Especial", correo=correo, pais=pais, estado=None)
+        return dict(nombre_completo="Invitado Especial", correo=correo,
+                    telefono="+528112345678", pais=pais, estado=None)
     return crear
 
 
@@ -104,8 +104,8 @@ def llenar_generales(db):
             nombres, pat, mat = f"Demo{n}", "Relleno", "Prueba"
             filas.append(AsistenteGeneral(
                 nombres=nombres, apellido_paterno=pat, apellido_materno=mat,
-                pais=pais, estado=estado, municipio=None,
-                clave_unica=clave_general(nombres, pat, mat, pais.pk, estado.pk, None),
+                telefono=f"+5283{n:08d}", pais=pais, estado=estado,
+                clave_unica=clave_general(nombres, pat, mat, pais.pk, estado.pk),
                 asiento=asiento, folio=f"D-{n:05d}", token_hash=hash_token(f"demo{n}"),
                 es_demo=True))
         AsistenteGeneral.objects.bulk_create(filas)

@@ -54,14 +54,15 @@ visual, la seguridad real la aplica el backend (403 sin el permiso).
 
 ### Procedencia
 
-- Asistente general con país México: estado y municipio obligatorios, y el municipio debe pertenecer
-  al estado. Otro país: estado y municipio deben venir vacíos (si llegan, se rechazan).
-- Usuario especial con país México: estado obligatorio. Otro país: sin estado.
+- País México: estado obligatorio y debe pertenecer a México. Otro país: sin estado (si llega, se
+  rechaza). Aplica igual a asistentes generales y usuarios especiales.
+- Teléfono obligatorio en ambos registros; se normaliza a formato E.164 (10 dígitos = México).
+  Solo lo ven los administradores con permiso; las respuestas públicas no lo incluyen.
 
 ### Duplicados (respuesta 409)
 
-- Asistente general: misma persona y procedencia. La clave única es nombre completo + país + estado
-  + municipio, en minúsculas, sin acentos y con espacios colapsados.
+- Asistente general: misma persona y procedencia. La clave única es nombre completo + país + estado,
+  en minúsculas, sin acentos y con espacios colapsados.
 - Usuario especial: correo repetido (normalizado en minúsculas).
 - Vehículo: placas repetidas. Se normalizan (mayúsculas, sin espacios ni guiones), por lo que
   "abc-123" y "ABC 123" son la misma.

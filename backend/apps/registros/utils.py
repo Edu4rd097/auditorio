@@ -13,9 +13,9 @@ def normalizar(texto: str) -> str:
     return re.sub(r"\s+", " ", sin_acentos.lower()).strip()
 
 
-def clave_general(nombres, ap_pat, ap_mat, pais_id, estado_id, municipio_id) -> str:
+def clave_general(nombres, ap_pat, ap_mat, pais_id, estado_id) -> str:
     partes = [normalizar(nombres), normalizar(ap_pat), normalizar(ap_mat),
-              str(pais_id), str(estado_id or ""), str(municipio_id or "")]
+              str(pais_id), str(estado_id or "")]
     return "|".join(partes)
 
 

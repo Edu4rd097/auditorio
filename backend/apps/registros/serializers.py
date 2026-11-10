@@ -1,6 +1,8 @@
+from django.core.exceptions import ValidationError as ErrorDjango
 from rest_framework import serializers
 
-from apps.catalogos.models import ISO_MEXICO, Estado, Municipio, Pais
+from apps.catalogos.models import ISO_MEXICO, Estado, Pais
+from apps.comun.telefonos import normalizar_telefono
 
 
 def validar_estado(pais, estado):
@@ -14,35 +16,34 @@ def validar_estado(pais, estado):
         raise serializers.ValidationError({"estado": "Solo aplica para personas de México."})
 
 
-class RegistroGeneralSerializer(serializers.Serializer):
+class TelefonoMixin:
+    def validate_telefono(self, valor):
+        try:
+            return normalizar_telefono(valor)
+        except ErrorDjango:
+            raise serializers.ValidationError("Teléfono inválido")
+
+
+class RegistroGeneralSerializer(TelefonoMixin, serializers.Serializer):
     nombres = serializers.CharField(max_length=120, trim_whitespace=True)
     apellido_paterno = serializers.CharField(max_length=120, trim_whitespace=True)
     apellido_materno = serializers.CharField(max_length=120, trim_whitespace=True)
+    telefono = serializers.CharField(max_length=32)
     pais = serializers.PrimaryKeyRelatedField(queryset=Pais.objects.all())
     estado = serializers.PrimaryKeyRelatedField(queryset=Estado.objects.all(), required=False,
                                                 allow_null=True)
-    municipio = serializers.PrimaryKeyRelatedField(queryset=Municipio.objects.all(),
-                                                   required=False, allow_null=True)
 
     def validate(self, datos):
-        pais, estado, municipio = datos["pais"], datos.get("estado"), datos.get("municipio")
-        validar_estado(pais, estado)
-        if pais.iso2 == ISO_MEXICO:
-            if municipio is None:
-                raise serializers.ValidationError({"municipio": "Selecciona tu municipio."})
-            if municipio.estado_id != estado.pk:
-                raise serializers.ValidationError(
-                    {"municipio": "El municipio no pertenece al estado."})
-        elif municipio is not None:
-            raise serializers.ValidationError(
-                {"municipio": "Solo aplica para personas de México."})
-        datos["estado"], datos["municipio"] = estado, municipio
+        estado = datos.get("estado")
+        validar_estado(datos["pais"], estado)
+        datos["estado"] = estado
         return datos
 
 
-class RegistroEspecialSerializer(serializers.Serializer):
+class RegistroEspecialSerializer(TelefonoMixin, serializers.Serializer):
     nombre_completo = serializers.CharField(max_length=160, trim_whitespace=True)
     correo = serializers.EmailField(max_length=254)
+    telefono = serializers.CharField(max_length=32)
     pais = serializers.PrimaryKeyRelatedField(queryset=Pais.objects.all())
     estado = serializers.PrimaryKeyRelatedField(queryset=Estado.objects.all(), required=False,
                                                 allow_null=True)

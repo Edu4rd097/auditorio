@@ -9,11 +9,12 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.auditoria.services import registrar
+from apps.comun.telefonos import enlace_llamada, enlace_whatsapp
 from apps.cuentas.mixins import SinCacheMixin
 from apps.cuentas.permisos import requiere
 
 from .models import Vehiculo
-from .utils import enlace_llamada, enlace_whatsapp, normalizar_placas
+from .utils import normalizar_placas
 
 TIPOS = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 

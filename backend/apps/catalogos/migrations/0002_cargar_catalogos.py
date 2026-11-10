@@ -14,7 +14,6 @@ def _leer(nombre):
 def cargar(apps, schema_editor):
     Pais = apps.get_model("catalogos", "Pais")
     Estado = apps.get_model("catalogos", "Estado")
-    Municipio = apps.get_model("catalogos", "Municipio")
 
     Pais.objects.bulk_create(
         [Pais(iso2=f["iso2"], nombre=f["nombre"]) for f in _leer("paises.csv")]
@@ -26,22 +25,10 @@ def cargar(apps, schema_editor):
             for f in _leer("estados.csv")
         ]
     )
-    estados = {e.clave_inegi: e for e in Estado.objects.all()}
-    Municipio.objects.bulk_create(
-        [
-            Municipio(
-                clave_inegi=f["clave_municipio"],
-                nombre=f["nombre"],
-                estado=estados[f["clave_estado"]],
-            )
-            for f in _leer("municipios.csv")
-        ],
-        batch_size=500,
-    )
+    # Los municipios se cargaban aqui; el modelo se elimino despues (catalogos 0003).
 
 
 def descargar(apps, schema_editor):
-    apps.get_model("catalogos", "Municipio").objects.all().delete()
     apps.get_model("catalogos", "Estado").objects.all().delete()
     apps.get_model("catalogos", "Pais").objects.all().delete()
 

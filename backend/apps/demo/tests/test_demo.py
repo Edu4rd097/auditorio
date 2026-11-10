@@ -42,7 +42,10 @@ def test_datos_consistentes(cargar):
     assert UsuarioEspecial.objects.filter(correo="demo.1@ejemplo.test").exists()
     mx = AsistenteGeneral.objects.filter(pais__iso2="MX").count()
     assert 600 < mx < 780
-    assert AsistenteGeneral.objects.filter(pais__iso2="MX", municipio__isnull=False).count() == mx
+    telefonos = (list(AsistenteGeneral.objects.values_list("telefono", flat=True))
+                 + list(UsuarioEspecial.objects.values_list("telefono", flat=True)))
+    assert all(re.fullmatch(r"\+5281\d{8}", t) for t in telefonos)
+    assert len(set(telefonos)) == len(telefonos)
     v = Vehiculo.objects.first()
     assert re.fullmatch(r"[A-Z]{3}\d{4}", v.placas) and re.fullmatch(r"\+5281\d{8}", v.telefono)
     assert v.foto.width == 640 and v.foto.height == 400
