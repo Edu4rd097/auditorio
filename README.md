@@ -25,6 +25,8 @@ el frontend ya compilado (PWA), el backend, una base de datos con datos de demos
 2. Descomprima el ZIP y ejecute `INICIAR.bat` (Windows) o `sh iniciar.sh` (Linux o macOS).
    La primera vez instala las dependencias (requiere Internet).
 3. Abra http://localhost:8000. El panel de administración está en http://localhost:8000/admin/login.
+   Si el puerto 8000 está ocupado use otro: en la consola de Windows `set PUERTO=8080` y luego `INICIAR.bat`, o
+   `PUERTO=8080 sh iniciar.sh`; en ese caso cambie también `URL_PUBLICA_FRONTEND` en `backend/.env`.
 
 Desde un celular en la misma red Wi-Fi use `http://IP-DE-LA-PC:8000` (en Windows la IP aparece con
 `ipconfig`). Para **instalar la PWA** (botón "Instalar" o "Agregar a pantalla de inicio") el navegador

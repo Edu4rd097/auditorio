@@ -1,7 +1,10 @@
 @echo off
 rem Arranca el sistema E.M en esta computadora (modo demostracion local).
+rem Si el puerto esta ocupado, el servidor no arranca: use otro con la variable PUERTO.
 rem Requiere Python 3.12 o superior e Internet la primera vez (instala dependencias).
 setlocal
+rem Puerto: 8000 por omision. Para usar otro, en la consola: set PUERTO=8080  y luego  INICIAR.bat
+if "%PUERTO%"=="" set "PUERTO=8000"
 cd /d "%~dp0backend"
 
 set "PY=python"
@@ -23,15 +26,15 @@ if not exist ".env" copy ".env.local.example" ".env" >nul
 echo.
 echo ============================================================
 echo  Sistema E.M listo
-echo  En esta computadora:  http://localhost:8000
-echo  Panel de administracion: http://localhost:8000/admin/login
-echo  Desde un celular en la misma red: http://IP-DE-ESTA-PC:8000
+echo  En esta computadora:  http://localhost:%PUERTO%
+echo  Panel de administracion: http://localhost:%PUERTO%/admin/login
+echo  Desde un celular en la misma red: http://IP-DE-ESTA-PC:%PUERTO%
 echo  Credenciales: archivo CREDENCIALES.txt
 echo  Para detener el sistema cierre esta ventana o pulse Ctrl+C.
 echo ============================================================
 echo.
-start "" "http://localhost:8000"
-".venv\Scripts\python.exe" -m waitress --listen=0.0.0.0:8000 config.wsgi:application
+start "" "http://localhost:%PUERTO%"
+".venv\Scripts\python.exe" -m waitress --listen=0.0.0.0:%PUERTO% config.wsgi:application
 goto fin
 
 :error
