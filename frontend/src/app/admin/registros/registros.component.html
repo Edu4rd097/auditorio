@@ -13,7 +13,7 @@
   <p class="alerta" role="alert"><app-icono nombre="circle-alert" />{{ error() }}</p>
 }
 @if (datos(); as d) {
-  <div class="tabla" role="region" tabindex="0" aria-label="Tabla de registros">
+  <div class="tabla apilable" role="region" tabindex="0" aria-label="Tabla de registros">
     <table>
       <thead>
         <tr>
@@ -31,16 +31,16 @@
       <tbody>
         @for (f of d.results; track f.id) {
           <tr>
-            <td>{{ f.folio }}</td>
-            <td>{{ f.nombre_completo }}</td>
-            @if (tipo() === 'especial') { <td>{{ correo(f) }}</td> }
-            <td class="nowrap">@if (f.telefono) { <a [href]="'tel:' + f.telefono">{{ f.telefono }}</a> }</td>
-            <td>{{ f.asiento }}</td>
-            <td>{{ f.pais }}</td>
-            <td>{{ f.estado }}</td>
-            <td>{{ f.creado | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td data-etiqueta="Folio">{{ f.folio }}</td>
+            <td data-etiqueta="Nombre">{{ f.nombre_completo }}</td>
+            @if (tipo() === 'especial') { <td data-etiqueta="Correo">{{ correo(f) }}</td> }
+            <td class="nowrap" data-etiqueta="Teléfono">@if (f.telefono) { <a [href]="'tel:' + f.telefono">{{ f.telefono }}</a> }</td>
+            <td data-etiqueta="Asiento">{{ f.asiento }}</td>
+            <td data-etiqueta="País">{{ f.pais }}</td>
+            <td data-etiqueta="Estado">{{ f.estado || '—' }}</td>
+            <td data-etiqueta="Creado">{{ f.creado | date: 'dd/MM/yyyy HH:mm' }}</td>
             @if (auth.tiene('gestionar_asistentes')) {
-              <td><button type="button" class="secundario chico" (click)="reemitir(f)"><app-icono nombre="link" [tamano]="16" /> Reemitir enlace</button></td>
+              <td class="acciones-fila"><button type="button" class="secundario chico" (click)="reemitir(f)"><app-icono nombre="link" [tamano]="16" /> Reemitir enlace</button></td>
             }
           </tr>
         } @empty {

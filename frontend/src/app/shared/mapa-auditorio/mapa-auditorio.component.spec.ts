@@ -196,12 +196,12 @@ describe('MapaAuditorioComponent - ajuste al ancho', () => {
     expect(fixture.componentInstance.medidaSala()).toEqual({ ancho: 1500, alto: 900 });
   });
 
-  it('el ajuste se limita entre 30 y 150', () => {
+  it('el ajuste se limita entre 15 y 150', () => {
     const { fixture, el } = montar();
     medida(el.querySelector('.sala'), { offsetWidth: 1872, offsetHeight: 1130 });
-    medida(el.querySelector('.visor'), { clientWidth: 200 });
+    medida(el.querySelector('.visor'), { clientWidth: 200 }); // 200/1872 = 10.7% -> 15
     fixture.componentInstance.ajustar();
-    expect(fixture.componentInstance.zoom()).toBe(30);
+    expect(fixture.componentInstance.zoom()).toBe(15);
     medida(el.querySelector('.visor'), { clientWidth: 9000 });
     fixture.componentInstance.ajustar();
     expect(fixture.componentInstance.zoom()).toBe(150);

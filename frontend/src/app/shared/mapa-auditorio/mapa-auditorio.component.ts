@@ -16,7 +16,7 @@ import { AsientoAdmin, AsientoPlano, MiAsiento } from '../../core/modelos';
 import { IconoComponent } from '../icono/icono.component';
 import { agruparPorFila } from './mapa-auditorio.util';
 
-export const ZOOM_MIN = 30;
+export const ZOOM_MIN = 15;
 export const ZOOM_MAX = 150;
 const PASO_ZOOM = 10;
 const RELLENO_VISOR = 32;

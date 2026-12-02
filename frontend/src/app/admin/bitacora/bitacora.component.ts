@@ -16,7 +16,7 @@ import { IconoComponent } from '../../shared/icono/icono.component';
       <p class="alerta" role="alert"><app-icono nombre="circle-alert" />{{ error() }}</p>
     }
     @if (datos(); as d) {
-      <div class="tabla" role="region" tabindex="0" aria-label="Tabla de bitácora">
+      <div class="tabla apilable" role="region" tabindex="0" aria-label="Tabla de bitácora">
         <table>
           <thead>
             <tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Objeto</th><th>IP</th></tr>
@@ -24,11 +24,11 @@ import { IconoComponent } from '../../shared/icono/icono.component';
           <tbody>
             @for (e of d.results; track e.id) {
               <tr>
-                <td class="nowrap">{{ e.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
-                <td>{{ e.usuario }}</td>
-                <td>{{ e.accion }}</td>
-                <td>{{ e.objeto }}</td>
-                <td>{{ e.ip }}</td>
+                <td class="nowrap" data-etiqueta="Fecha">{{ e.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td data-etiqueta="Usuario">{{ e.usuario }}</td>
+                <td data-etiqueta="Acción">{{ e.accion }}</td>
+                <td data-etiqueta="Objeto">{{ e.objeto }}</td>
+                <td data-etiqueta="IP">{{ e.ip }}</td>
               </tr>
             } @empty {
               <tr><td colspan="5" class="vacio">Sin entradas.</td></tr>

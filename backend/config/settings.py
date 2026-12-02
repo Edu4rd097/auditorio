@@ -1,4 +1,5 @@
 import os
+import re
 from pathlib import Path
 
 import dj_database_url
@@ -101,6 +102,24 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Frontend compilado (PWA de Angular) servido por Django en el mismo origen que la API.
+# FRONTEND_DIST vacío desactiva esta función (por ejemplo, si un proxy inverso sirve el frontend).
+_dist = os.environ.get(
+    "FRONTEND_DIST", str(BASE_DIR.parent / "frontend" / "dist" / "frontend" / "browser"))
+FRONTEND_DIST = Path(_dist) if _dist.strip() else None
+SERVIR_FRONTEND = bool(FRONTEND_DIST and (FRONTEND_DIST / "index.html").is_file())
+if SERVIR_FRONTEND:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+    WHITENOISE_ROOT = FRONTEND_DIST
+    WHITENOISE_INDEX_FILE = False
+    WHITENOISE_MIMETYPES = {".webmanifest": "application/manifest+json"}
+
+    def _archivo_con_hash(ruta, url):
+        # Angular agrega un hash a los nombres de sus paquetes: se pueden guardar un año.
+        return bool(re.search(r"-[A-Z0-9]{8}\.(js|css)$", url))
+
+    WHITENOISE_IMMUTABLE_FILE_TEST = _archivo_con_hash
 
 # Seguridad y compatibilidad con Angular
 SECURE_REFERRER_POLICY = "no-referrer"

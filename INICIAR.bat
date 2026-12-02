@@ -1,0 +1,43 @@
+@echo off
+rem Arranca el sistema E.M en esta computadora (modo demostracion local).
+rem Requiere Python 3.12 o superior e Internet la primera vez (instala dependencias).
+setlocal
+cd /d "%~dp0backend"
+
+set "PY=python"
+where py >nul 2>nul && set "PY=py -3"
+
+if not exist ".venv\Scripts\python.exe" (
+  echo Creando entorno de Python...
+  %PY% -m venv .venv || goto error
+)
+if not exist ".venv\instalado.txt" (
+  echo Instalando dependencias, esto tarda unos minutos la primera vez...
+  ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -q -r requirements.txt || goto error
+  echo ok> ".venv\instalado.txt"
+)
+if not exist ".env" copy ".env.local.example" ".env" >nul
+
+".venv\Scripts\python.exe" manage.py migrate --noinput || goto error
+
+echo.
+echo ============================================================
+echo  Sistema E.M listo
+echo  En esta computadora:  http://localhost:8000
+echo  Panel de administracion: http://localhost:8000/admin/login
+echo  Desde un celular en la misma red: http://IP-DE-ESTA-PC:8000
+echo  Credenciales: archivo CREDENCIALES.txt
+echo  Para detener el sistema cierre esta ventana o pulse Ctrl+C.
+echo ============================================================
+echo.
+start "" "http://localhost:8000"
+".venv\Scripts\python.exe" -m waitress --listen=0.0.0.0:8000 config.wsgi:application
+goto fin
+
+:error
+echo.
+echo No se pudo iniciar el sistema. Revise el mensaje anterior.
+echo Verifique que Python 3.12 o superior este instalado (https://www.python.org/downloads/).
+pause
+:fin
+endlocal

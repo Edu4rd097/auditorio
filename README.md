@@ -15,6 +15,29 @@ Las reglas de negocio y los roles están en [docs/ROLES.md](docs/ROLES.md). El d
 - Base de datos: SQLite en desarrollo, PostgreSQL en producción (vía `DATABASE_URL`).
 - Correo: consola en desarrollo, SMTP en producción.
 
+## Inicio rápido (paquete listo)
+
+El archivo `paquete/EM-registro-evento.zip` trae todo listo para probar el sistema sin instalar Node.js:
+el frontend ya compilado (PWA), el backend, una base de datos con datos de demostración y
+`CREDENCIALES.txt` con las cuentas de administrador.
+
+1. Instale Python 3.12 o superior (en Windows marque "Add python.exe to PATH").
+2. Descomprima el ZIP y ejecute `INICIAR.bat` (Windows) o `sh iniciar.sh` (Linux o macOS).
+   La primera vez instala las dependencias (requiere Internet).
+3. Abra http://localhost:8000. El panel de administración está en http://localhost:8000/admin/login.
+
+Desde un celular en la misma red Wi-Fi use `http://IP-DE-LA-PC:8000` (en Windows la IP aparece con
+`ipconfig`). Para **instalar la PWA** (botón "Instalar" o "Agregar a pantalla de inicio") el navegador
+exige HTTPS, salvo en `localhost`; en producción el sitio debe publicarse con HTTPS.
+
+El paquete corre en modo demostración (`backend/.env.local.example`): no lo exponga a Internet así.
+Para producción siga la sección [Producción](#producción).
+
+Con el frontend compilado en `frontend/dist/frontend/browser` (`npm run build`), Django lo sirve en
+el mismo origen que la API (WhiteNoise): las rutas de Angular devuelven `index.html` y los archivos
+con hash se guardan en caché un año. Defina `FRONTEND_DIST=` (vacío) si un proxy inverso sirve el
+frontend por separado.
+
 ## Requisitos
 
 - Python 3.12 o superior (probado con 3.14; en Windows: `py -3.14`).

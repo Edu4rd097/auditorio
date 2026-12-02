@@ -7,6 +7,12 @@
 .controles input { width: 120px; accent-color: var(--acento); }
 .controles button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; }
 .controles button.solo-icono { padding: 6px; }
+@media (max-width: 600px) {
+  .controles { justify-content: space-between; gap: 6px; }
+  .controles input { flex: 1; min-width: 0; width: auto; }
+  .controles button { min-height: 40px; }
+  .controles button.solo-icono { min-width: 40px; justify-content: center; }
+}
 .porcentaje { min-width: 3.2em; text-align: center; font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .visor {

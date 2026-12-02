@@ -196,6 +196,36 @@ th {
 .tarjeta table th { position: static; }
 .tabla td { white-space: nowrap; }
 
+/* En pantallas angostas, cada fila de una .tabla.apilable se muestra como tarjeta
+   con la etiqueta de cada dato (atributo data-etiqueta) a la izquierda. */
+@media (max-width: 640px) {
+  .tabla.apilable { max-height: none; overflow: visible; border: none; background: transparent; }
+  .tabla.apilable thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  .tabla.apilable table, .tabla.apilable tbody { display: block; }
+  .tabla.apilable tr {
+    display: block; margin-bottom: var(--e-2); padding: var(--e-2) var(--e-3);
+    background: var(--fondo); border: 1px solid var(--gris-borde); border-radius: var(--radio-tarjeta);
+  }
+  .tabla.apilable tbody tr:hover td { background: transparent; }
+  .tabla.apilable td {
+    display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--e-2); align-items: baseline;
+    padding: 6px 0; border-bottom: 1px solid var(--gris-borde); white-space: normal; overflow-wrap: anywhere;
+  }
+  .tabla.apilable tr td:last-child { border-bottom: none; }
+  .tabla.apilable td::before {
+    content: attr(data-etiqueta); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--gris-texto);
+  }
+  .tabla.apilable td.acciones-fila { display: block; padding-top: var(--e-2); }
+  .tabla.apilable td.acciones-fila::before { content: none; }
+  .tabla.apilable td.acciones-fila button { width: 100%; justify-content: center; }
+  .tabla.apilable td.vacio { display: block; }
+  .tabla.apilable td.vacio::before { content: none; }
+}
+
 /* Alertas */
 .alerta {
   display: flex;
