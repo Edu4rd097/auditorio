@@ -169,5 +169,5 @@ EMAIL_BACKEND = (
 # Evento
 EVENTO_NOMBRE = os.environ.get("EVENTO_NOMBRE", "Evento")
 EVENTO_FECHA = os.environ.get("EVENTO_FECHA", "")
-EVENTO_LUGAR = os.environ.get("EVENTO_LUGAR", "Auditorio")
+EVENTO_LUGAR = os.environ.get("EVENTO_LUGAR", "Auditorio Moisés")
 URL_PUBLICA_FRONTEND = os.environ.get("URL_PUBLICA_FRONTEND", "http://localhost:4200")

@@ -1,0 +1,205 @@
+{
+ "fuente": "OpenStreetMap (Overpass API)",
+ "licencia": "ODbL 1.0 - © colaboradores de OpenStreetMap",
+ "consultado": "2026-12-03",
+ "aeropuerto": {
+  "nombre": "Aeropuerto Internacional de Monterrey",
+  "lat": 25.7785,
+  "lon": -100.1069,
+  "distancia_km": 15.85
+ },
+ "hoteles": [
+  {
+   "nombre": "Motel Scala",
+   "tipo": "motel",
+   "lat": 25.818399,
+   "lon": -100.265197,
+   "distancia_km": 0.73
+  },
+  {
+   "nombre": "Motel Nueva Castilla",
+   "tipo": "motel",
+   "lat": 25.816619,
+   "lon": -100.269208,
+   "distancia_km": 1.17
+  },
+  {
+   "nombre": "Mi casa",
+   "tipo": "casa",
+   "lat": 25.791656,
+   "lon": -100.264824,
+   "distancia_km": 3.25
+  },
+  {
+   "nombre": "Motel Sunset Marquis",
+   "tipo": "motel",
+   "lat": 25.777224,
+   "lon": -100.28679,
+   "distancia_km": 5.58
+  },
+  {
+   "nombre": "Motel Plaza",
+   "tipo": "motel",
+   "lat": 25.772682,
+   "lon": -100.290543,
+   "distancia_km": 6.21
+  },
+  {
+   "nombre": "Motel Regio",
+   "tipo": "motel",
+   "lat": 25.767794,
+   "lon": -100.200629,
+   "distancia_km": 8.21
+  },
+  {
+   "nombre": "Motel 70",
+   "tipo": "motel",
+   "lat": 25.771747,
+   "lon": -100.194008,
+   "distancia_km": 8.39
+  },
+  {
+   "nombre": "Ramada Encore by Wyndham Monterrey Apodaca Zona Aeropuerto",
+   "tipo": "hotel",
+   "lat": 25.773894,
+   "lon": -100.18856,
+   "distancia_km": 8.67,
+   "estrellas": "2.5",
+   "sitio": "https://www.wyndhamhotels.com/ramada/monterrey-mexico/ramada-encore-onterrey-apodaca-zona-aeropuerto/overview"
+  },
+  {
+   "nombre": "Best Western Plus Monterrey Airport",
+   "tipo": "hotel",
+   "lat": 25.769974,
+   "lon": -100.189067,
+   "distancia_km": 8.9,
+   "estrellas": "3",
+   "sitio": "https://www.bestwestern.com/es_ES/book/hotel-rooms.70134.html?aff=BMX&iata=00171880&ssob=BLBWI0004G&cid=BLBWI0004G:google:gmb:70134"
+  },
+  {
+   "nombre": "Hampton Inn by Hilton Monterrey Apodaca",
+   "tipo": "hotel",
+   "lat": 25.765358,
+   "lon": -100.189006,
+   "distancia_km": 9.24,
+   "estrellas": "3",
+   "sitio": "https://www.hilton.com/en/hotels/mtytvhx-hampton-monterrey-apodaca/"
+  },
+  {
+   "nombre": "Four Points by Sheraton Monterrey Airport",
+   "tipo": "hotel",
+   "lat": 25.788447,
+   "lon": -100.149169,
+   "distancia_km": 11.48,
+   "estrellas": "3.5",
+   "sitio": "https://www.marriott.com/en-us/hotels/mtyfa-four-points-by-sheraton-monterrey-airport/overview/?scid=bb1a189a-fec3-4d19-a255-54ba596febe2"
+  },
+  {
+   "nombre": "Hi! Monterrey Aeropuerto",
+   "tipo": "hotel",
+   "lat": 25.788586,
+   "lon": -100.148508,
+   "distancia_km": 11.53,
+   "sitio": "https://hoteleshi.com/monterreyaeropuerto/reservaciones.php"
+  },
+  {
+   "nombre": "Hampton Inn by Hilton Monterrey-Airport",
+   "tipo": "hotel",
+   "lat": 25.788837,
+   "lon": -100.143973,
+   "distancia_km": 11.96,
+   "estrellas": "3",
+   "sitio": "https://www.hilton.com/en/hotels/mtyaphx-hampton-monterrey-airport/?SEO_id=GMB-AMER-HX-MTYAPHX"
+  },
+  {
+   "nombre": "Fairfield Inn Monterrey Airport",
+   "tipo": "hotel",
+   "lat": 25.787732,
+   "lon": -100.144114,
+   "distancia_km": 11.98,
+   "estrellas": "2.5",
+   "sitio": "https://www.marriott.com/hotels/travel/mtyfi-fairfield-inn-monterrey-airport/?scid=bb1a189a-fec3-4d19-a255-54ba596febe2"
+  },
+  {
+   "nombre": "Courtyard by Marriott Monterrey Airport",
+   "tipo": "hotel",
+   "lat": 25.789066,
+   "lon": -100.143307,
+   "distancia_km": 12.02,
+   "estrellas": "3",
+   "sitio": "https://www.marriott.com/hotels/travel/mtycy-courtyard-monterrey-airport/?scid=bb1a189a-fec3-4d19-a255-54ba596febe2"
+  },
+  {
+   "nombre": "CHN Hotel Monterrey Aeropuerto",
+   "tipo": "hotel",
+   "lat": 25.788629,
+   "lon": -100.140511,
+   "distancia_km": 12.3,
+   "estrellas": "3.5",
+   "sitio": "https://www.chnmonterreyaeropuerto.com/"
+  },
+  {
+   "nombre": "Ibis Monterrey Aeropuerto",
+   "tipo": "hotel",
+   "lat": 25.786984,
+   "lon": -100.137492,
+   "distancia_km": 12.64,
+   "estrellas": "3",
+   "sitio": "https://all.accor.com/hotel/3250/index.en.shtml"
+  },
+  {
+   "nombre": "Best Western Premier Monterrey Aeropuerto",
+   "tipo": "hotel",
+   "lat": 25.786709,
+   "lon": -100.136903,
+   "distancia_km": 12.71,
+   "estrellas": "3",
+   "sitio": "https://www.bestwestern.com/en_US/book/hotels-in-apodaca/best-western-premier-monterrey-aeropuerto/propertyCode.70262.html"
+  },
+  {
+   "nombre": "Holiday Inn Express & Suites Monterrey Aeropuerto",
+   "tipo": "hotel",
+   "lat": 25.786384,
+   "lon": -100.136401,
+   "distancia_km": 12.76,
+   "estrellas": "3",
+   "sitio": "https://www.ihg.com/holidayinnexpress/hotels/us/en/monterrey/mtyzo/hoteldetail"
+  },
+  {
+   "nombre": "Crowne Plaza Monterrey Aeropuerto",
+   "tipo": "hotel",
+   "lat": 25.786165,
+   "lon": -100.13582,
+   "distancia_km": 12.83,
+   "estrellas": "4",
+   "sitio": "https://www.ihg.com/crowneplaza/hotels/us/en/monterrey/mtycp/hoteldetail?cm_mmc=GoogleMaps-_-CP-_-MX-_-MTYCP"
+  },
+  {
+   "nombre": "One Monterrey Aeropuerto",
+   "tipo": "hotel",
+   "lat": 25.785832,
+   "lon": -100.135267,
+   "distancia_km": 12.89,
+   "estrellas": "3",
+   "sitio": "https://www.onehoteles.com/en/one-monterrey-aeropuerto"
+  },
+  {
+   "nombre": "City Express Monterrey Aeropuerto",
+   "tipo": "hotel",
+   "lat": 25.785373,
+   "lon": -100.134418,
+   "distancia_km": 12.99,
+   "estrellas": "2",
+   "sitio": "https://www.cityexpress.com/express/hoteles-mexico/nuevo-leon/apodaca/aeropuerto"
+  },
+  {
+   "nombre": "Capital O Ecohabit Monterrey",
+   "tipo": "hotel",
+   "lat": 25.794601,
+   "lon": -100.12885,
+   "distancia_km": 13.26,
+   "estrellas": "3",
+   "sitio": "https://www.oyorooms.com/mx/88311/?latitude=25.7949364196&longitude=-100.128959008&locale=es"
+  }
+ ]
+}

@@ -32,7 +32,9 @@ class RegistroGeneralSerializer(TelefonoMixin, serializers.Serializer):
 
 
 class RegistroEspecialSerializer(TelefonoMixin, serializers.Serializer):
-    nombre_completo = serializers.CharField(max_length=160, trim_whitespace=True)
+    nombres = serializers.CharField(max_length=120, trim_whitespace=True)
+    apellido_paterno = serializers.CharField(max_length=120, trim_whitespace=True)
+    apellido_materno = serializers.CharField(max_length=120, trim_whitespace=True)
     correo = serializers.EmailField(max_length=254)
     telefono = serializers.CharField(max_length=32)
     pais = serializers.PrimaryKeyRelatedField(queryset=Pais.objects.all())

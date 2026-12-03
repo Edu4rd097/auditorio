@@ -5,19 +5,39 @@ import { ApiService } from '../../core/api.service';
 import { RegistroGeneralEntrada, RespuestaRegistro } from '../../core/modelos';
 import { ModalConfirmacionComponent } from '../../shared/modal-confirmacion/modal-confirmacion.component';
 import { ProcedenciaComponent, ValorProcedencia } from '../../shared/procedencia/procedencia.component';
-import { MENSAJE_TELEFONO, telefonoValido, textoRequerido } from '../errores-registro';
+import { AYUDA_TELEFONO, MAX_TELEFONO, MENSAJE_TELEFONO, telefonoValido, textoRequerido } from '../errores-registro';
 import { RegistroBase } from '../registro-base';
 import { IconoComponent } from '../../shared/icono/icono.component';
+import { ReglasAuditorioComponent } from '../reglas-auditorio.component';
+import { UbicacionAuditorioComponent } from '../ubicacion-auditorio/ubicacion-auditorio.component';
 
 @Component({
   selector: 'app-registro-general',
-  imports: [ReactiveFormsModule, ProcedenciaComponent, ModalConfirmacionComponent, IconoComponent],
+  imports: [ReactiveFormsModule, ProcedenciaComponent, ModalConfirmacionComponent, IconoComponent, ReglasAuditorioComponent, UbicacionAuditorioComponent],
   template: `
-    <div class="formulario">
+    <div class="formulario formulario-amplio">
       <header class="encabezado-pagina">
         <h1>Registro general</h1>
-        <p>Todos los campos son obligatorios. Tu asiento se asigna automáticamente.</p>
       </header>
+
+      <div class="columnas">
+      <div class="col-info">
+
+      <section class="bienvenida" aria-label="Bienvenida">
+        <app-icono nombre="heart" [tamano]="22" />
+        <div>
+          <p class="bienvenida-saludo">Dios te bendiga, qué gusto que nos acompañes.</p>
+          <p>
+            Haz tu registro en línea y tu asiento se asignará automáticamente. Al llegar, te pedimos de favor
+            respetar el lugar que se te asignó; así todos podemos acomodarnos con orden y disfrutar juntos de este tiempo.
+          </p>
+        </div>
+      </section>
+      <app-reglas-auditorio />
+      <app-ubicacion-auditorio />
+      </div>
+      <div class="col-form">
+      <p class="nota-campos">Todos los campos son obligatorios.</p>
 
       @if (alerta()) {
         <div class="alerta" role="alert"><app-icono nombre="circle-alert" />{{ alerta() }}</div>
@@ -26,8 +46,8 @@ import { IconoComponent } from '../../shared/icono/icono.component';
       <form class="tarjeta" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
         @for (c of campos; track c.nombre) {
           <div class="campo">
-            <label [for]="c.nombre">{{ c.etiqueta }}</label>
-            <input
+            <label class="obligatorio" [for]="c.nombre">{{ c.etiqueta }}</label>
+            <input required
               [id]="c.nombre"
               [formControlName]="c.nombre"
               type="text"
@@ -41,15 +61,16 @@ import { IconoComponent } from '../../shared/icono/icono.component';
         }
 
         <div class="campo">
-          <label for="telefono">Teléfono</label>
-          <input
+          <label class="obligatorio" for="telefono">Teléfono</label>
+          <input required
             id="telefono"
             formControlName="telefono"
             type="tel"
             autocomplete="tel"
+            [attr.maxlength]="maxTelefono"
             [attr.aria-describedby]="mensaje('telefono') ? 'error-telefono' : 'ayuda-telefono'"
           />
-          <div class="pista" id="ayuda-telefono">10 dígitos o formato internacional con +</div>
+          <div class="pista" id="ayuda-telefono">{{ ayudaTelefono }}</div>
           @if (mensaje('telefono'); as m) {
             <div class="error" id="error-telefono">{{ m }}</div>
           }
@@ -64,6 +85,8 @@ import { IconoComponent } from '../../shared/icono/icono.component';
           {{ enviando() ? 'Enviando...' : 'Registrarme' }}
         </button>
       </form>
+      </div>
+      </div>
     </div>
 
     @if (respuesta(); as r) {
@@ -73,6 +96,8 @@ import { IconoComponent } from '../../shared/icono/icono.component';
 })
 export class RegistroGeneralComponent extends RegistroBase<RegistroGeneralEntrada> {
   private readonly api = inject(ApiService);
+  protected readonly ayudaTelefono = AYUDA_TELEFONO;
+  protected readonly maxTelefono = MAX_TELEFONO;
 
   protected readonly campos = [
     { nombre: 'nombres', etiqueta: 'Nombre(s)' },

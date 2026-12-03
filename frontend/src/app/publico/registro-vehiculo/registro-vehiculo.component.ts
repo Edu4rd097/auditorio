@@ -2,7 +2,7 @@ import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { VehiculoCreado } from '../../core/modelos';
-import { MENSAJE_SIN_CONEXION, MENSAJE_TELEFONO, telefonoValido, textoRequerido, traducirError } from '../errores-registro';
+import { AYUDA_TELEFONO, MAX_TELEFONO, MENSAJE_SIN_CONEXION, MENSAJE_TELEFONO, telefonoValido, textoRequerido, traducirError } from '../errores-registro';
 import { IconoComponent } from '../../shared/icono/icono.component';
 
 export const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp'];
@@ -16,7 +16,7 @@ const MAXIMOS: Record<Exclude<Campo, 'anio'>, number> = {
   marca: 60,
   modelo: 60,
   placas: 15,
-  telefono: 20,
+  telefono: MAX_TELEFONO,
 };
 
 @Component({
@@ -26,24 +26,49 @@ const MAXIMOS: Record<Exclude<Campo, 'anio'>, number> = {
     <div class="formulario">
       <header class="encabezado-pagina">
         <h1>Registro de vehículos</h1>
-        <p>Todos los campos son obligatorios.</p>
       </header>
-      <details class="aviso">
-        <summary><app-icono nombre="info" [tamano]="18" /> Antes de estacionarte</summary>
-        <div class="aviso-cuerpo">
-          <p>Te recordamos lo que establece el Reglamento de Tránsito y Vialidad del Municipio de Apodaca, N.L.:</p>
-          <ul>
-            <li><strong>Cocheras y entradas (art. 79).</strong> Debe respetarse una distancia mínima de 50 cm a cada lado de cocheras y entradas a estacionamientos; esa área se considera prohibida para el estacionamiento de personas ajenas al domicilio.</li>
-            <li><strong>Guarniciones pintadas (art. 81, fr. XX).</strong> No está permitido estacionarse junto a guarniciones o cordones pintados de amarillo, rojo o azul. Tampoco en las esquinas, aunque no haya señalamiento: deben respetarse 5 m lineales en ambos sentidos de las calles que convergen.</li>
-            <li><strong>Otros lugares prohibidos (art. 81).</strong> Entre otros: sobre banquetas y zonas peatonales; frente a hidrantes, rampas de acceso para personas con discapacidad o cocheras (fr. VII); a menos de un metro de los cruces peatonales; y en cajones exclusivos para personas con discapacidad sin el permiso correspondiente.</li>
-          </ul>
-          <a href="/docs/reglamento-transito-apodaca.pdf" target="_blank" rel="noopener">
-            Consultar el Reglamento de Tránsito y Vialidad de Apodaca (PDF, 1.8 MB)
-            <app-icono nombre="external-link" [tamano]="14" />
-          </a>
-          <p class="fuente">Última reforma publicada en el Periódico Oficial del Estado n.º 24, 23 de febrero de 2024.</p>
+
+      <section class="bienvenida" aria-label="Bienvenida">
+        <app-icono nombre="heart" [tamano]="22" />
+        <div>
+          <p class="bienvenida-saludo">Dios te bendiga, gracias por venir.</p>
+          <p>Registra tu vehículo para que podamos organizar mejor el estacionamiento y recibir a todos con orden.</p>
         </div>
-      </details>
+      </section>
+
+      <section class="aviso" aria-labelledby="aviso-titulo">
+        <h2 id="aviso-titulo"><app-icono nombre="map-pin" [tamano]="18" /> Cuidemos a nuestros vecinos</h2>
+        <p>
+          Recuerda siempre respetar las cocheras y los espacios de los vecinos. Nuestro buen comportamiento
+          y entendimiento también refleja la imagen del Dr. José Benjamin Perez y de nuestra congregación.
+        </p>
+        <ul>
+          <li>No te estaciones frente a cocheras ni entradas; deja libres al menos 50 cm a cada lado (art. 79).</li>
+          <li>Evita las esquinas: respeta 5 metros en ambos sentidos, aunque no haya señal (art. 81, fr. XX).</li>
+          <li>No uses las guarniciones pintadas de amarillo, rojo o azul (art. 81, fr. XX).</li>
+        </ul>
+        <figure class="aviso-captura">
+          <img
+            src="/docs/reglamento-art81.png"
+            width="738"
+            height="267"
+            loading="lazy"
+            alt="Fragmento del artículo 81 del Reglamento de Tránsito y Vialidad de Apodaca: se prohíbe estacionar frente a hidrantes, rampas o cocheras (fracción VII) y en guarniciones pintadas de amarillo, rojo o azul, así como en las esquinas, respetando 5 metros (fracción XX)."
+          />
+          <figcaption>Reglamento de Tránsito y Vialidad del Municipio de Apodaca, N.L., artículo 81.</figcaption>
+        </figure>
+        <p class="aviso-enlaces">
+          Consulta las reglas de tránsito aquí:
+          <a href="https://apodaca.gob.mx/wp-content/uploads/2025/06/Reglamento-de-Transito-y-Vialidad-del-Municipio-de-Apodaca-N.L.pdf" target="_blank" rel="noopener">
+            Reglamento vigente (2025) <app-icono nombre="external-link" [tamano]="14" />
+          </a>
+          <a href="https://apodaca.gob.mx/dwfiles/_NuevaTransparencia_/Articulo_95/I/4_Reglamentos%20Municipales/Reglamento%20de%20Tr%C3%A1nsito%20y%20Vialidad%20del%20Municipio%20de%20Apodaca,%20Nuevo%20Le%C3%B3n.pdf" target="_blank" rel="noopener">
+            Portal de transparencia <app-icono nombre="external-link" [tamano]="14" />
+          </a>
+        </p>
+        <p class="aviso-gracias">Gracias por tu apoyo y por cuidar de los demás.</p>
+      </section>
+      <p class="nota-campos">Todos los campos son obligatorios.</p>
 
       @if (creado(); as c) {
         <div class="tarjeta registrado" role="status">
@@ -59,40 +84,40 @@ const MAXIMOS: Record<Exclude<Campo, 'anio'>, number> = {
 
         <form class="tarjeta" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
           <div class="campo">
-            <label for="propietario">Propietario</label>
-            <input id="propietario" formControlName="propietario" type="text" autocomplete="off" />
+            <label class="obligatorio" for="propietario">Propietario</label>
+            <input required id="propietario" formControlName="propietario" type="text" autocomplete="off" />
             @if (mensaje('propietario'); as m) {
               <div class="error">{{ m }}</div>
             }
           </div>
 
           <div class="campo">
-            <label for="marca">Marca</label>
-            <input id="marca" formControlName="marca" type="text" autocomplete="off" />
+            <label class="obligatorio" for="marca">Marca</label>
+            <input required id="marca" formControlName="marca" type="text" autocomplete="off" />
             @if (mensaje('marca'); as m) {
               <div class="error">{{ m }}</div>
             }
           </div>
 
           <div class="campo">
-            <label for="modelo">Modelo</label>
-            <input id="modelo" formControlName="modelo" type="text" autocomplete="off" />
+            <label class="obligatorio" for="modelo">Modelo</label>
+            <input required id="modelo" formControlName="modelo" type="text" autocomplete="off" />
             @if (mensaje('modelo'); as m) {
               <div class="error">{{ m }}</div>
             }
           </div>
 
           <div class="campo">
-            <label for="anio">Año</label>
-            <input id="anio" formControlName="anio" type="number" inputmode="numeric" />
+            <label class="obligatorio" for="anio">Año</label>
+            <input required id="anio" formControlName="anio" type="number" inputmode="numeric" />
             @if (mensaje('anio'); as m) {
               <div class="error">{{ m }}</div>
             }
           </div>
 
           <div class="campo">
-            <label for="placas">Placas</label>
-            <input
+            <label class="obligatorio" for="placas">Placas</label>
+            <input required
               id="placas"
               formControlName="placas"
               type="text"
@@ -105,18 +130,20 @@ const MAXIMOS: Record<Exclude<Campo, 'anio'>, number> = {
           </div>
 
           <div class="campo">
-            <label for="telefono">Teléfono</label>
-            <input id="telefono" formControlName="telefono" type="tel" autocomplete="tel" />
-            <div class="pista">10 dígitos o formato internacional +</div>
+            <label class="obligatorio" for="telefono">Teléfono</label>
+            <input required id="telefono" formControlName="telefono" type="tel" autocomplete="tel" [attr.maxlength]="maxTelefono" />
+            <div class="pista">{{ ayudaTelefono }}</div>
             @if (mensaje('telefono'); as m) {
               <div class="error">{{ m }}</div>
             }
           </div>
 
           <div class="campo">
-            <label for="foto">Foto del vehículo</label>
+            <label class="obligatorio" for="foto">Foto del vehículo</label>
             <input
               id="foto"
+              required
+              aria-required="true"
               type="file"
               accept="image/jpeg,image/png,image/webp"
               capture="environment"
@@ -138,21 +165,25 @@ const MAXIMOS: Record<Exclude<Campo, 'anio'>, number> = {
     </div>
   `,
   styles: `
-    .aviso { background: var(--gris-suave); border: 1px solid var(--gris-borde, #e2e8f0); border-radius: var(--radio); margin-bottom: var(--e-4, 16px); font-size: 0.875rem; color: var(--tinta); }
-    .aviso summary { display: flex; align-items: center; gap: var(--e-2); padding: 10px 14px; cursor: pointer; font-weight: 600; color: var(--tinta, #0f172a); }
-    .aviso-cuerpo { padding: 0 14px 14px; }
-    .aviso-cuerpo p { margin: 0 0 8px; }
-    .aviso-cuerpo ul { margin: 0 0 10px; padding-left: 18px; }
-    .aviso-cuerpo li { margin-bottom: 6px; }
-    .aviso-cuerpo a { display: inline-flex; align-items: center; gap: 6px; color: #1e3a8a; font-weight: 600; }
-    .aviso-cuerpo a:hover { color: #1e40af; }
-    .aviso .fuente { margin: 8px 0 0; font-size: 0.75rem; color: #64748b; }
+    .aviso { background: var(--fondo); border: 1px solid var(--gris-borde); border-left: 4px solid #d4a23c; border-radius: var(--radio-tarjeta); padding: 16px 18px; margin-bottom: var(--e-4, 16px); font-size: 0.9rem; color: var(--tinta); }
+    .aviso h2 { display: flex; align-items: center; gap: var(--e-2); font-size: 1rem; margin: 0 0 8px; }
+    .aviso p { margin: 0 0 10px; }
+    .aviso ul { margin: 0 0 12px; padding-left: 20px; }
+    .aviso li { margin-bottom: 4px; }
+    .aviso-captura { margin: 0 0 12px; }
+    .aviso-captura img { display: block; width: 100%; height: auto; border: 1px solid var(--gris-borde); border-radius: var(--radio); background: #fff; }
+    .aviso-captura figcaption { margin-top: 6px; font-size: 0.75rem; color: var(--gris-texto); }
+    .aviso-enlaces { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+    .aviso-enlaces a { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .aviso-gracias { margin: 0; color: var(--gris-texto); font-style: italic; }
     .previa { display: block; max-width: 100%; max-height: 240px; margin-top: var(--e-2); border-radius: var(--radio); border: 1px solid var(--gris-borde); }
     .registrado h2 { display: flex; align-items: center; gap: var(--e-2); color: var(--exito); }
   `,
 })
 export class RegistroVehiculoComponent implements OnDestroy {
   private readonly api = inject(ApiService);
+  protected readonly ayudaTelefono = AYUDA_TELEFONO;
+  protected readonly maxTelefono = MAX_TELEFONO;
   private readonly anioMaximo = new Date().getFullYear() + 1;
 
   readonly form = new FormGroup({

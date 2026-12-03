@@ -49,3 +49,21 @@ def test_asiento_no_en_ambos_modelos(db, general_factory, especial_factory):
     ids_g = set(AsistenteGeneral.objects.values_list("asiento_id", flat=True))
     ids_e = set(UsuarioEspecial.objects.values_list("asiento_id", flat=True))
     assert not ids_g & ids_e
+
+
+@pytest.mark.parametrize("entrada,esperado", [
+    ("Laura Ríos Garza", ("Laura", "Ríos", "Garza")),
+    ("Juan Carlos de la Rosa", ("Juan Carlos de", "la", "Rosa")),
+    ("Ana Pérez", ("Ana", "Pérez", "")),
+    ("Ana", ("Ana", "", "")),
+    ("", ("", "", "")),
+])
+def test_migracion_separa_nombre_completo(entrada, esperado):
+    import importlib
+    m = importlib.import_module("apps.registros.migrations.0003_especial_nombre_apellidos")
+    assert m.separar(entrada) == esperado
+
+
+def test_especial_nombre_completo_une_los_tres_campos(especial_factory):
+    e, _ = especial_factory(nombres="Laura", apellido_paterno="Ríos", apellido_materno="Garza")
+    assert e.nombre_completo == "Laura Ríos Garza"

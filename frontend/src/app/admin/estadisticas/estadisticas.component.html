@@ -1,48 +1,359 @@
 @if (error()) {
   <p class="alerta" role="alert"><app-icono nombre="circle-alert" />{{ error() }}</p>
 }
+
 @if (datos(); as d) {
-  <div class="kpis">
-    <app-tarjeta-kpi titulo="Registrados" icono="users" [valor]="d.totales.registrados" />
-    <app-tarjeta-kpi titulo="Generales" icono="user" [valor]="d.totales.generales" />
-    <app-tarjeta-kpi titulo="Especiales" icono="award" [valor]="d.totales.especiales" />
-    <app-tarjeta-kpi titulo="Ocupados" icono="circle-check" [valor]="d.totales.ocupados" />
-    <app-tarjeta-kpi titulo="Disponibles" icono="map-pin" [valor]="d.totales.disponibles" />
-    @if (d.totales.vehiculos !== undefined) {
-      <app-tarjeta-kpi titulo="Vehículos" icono="car" [valor]="d.totales.vehiculos" />
+  <!-- Indicadores clave -->
+  <section class="kpis" aria-label="Indicadores clave">
+    <article class="kpi kpi-destacado">
+      <span class="kpi-titulo">Ocupación del auditorio</span>
+      <span class="kpi-valor">{{ pct(d.totales.porcentaje_ocupacion) }}</span>
+      <span class="barra" role="img" [attr.aria-label]="pct(d.totales.porcentaje_ocupacion) + ' ocupado'">
+        <span [style.width.%]="d.totales.porcentaje_ocupacion"></span>
+      </span>
+      <span class="kpi-detalle">{{ fmt(d.totales.ocupados) }} de {{ fmt(d.totales.capacidad) }} lugares</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi-titulo"><app-icono nombre="map-pin" [tamano]="16" /> Lugares libres</span>
+      <span class="kpi-valor">{{ fmt(d.totales.disponibles) }}</span>
+      <span class="kpi-detalle">General {{ fmt(d.totales.capacidad_general - d.totales.generales) }} · Especial {{ fmt(d.totales.capacidad_especial - d.totales.especiales) }}</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi-titulo"><app-icono nombre="users" [tamano]="16" /> Registro general</span>
+      <span class="kpi-valor">{{ fmt(d.totales.generales) }}</span>
+      <span class="kpi-detalle">de {{ fmt(d.totales.capacidad_general) }} lugares (filas 4 a 25)</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi-titulo"><app-icono nombre="award" [tamano]="16" /> Registro especial</span>
+      <span class="kpi-valor">{{ fmt(d.totales.especiales) }}</span>
+      <span class="kpi-detalle">de {{ fmt(d.totales.capacidad_especial) }} lugares (filas 1 a 3)</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi-titulo"><app-icono nombre="map" [tamano]="16" /> De México</span>
+      <span class="kpi-valor">{{ fmt(d.totales.de_mexico) }}</span>
+      <span class="kpi-detalle">{{ d.totales.estados_distintos }} de 32 estados</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi-titulo"><app-icono nombre="map" [tamano]="16" /> De otros países</span>
+      <span class="kpi-valor">{{ fmt(d.totales.de_otros_paises) }}</span>
+      <span class="kpi-detalle">{{ otrosPaises().length }} países</span>
+    </article>
+    @if (d.vehiculos; as v) {
+      <article class="kpi">
+        <span class="kpi-titulo"><app-icono nombre="car" [tamano]="16" /> Vehículos</span>
+        <span class="kpi-valor">{{ fmt(v.total) }}</span>
+        <span class="kpi-detalle">{{ fmt(v.por_cada_100) }} por cada 100 asistentes</span>
+      </article>
     }
+  </section>
+
+  <!-- Hallazgos -->
+  @if (hallazgos().length) {
+    <section class="tarjeta hallazgos" aria-labelledby="titulo-hallazgos">
+      <h2 id="titulo-hallazgos"><app-icono nombre="info" [tamano]="18" /> Lo más importante</h2>
+      <ul>
+        @for (h of hallazgos(); track h.titulo) {
+          <li><strong>{{ h.titulo }}.</strong> {{ h.texto }}</li>
+        }
+      </ul>
+    </section>
+  }
+
+  <!-- Procedencia -->
+  <h2 class="seccion">Procedencia</h2>
+  <div class="rejilla rejilla-procedencia">
+    <section class="tarjeta grafica">
+      <h3>México y otros países</h3>
+      <div class="lienzo lienzo-dona">
+        <canvas #lienzoProcedencia role="img" [attr.aria-label]="'México ' + fmt(d.totales.de_mexico) + ', otros países ' + fmt(d.totales.de_otros_paises)"></canvas>
+        <div class="centro-dona" aria-hidden="true">
+          <strong>{{ fmt(d.totales.registrados) }}</strong>
+          <span>registrados</span>
+        </div>
+      </div>
+    </section>
+    <section class="tarjeta grafica">
+      <h3>Otros países, por tipo de registro</h3>
+      @if (otrosPaises().length) {
+        <div class="lienzo" [style.height.px]="alto.otros()">
+          <canvas #lienzoOtros role="img" aria-label="Registros de otros países por tipo; el detalle está en la tabla País por tipo de registro"></canvas>
+        </div>
+      } @else {
+        <p class="vacio">Todavía no hay registros de otros países.</p>
+      }
+    </section>
   </div>
-}
+  <section class="tarjeta grafica">
+    <h3>Estados de México, por tipo de registro</h3>
+    @if (d.por_estado_tipo.length) {
+      <div class="lienzo" [style.height.px]="alto.estados()">
+        <canvas #lienzoEstados role="img" aria-label="Registros por estado de México; el detalle está en la tabla Estados de México"></canvas>
+      </div>
+    } @else {
+      <p class="vacio">Todavía no hay registros de México.</p>
+    }
+  </section>
 
-<div class="graficas" [class.oculto]="!datos()">
-  <div class="tarjeta"><h2>Top 10 países</h2><canvas #lienzoPais aria-label="Registros por país" role="img"></canvas></div>
-  <div class="tarjeta"><h2>Top 10 estados</h2><canvas #lienzoEstado aria-label="Registros por estado" role="img"></canvas></div>
-  <div class="tarjeta"><h2>México vs Extranjero</h2><canvas #lienzoProcedencia aria-label="Procedencia" role="img"></canvas></div>
-</div>
-
-@if (datos(); as d) {
-  <div class="rankings">
-    <section class="tarjeta">
-      <h2>Por país</h2>
-      <table>
-        <thead><tr><th>País</th><th>Total</th><th>%</th></tr></thead>
+  <!-- Ocupacion -->
+  <h2 class="seccion">Ocupación del auditorio</h2>
+  <div class="rejilla">
+    <section class="tarjeta grafica">
+      <h3>Por bloque</h3>
+      <div class="lienzo" style="height: 260px">
+        <canvas #lienzoBloques role="img" aria-label="Lugares ocupados y libres por bloque"></canvas>
+      </div>
+    </section>
+    <section class="tarjeta grafica">
+      <h3>Por fila <span class="nota">(1 a 3: zona especial)</span></h3>
+      <div class="lienzo" style="height: 260px">
+        <canvas #lienzoFilas role="img" aria-label="Lugares ocupados y libres por fila"></canvas>
+      </div>
+    </section>
+  </div>
+  <section class="tarjeta">
+    <h3>Mapa de calor: % ocupado por fila y bloque</h3>
+    <div class="calor-contenedor">
+      <table class="calor">
+        <caption class="solo-lector">Porcentaje de lugares ocupados por fila y bloque</caption>
+        <thead>
+          <tr>
+            <th scope="col">Fila</th>
+            @for (b of bloques(); track b) {
+              <th scope="col">{{ b }}</th>
+            }
+          </tr>
+        </thead>
         <tbody>
-          @for (f of d.por_pais; track f.nombre) {
-            <tr><td>{{ f.nombre }}</td><td>{{ f.total }}</td><td>{{ f.porcentaje }}%</td></tr>
+          @for (f of calor(); track f.fila) {
+            <tr [class.fila-especial]="f.especial">
+              <th scope="row">{{ f.fila }}</th>
+              @for (c of f.celdas; track c.bloque) {
+                <td
+                  [style.background]="colorCalor(c.porcentaje).fondo"
+                  [style.color]="colorCalor(c.porcentaje).texto"
+                  [attr.title]="'Fila ' + f.fila + ', bloque ' + c.bloque + ': ' + c.ocupados + ' de ' + c.total + ' ocupados'"
+                >{{ c.porcentaje }}</td>
+              }
+            </tr>
           }
         </tbody>
       </table>
-    </section>
-    <section class="tarjeta">
-      <h2>Por estado</h2>
-      <table>
-        <thead><tr><th>Estado</th><th>Total</th><th>%</th></tr></thead>
+    </div>
+    <div class="escala" aria-hidden="true">
+      <span>0 %</span>
+      <span class="escala-barra"></span>
+      <span>100 %</span>
+      <span class="escala-especial">Borde dorado: zona especial</span>
+    </div>
+  </section>
+
+  <!-- Tiempo -->
+  <h2 class="seccion">Registros en el tiempo</h2>
+  @if (tendencia().dias || tendencia().horas) {
+    <div class="rejilla">
+      @if (tendencia().dias) {
+        <section class="tarjeta grafica">
+          <h3>Por día</h3>
+          <div class="lienzo" style="height: 260px"><canvas #lienzoDias role="img" aria-label="Registros por día"></canvas></div>
+        </section>
+      }
+      @if (tendencia().horas) {
+        <section class="tarjeta grafica">
+          <h3>Por hora del día</h3>
+          <div class="lienzo" style="height: 260px"><canvas #lienzoHoras role="img" aria-label="Registros por hora del día"></canvas></div>
+        </section>
+      }
+    </div>
+  }
+  @if (!tendencia().dias) {
+    <p class="tarjeta nota-tiempo">
+      <app-icono nombre="history" [tamano]="18" />
+      @if (unSoloDia(); as dia) {
+        Todos los registros se hicieron el {{ fechaLarga(dia.fecha) }} ({{ fmt(dia.total) }} en total).
+        Cuando haya registros en más de un día, aquí verás cómo avanzan día con día.
+      } @else {
+        Todavía no hay registros.
+      }
+    </p>
+  }
+
+  <!-- Vehiculos -->
+  @if (d.vehiculos; as v) {
+    <h2 class="seccion">Vehículos</h2>
+    @if (v.total) {
+      <div class="rejilla">
+        <section class="tarjeta grafica">
+          <h3>Por marca</h3>
+          <div class="lienzo" style="height: 260px"><canvas #lienzoMarcas role="img" aria-label="Vehículos por marca"></canvas></div>
+        </section>
+        <section class="tarjeta grafica">
+          <h3>Por año del modelo <span class="nota">(antigüedad promedio {{ fmt(v.antiguedad_promedio) }} años)</span></h3>
+          <div class="lienzo" style="height: 260px"><canvas #lienzoAnios role="img" aria-label="Vehículos por año del modelo"></canvas></div>
+        </section>
+      </div>
+      <section class="tarjeta grafica">
+        <h3>Los 10 modelos más comunes</h3>
+        <div class="lienzo" [style.height.px]="alto.modelos()"><canvas #lienzoModelos role="img" aria-label="Modelos de vehículo más comunes"></canvas></div>
+      </section>
+    } @else {
+      <p class="tarjeta vacio">Todavía no hay vehículos registrados.</p>
+    }
+  }
+
+  <!-- Analisis cruzado -->
+  <h2 class="seccion">Análisis cruzado</h2>
+  <div class="rejilla rejilla-tablas">
+    <section class="tarjeta tabla-tarjeta">
+      <h3>País por tipo de registro</h3>
+      <div class="tabla apilable" role="region" tabindex="0" aria-label="Tabla: País por tipo de registro">
+        <table>
+        <thead>
+          <tr><th>País</th><th>General</th><th>Especial</th><th>Total</th><th>% del evento</th><th>% especial</th></tr>
+        </thead>
         <tbody>
-          @for (f of d.por_estado; track f.nombre) {
-            <tr><td>{{ f.nombre }}</td><td>{{ f.total }}</td><td>{{ f.porcentaje }}%</td></tr>
+          @for (f of d.por_pais_tipo; track f.nombre) {
+            <tr>
+              <td data-etiqueta="País">{{ f.nombre }}</td>
+              <td data-etiqueta="General">{{ fmt(f.general) }}</td>
+              <td data-etiqueta="Especial">{{ fmt(f.especial) }}</td>
+              <td data-etiqueta="Total"><strong>{{ fmt(f.total) }}</strong></td>
+              <td data-etiqueta="% del evento">{{ pct(f.porcentaje_evento) }}</td>
+              <td data-etiqueta="% especial">{{ pct(f.porcentaje_especial) }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="vacio">Sin registros.</td></tr>
+          }
+        </tbody>
+        @if (d.por_pais_tipo.length) {
+          <tfoot>
+            <tr>
+              <td data-etiqueta="País">Total</td>
+              <td data-etiqueta="General">{{ fmt(totalCruzado().general) }}</td>
+              <td data-etiqueta="Especial">{{ fmt(totalCruzado().especial) }}</td>
+              <td data-etiqueta="Total">{{ fmt(totalCruzado().total) }}</td>
+              <td data-etiqueta="% del evento">100 %</td>
+              <td data-etiqueta="% especial">{{ pct(porcentaje(totalCruzado().especial, totalCruzado().total)) }}</td>
+            </tr>
+          </tfoot>
+        }
+      </table>
+      </div>
+    </section>
+
+    <section class="tarjeta tabla-tarjeta">
+      <h3>Estados de México</h3>
+      <div class="tabla apilable" role="region" tabindex="0" aria-label="Tabla: Estados de México">
+        <table>
+        <thead>
+          <tr><th>#</th><th>Estado</th><th>General</th><th>Especial</th><th>Total</th><th>% de México</th><th>% del evento</th></tr>
+        </thead>
+        <tbody>
+          @for (f of d.por_estado_tipo; track f.nombre; let i = $index) {
+            <tr>
+              <td data-etiqueta="#">{{ i + 1 }}</td>
+              <td data-etiqueta="Estado">{{ f.nombre }}</td>
+              <td data-etiqueta="General">{{ fmt(f.general) }}</td>
+              <td data-etiqueta="Especial">{{ fmt(f.especial) }}</td>
+              <td data-etiqueta="Total"><strong>{{ fmt(f.total) }}</strong></td>
+              <td data-etiqueta="% de México">{{ pct(f.porcentaje) }}</td>
+              <td data-etiqueta="% del evento">{{ pct(f.porcentaje_evento) }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="vacio">Sin registros.</td></tr>
+          }
+        </tbody>
+        @if (d.por_estado_tipo.length) {
+          <tfoot>
+            <tr>
+              <td data-etiqueta="#"></td>
+              <td data-etiqueta="Estado">Total México</td>
+              <td data-etiqueta="General">{{ fmt(totalEstados().general) }}</td>
+              <td data-etiqueta="Especial">{{ fmt(totalEstados().especial) }}</td>
+              <td data-etiqueta="Total">{{ fmt(totalEstados().total) }}</td>
+              <td data-etiqueta="% de México">100 %</td>
+              <td data-etiqueta="% del evento">{{ pct(porcentaje(totalEstados().total, d.totales.registrados)) }}</td>
+            </tr>
+          </tfoot>
+        }
+      </table>
+      </div>
+    </section>
+
+    <section class="tarjeta tabla-tarjeta">
+      <h3>Ocupación por zona y bloque</h3>
+      <div class="tabla apilable" role="region" tabindex="0" aria-label="Tabla: Ocupación por zona y bloque">
+        <table>
+        <thead><tr><th>Zona o bloque</th><th>Ocupados</th><th>Libres</th><th>Capacidad</th><th>% ocupado</th></tr></thead>
+        <tbody>
+          @for (z of d.ocupacion.por_zona; track z.zona) {
+            <tr class="fila-resumen">
+              <td data-etiqueta="Zona">{{ z.zona === 'ESPECIAL' ? 'Zona especial (filas 1 a 3)' : 'Zona general (filas 4 a 25)' }}</td>
+              <td data-etiqueta="Ocupados">{{ fmt(z.ocupados) }}</td>
+              <td data-etiqueta="Libres">{{ fmt(z.libres) }}</td>
+              <td data-etiqueta="Capacidad">{{ fmt(z.total) }}</td>
+              <td data-etiqueta="% ocupado">{{ pct(z.porcentaje) }}</td>
+            </tr>
+          }
+          @for (b of d.ocupacion.por_bloque; track b.bloque) {
+            <tr>
+              <td data-etiqueta="Bloque">Bloque {{ b.bloque }}</td>
+              <td data-etiqueta="Ocupados">{{ fmt(b.ocupados) }}</td>
+              <td data-etiqueta="Libres">{{ fmt(b.libres) }}</td>
+              <td data-etiqueta="Capacidad">{{ fmt(b.total) }}</td>
+              <td data-etiqueta="% ocupado">{{ pct(b.porcentaje) }}</td>
+            </tr>
           }
         </tbody>
       </table>
+      </div>
     </section>
+
+    <section class="tarjeta tabla-tarjeta">
+      <h3>Lada del teléfono contra país declarado</h3>
+      <p class="explicacion">
+        {{ pct(d.calidad_telefonos.porcentaje_coinciden) }} de los teléfonos tienen la lada del país que la persona declaró.
+        Un teléfono con otra lada puede ser correcto (por ejemplo, alguien de otro país con número de México), pero conviene revisarlo.
+      </p>
+      <div class="tabla apilable" role="region" tabindex="0" aria-label="Tabla: Lada del teléfono contra país declarado">
+        <table>
+        <thead><tr><th>País</th><th>Lada</th><th>Registros</th><th>Coinciden</th><th>Otra lada</th></tr></thead>
+        <tbody>
+          @for (f of d.calidad_telefonos.detalle; track f.pais) {
+            <tr>
+              <td data-etiqueta="País">{{ f.pais }}</td>
+              <td data-etiqueta="Lada">{{ f.lada ?? 'Sin referencia' }}</td>
+              <td data-etiqueta="Registros">{{ fmt(f.total) }}</td>
+              <td data-etiqueta="Coinciden">{{ f.coinciden === null ? '—' : fmt(f.coinciden) }}</td>
+              <td data-etiqueta="Otra lada" [class.alerta-celda]="(f.no_coinciden ?? 0) > 0">{{ f.no_coinciden === null ? '—' : fmt(f.no_coinciden) }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="vacio">Sin registros.</td></tr>
+          }
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    @if (d.vehiculos; as v) {
+      <section class="tarjeta tabla-tarjeta">
+        <h3>Vehículos por marca</h3>
+        <div class="tabla apilable" role="region" tabindex="0" aria-label="Tabla: Vehículos por marca">
+        <table>
+          <thead><tr><th>Marca</th><th>Vehículos</th><th>%</th></tr></thead>
+          <tbody>
+            @for (f of v.por_marca; track f.nombre) {
+              <tr>
+                <td data-etiqueta="Marca">{{ f.nombre }}</td>
+                <td data-etiqueta="Vehículos">{{ fmt(f.total) }}</td>
+                <td data-etiqueta="%">{{ pct(f.porcentaje) }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="3" class="vacio">Sin vehículos.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      </section>
+    }
   </div>
 }

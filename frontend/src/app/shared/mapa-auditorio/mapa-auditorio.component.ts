@@ -7,6 +7,7 @@ import {
   Component,
   ElementRef,
   computed,
+  effect,
   input,
   output,
   signal,
@@ -14,11 +15,13 @@ import {
 } from '@angular/core';
 import { AsientoAdmin, AsientoPlano, MiAsiento } from '../../core/modelos';
 import { IconoComponent } from '../icono/icono.component';
-import { agruparPorFila } from './mapa-auditorio.util';
+import { agruparPorFila, ANCHO_BLOQUE, Arco, calcularCurva } from './mapa-auditorio.util';
 
 export const ZOOM_MIN = 15;
 export const ZOOM_MAX = 150;
 const PASO_ZOOM = 10;
+/** Zoom mínimo al resaltar un asiento, para que se lea su número. */
+const ZOOM_RESALTADO = 90;
 const RELLENO_VISOR = 32;
 /** Medida de respaldo (px) solo hasta que el salón se mida en el DOM (p. ej. sin layout). */
 const SALA_RESPALDO = { ancho: 1872, alto: 1130 };
@@ -45,6 +48,8 @@ export class MapaAuditorioComponent implements AfterViewInit, OnDestroy {
   readonly completo = input(false);
   /** Al medir el visor, el zoom inicial se ajusta al ancho. */
   readonly ajusteInicial = input(false);
+  /** Número de asiento a resaltar (por ejemplo, el resultado de una búsqueda). */
+  readonly resaltado = input<number | null>(null);
   readonly seleccion = output<AsientoAdmin>();
   private readonly visor = viewChild<ElementRef<HTMLElement>>('visor');
   private readonly sala = viewChild<ElementRef<HTMLElement>>('sala');
@@ -70,25 +75,41 @@ export class MapaAuditorioComponent implements AfterViewInit, OnDestroy {
     return agruparPorFila(vista);
   });
 
+  /** Curvatura de cada fila: los asientos siguen un arco alrededor del escenario. */
+  readonly curva = computed(() => calcularCurva(this.filas()));
+  readonly anchoBloque = ANCHO_BLOQUE;
+
   constructor() {
+    // Al resaltar un asiento: acerca la vista lo suficiente para leerlo y lo centra en el visor.
+    effect(() => {
+      const n = this.resaltado();
+      if (n == null) return;
+      untracked(() => {
+        if (this.zoom() < ZOOM_RESALTADO) {
+          this.zoomManual = true;
+          this.fijarZoom(ZOOM_RESALTADO);
+        }
+        setTimeout(() => this.centrarAsiento(n), 150);
+      });
+    });
     // Vuelve a medir cuando cambia el plano o la ocupación (cambia el contenido del salón).
     afterRenderEffect(() => {
       this.filas();
       untracked(() => {
         this.medirSala();
-        if (this.ajusteInicial() && !this.zoomManual) this.ajustar();
+        if (this.debeAjustar()) this.ajustar();
       });
     });
   }
 
   ngAfterViewInit(): void {
     this.medirSala();
-    if (this.ajusteInicial()) this.ajustar();
+    if (this.debeAjustar()) this.ajustar();
     const visor = this.visor()?.nativeElement;
     if (visor && typeof ResizeObserver !== 'undefined') {
       this.observador = new ResizeObserver(() => {
         this.medirSala();
-        if (this.ajusteInicial() && !this.zoomManual) this.ajustar();
+        if (this.debeAjustar()) this.ajustar();
       });
       this.observador.observe(visor);
     }
@@ -96,6 +117,18 @@ export class MapaAuditorioComponent implements AfterViewInit, OnDestroy {
     if (el && typeof el.scrollIntoView === 'function') {
       el.scrollIntoView({ block: 'center', inline: 'center' });
     }
+  }
+
+  mover(a: Arco | undefined): string | null {
+    return a ? `translateY(${a.dy}px) rotate(${a.giro}deg)` : null;
+  }
+
+  bajar(a: Arco | undefined): string | null {
+    return a ? `translateY(${a.dy}px)` : null;
+  }
+
+  girar(a: Arco | undefined): string | null {
+    return a ? `rotate(${a.giro}deg)` : null;
   }
 
   esPropio(a: AsientoPlano): boolean {
@@ -149,6 +182,23 @@ export class MapaAuditorioComponent implements AfterViewInit, OnDestroy {
     if (m.ancho !== sala.offsetWidth || m.alto !== sala.offsetHeight) {
       this.medidaSala.set({ ancho: sala.offsetWidth, alto: sala.offsetHeight });
     }
+  }
+
+  /** El ajuste automático al ancho no aplica si el usuario movió el zoom o hay un asiento resaltado. */
+  private debeAjustar(): boolean {
+    return this.ajusteInicial() && !this.zoomManual && this.resaltado() == null;
+  }
+
+  /** Desplaza el visor para que el asiento quede al centro. */
+  centrarAsiento(numero: number): void {
+    const visor = this.visor()?.nativeElement;
+    const el = visor?.querySelector<HTMLElement>(`[data-numero="${numero}"]`);
+    if (!visor || !el) return;
+    const v = visor.getBoundingClientRect();
+    const a = el.getBoundingClientRect();
+    const izquierda = visor.scrollLeft + (a.left - v.left) - (visor.clientWidth - a.width) / 2;
+    const arriba = visor.scrollTop + (a.top - v.top) - (visor.clientHeight - a.height) / 2;
+    if (typeof visor.scrollTo === 'function') visor.scrollTo({ left: izquierda, top: arriba, behavior: 'smooth' });
   }
 
   saltarMapa(ev: Event): void {

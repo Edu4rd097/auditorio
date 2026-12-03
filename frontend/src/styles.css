@@ -1,16 +1,18 @@
-/* Sistema de diseno E.M: paleta, tokens y componentes base. Sin tema oscuro. */
+/* Sistema de diseno Auditorio Moisés: paleta, tokens y componentes base. Sin tema oscuro. */
 :root {
   color-scheme: light;
 
   /* Paleta */
   --fondo: #ffffff;
-  --tinta: #0f172a;
-  --acento: #1e3a8a;
-  --acento-hover: #1e40af;
-  --acento-suave: #eef2fb;
-  --gris-suave: #f8fafc;
-  --gris-borde: #e2e8f0;
-  --gris-texto: #64748b;
+  --tinta: #0a0a14;
+  --marca: #6b8e23;
+  --acento: #5a7a1d;
+  --acento-hover: #4a6617;
+  --acento-suave: #f2f6e9;
+  --gris-suave: #f4f5f2;
+  --gris-borde: #e3e5de;
+  --gris-texto: #5d6157;
+  --noche: #090f20;
   --exito: #047857;
   --exito-suave: #ecfdf5;
   --error: #b91c1c;
@@ -34,12 +36,16 @@
   --sombra: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.04);
   --sombra-elevada: 0 10px 30px rgba(15, 23, 42, 0.12);
   --barra-alto: 64px;
-  --asiento-borde: #b8c0cc;
-  --asiento-ocupado: #9fb8d6;
-  --asiento-ocupado-borde: #7f9cc0;
-  --asiento-especial-borde: #c9a86a;
-  --asiento-neutro: #d7dde5;
-  --anillo: 0 0 0 3px rgba(30, 58, 138, 0.25);
+  --asiento-borde: #c3c7bb;
+  --asiento-libre: #eef5df;
+  --asiento-libre-borde: #6b8e23;
+  --asiento-libre-texto: #3f5714;
+  --asiento-ocupado: #232c45;
+  --asiento-ocupado-texto: #ffffff;
+  --asiento-ocupado-borde: #090f20;
+  --asiento-especial-borde: #d4a23c;
+  --asiento-neutro: #dcdfd5;
+  --anillo: 0 0 0 3px rgba(107, 142, 35, 0.3);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -260,3 +266,21 @@ th {
 .formulario { max-width: 640px; margin: 0 auto; }
 .formulario > form, form.formulario { margin-top: var(--e-3); }
 .formulario button[type='submit'] { width: 100%; padding: 13px 18px; font-size: 1rem; margin-top: var(--e-2); }
+
+/* Mensaje de bienvenida de los formularios públicos */
+.bienvenida { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; margin-bottom: var(--e-3); border-radius: var(--radio-tarjeta); background: var(--acento-suave); color: var(--tinta); line-height: 1.55; }
+.bienvenida app-icono { flex: none; color: var(--acento); margin-top: 2px; }
+.bienvenida p { margin: 0 0 6px; }
+.bienvenida p:last-child { margin-bottom: 0; }
+.bienvenida-saludo { font-weight: 600; font-size: 1.02rem; }
+.nota-campos { margin: 0 0 var(--e-3); font-size: 0.85rem; color: var(--gris-texto); }
+
+/* Campos obligatorios */
+label.obligatorio::after { content: " *"; color: var(--error); font-weight: 600; }
+
+/* Registro general y especial: en pantallas grandes, información a la izquierda y formulario a la derecha */
+@media (min-width: 1024px) {
+  .formulario.formulario-amplio { max-width: 1160px; }
+  .columnas { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr); gap: var(--e-4); align-items: start; }
+  .col-form > form { margin-top: 0; }
+}

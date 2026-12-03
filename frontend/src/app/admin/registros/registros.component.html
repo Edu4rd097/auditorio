@@ -22,6 +22,7 @@
           @if (tipo() === 'especial') { <th>Correo</th> }
           <th>Teléfono</th>
           <th>Asiento</th>
+          @if (verVehiculos()) { <th>Vehículo</th> }
           <th>País</th>
           <th>Estado</th>
           <th>Creado</th>
@@ -35,16 +36,27 @@
             <td data-etiqueta="Nombre">{{ f.nombre_completo }}</td>
             @if (tipo() === 'especial') { <td data-etiqueta="Correo">{{ correo(f) }}</td> }
             <td class="nowrap" data-etiqueta="Teléfono">@if (f.telefono) { <a [href]="'tel:' + f.telefono">{{ f.telefono }}</a> }</td>
-            <td data-etiqueta="Asiento">{{ f.asiento }}</td>
+            <td data-etiqueta="Asiento">
+              @if (f.asiento_numero) {
+                <a class="enlace-asiento" [routerLink]="['/admin/mapa']" [queryParams]="{ asiento: f.asiento_numero }" [attr.aria-label]="'Ver el asiento ' + f.asiento + ' en el mapa'" title="Ver en el mapa"><app-icono nombre="map-pin" [tamano]="14" /> {{ f.asiento }}</a>
+              } @else { {{ f.asiento }} }
+            </td>
+            @if (verVehiculos()) {
+              <td data-etiqueta="Vehículo">
+                @for (v of f.vehiculos ?? []; track v.id) {
+                  <a class="enlace-vehiculo" [routerLink]="['/admin/vehiculos']" [queryParams]="{ q: v.placas }" [attr.aria-label]="'Ver vehículo ' + v.marca + ' ' + v.modelo + ', placas ' + v.placas" [title]="v.marca + ' ' + v.modelo + ' ' + v.anio"><app-icono nombre="car" [tamano]="14" /> {{ v.placas }}</a>
+                } @empty { — }
+              </td>
+            }
             <td data-etiqueta="País">{{ f.pais }}</td>
             <td data-etiqueta="Estado">{{ f.estado || '—' }}</td>
             <td data-etiqueta="Creado">{{ f.creado | date: 'dd/MM/yyyy HH:mm' }}</td>
             @if (auth.tiene('gestionar_asistentes')) {
-              <td class="acciones-fila"><button type="button" class="secundario chico" (click)="reemitir(f)"><app-icono nombre="link" [tamano]="16" /> Reemitir enlace</button></td>
+              <td class="acciones-fila"><button type="button" class="secundario chico" title="Genera un enlace nuevo a «Mi asiento» para volver a enviarlo; el anterior deja de funcionar." (click)="reemitir(f)"><app-icono nombre="link" [tamano]="16" /> Reemitir enlace</button></td>
             }
           </tr>
         } @empty {
-          <tr><td colspan="9" class="vacio">Sin resultados.</td></tr>
+          <tr><td colspan="10" class="vacio">Sin resultados.</td></tr>
         }
       </tbody>
     </table>
@@ -57,6 +69,7 @@
   <div class="fondo"></div>
   <div appDialogoModal (cerrarDialogo)="cerrarEnlace()" class="dialogo" role="dialog" aria-modal="true" aria-labelledby="enlace-titulo" tabindex="-1">
     <h2 id="enlace-titulo">Nuevo enlace privado</h2>
+    <p class="nota-enlace">Envíale este enlace a la persona para que vea su asiento y su comprobante. El enlace anterior ya no funciona.</p>
     <input readonly [value]="url" aria-label="Enlace privado" />
     <div class="acciones">
       <button type="button" (click)="copiar()"><app-icono [nombre]="copiado() ? 'circle-check' : 'copy'" [tamano]="18" /> {{ copiado() ? 'Copiado' : 'Copiar' }}</button>

@@ -51,7 +51,7 @@ def especial_factory(db):
         from apps.registros.utils import nuevo_folio, nuevo_token
         n = next(_contador)
         claro, h = nuevo_token()
-        datos = dict(nombre_completo=f"Especial {n}", correo=f"especial{n}@ejemplo.test", telefono=f"+5282{n:08d}",
+        datos = dict(nombres="Especial", apellido_paterno=f"Prueba{n}", apellido_materno="Uno", correo=f"especial{n}@ejemplo.test", telefono=f"+5282{n:08d}",
                      pais=Pais.objects.exclude(iso2="MX").order_by("iso2").first(),
                      folio=nuevo_folio("E"), token_hash=h)
         datos.update(kwargs)
@@ -83,7 +83,7 @@ def datos_especial(db):
     def crear(correo):
         from apps.catalogos.models import Pais
         pais = Pais.objects.exclude(iso2="MX").order_by("iso2").first()
-        return dict(nombre_completo="Invitado Especial", correo=correo,
+        return dict(nombres="Invitado", apellido_paterno="Especial", apellido_materno="Prueba", correo=correo,
                     telefono="+528112345678", pais=pais, estado=None)
     return crear
 

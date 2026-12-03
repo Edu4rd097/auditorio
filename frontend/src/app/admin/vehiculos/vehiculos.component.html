@@ -2,7 +2,7 @@
   <label for="busqueda-vehiculos">Buscar por propietario o placas</label>
   <div class="buscador">
     <app-icono nombre="search" [tamano]="18" />
-    <input id="busqueda-vehiculos" type="search" (input)="buscar($any($event.target).value)" />
+    <input id="busqueda-vehiculos" type="search" [value]="q()" (input)="buscar($any($event.target).value)" />
   </div>
 </div>
 @if (error()) {
@@ -12,11 +12,25 @@
   <div class="rejilla">
     @for (v of d.resultados; track v.id) {
       <article class="tarjeta vehiculo">
-        <img [src]="v.foto_url" [alt]="'Foto de ' + v.marca + ' ' + v.modelo" loading="lazy" />
+        <button type="button" class="miniatura" [attr.aria-label]="'Ampliar foto de ' + v.marca + ' ' + v.modelo + ', placas ' + v.placas" (click)="ampliar(v)">
+          <img [src]="v.foto_url" [alt]="'Foto de ' + v.marca + ' ' + v.modelo" loading="lazy" />
+          <span class="lupa" aria-hidden="true"><app-icono nombre="maximize" [tamano]="16" /></span>
+        </button>
         <h2>{{ v.marca }} {{ v.modelo }} {{ v.anio }}</h2>
         <p><span class="placas">{{ v.placas }}</span></p>
         <p>{{ v.propietario }}</p>
         <p class="suave">{{ v.telefono }}</p>
+        @if (v.asistentes) {
+          <div class="asistente">
+            @for (a of v.asistentes; track a.folio) {
+              <a [routerLink]="['/admin/mapa']" [queryParams]="{ asiento: a.asiento_numero }" [attr.aria-label]="'Ver asiento ' + a.asiento + ' de ' + a.nombre_completo + ' en el mapa'">
+                <app-icono nombre="map-pin" [tamano]="14" /><strong>{{ a.asiento }}</strong> {{ a.nombre_completo }}
+              </a>
+            } @empty {
+              <span class="suave">Sin registro de asiento con este teléfono</span>
+            }
+          </div>
+        }
         <div class="acciones">
           <a class="boton" [href]="v.whatsapp" target="_blank" rel="noopener noreferrer"><app-icono nombre="message-circle" [tamano]="18" /> WhatsApp</a>
           <a class="boton secundario" [href]="v.llamada"><app-icono nombre="phone" [tamano]="18" /> Llamar</a>
@@ -28,3 +42,16 @@
   </div>
   <app-paginador [pagina]="pagina()" [total]="d.count" [tamano]="30" (cambia)="irAPagina($event)" />
 }
+
+<dialog #visor class="visor-foto" aria-label="Foto ampliada del vehículo" (close)="ampliada.set(null)" (click)="clicFondo($event)">
+  @if (ampliada(); as v) {
+    <figure>
+      <img [src]="v.foto_url" [alt]="'Foto de ' + v.marca + ' ' + v.modelo" />
+      <figcaption>
+        <span><strong>{{ v.marca }} {{ v.modelo }} {{ v.anio }}</strong> · <span class="placas">{{ v.placas }}</span></span>
+        <span class="suave">{{ v.propietario }}</span>
+      </figcaption>
+    </figure>
+    <button type="button" class="cerrar" aria-label="Cerrar foto" (click)="cerrar()"><app-icono nombre="x" [tamano]="22" /></button>
+  }
+</dialog>

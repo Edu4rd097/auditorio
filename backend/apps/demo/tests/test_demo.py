@@ -7,6 +7,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 
 from apps.auditoria.models import RegistroAuditoria
+from apps.demo import datos
 from apps.auditorio.models import Asiento
 from apps.registros.models import AsistenteGeneral, UsuarioEspecial
 from apps.vehiculos.models import Vehiculo
@@ -48,7 +49,7 @@ def test_datos_consistentes(cargar):
     assert len(set(telefonos)) == len(telefonos)
     v = Vehiculo.objects.first()
     assert re.fullmatch(r"[A-Z]{3}\d{4}", v.placas) and re.fullmatch(r"\+5281\d{8}", v.telefono)
-    assert v.foto.width == 640 and v.foto.height == 400
+    assert v.foto.width == 800
 
 
 def _huella():
@@ -162,3 +163,34 @@ def test_cargar_se_niega_sin_debug(db, tmp_path, settings):
     with pytest.raises(CommandError):
         call_command("demo_cargar", credenciales=str(tmp_path / "c.txt"), vehiculos=0)
     assert not AsistenteGeneral.objects.exists()
+
+
+def test_hay_foto_real_para_cada_marca_y_modelo():
+    from PIL import Image
+
+    from apps.demo.management.commands.demo_cargar import archivo_foto
+    for marca, modelos in datos.MARCAS.items():
+        for modelo in modelos:
+            ruta = archivo_foto(marca, modelo)
+            assert ruta.is_file(), ruta.name
+            with Image.open(ruta) as img:
+                assert img.format == "JPEG" and img.width == 800
+    assert archivo_foto("SEAT", "León").name == "seat-leon.jpg"
+    assert archivo_foto("Honda", "CR-V").name == "honda-cr-v.jpg"
+    assert archivo_foto("Mazda", "Mazda 3").name == "mazda-mazda-3.jpg"
+
+
+def test_libres_deja_asientos_vacios(cargar):
+
+    cargar(vehiculos=0, libres=150)
+    ocupados = AsistenteGeneral.objects.count() + UsuarioEspecial.objects.count()
+    assert ocupados == Asiento.objects.count() - 150
+
+
+def test_parte_de_los_vehiculos_son_de_asistentes(cargar):
+    cargar(vehiculos=20)
+    telefonos = set(AsistenteGeneral.objects.values_list("telefono", flat=True)) \
+        | set(UsuarioEspecial.objects.values_list("telefono", flat=True))
+    con_dueno = [v for v in Vehiculo.objects.all() if v.telefono in telefonos]
+    assert len(con_dueno) == 12
+    assert len({v.telefono for v in con_dueno}) == 12  # un vehículo por asistente

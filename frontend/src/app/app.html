@@ -7,7 +7,7 @@
 @if (!enAdmin()) {
   <header class="encabezado">
     <div class="encabezado__interior">
-      <a class="encabezado__marca" routerLink="/" aria-label="E.M, ir al inicio" (click)="cerrarMenu()">
+      <a class="encabezado__marca" routerLink="/" aria-label="Auditorio Moisés, ir al inicio" (click)="cerrarMenu()">
         <app-logo variante="completo" />
       </a>
       <button
@@ -37,7 +37,7 @@
   <footer class="pie">
     <div class="pie__interior">
       <app-logo variante="compacto" [tamano]="28" [decorativo]="true" />
-      <span>© {{ anio }} E.M</span>
+      <span>© {{ anio }} Auditorio Moisés</span>
     </div>
   </footer>
 }

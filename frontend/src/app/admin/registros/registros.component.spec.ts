@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Permiso } from '../../core/modelos';
@@ -7,7 +8,7 @@ import { RegistrosComponent } from './registros.component';
 
 describe('RegistrosComponent', () => {
   async function montar(permisos: Permiso[]) {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
     TestBed.inject(AuthService).yo.set({ usuario: 'u', rol: 'r', permisos });
     const fixture = TestBed.createComponent(RegistrosComponent);
     const http = TestBed.inject(HttpTestingController);
@@ -49,7 +50,7 @@ describe('RegistrosComponent', () => {
   });
 
   it('el dialogo de enlace toma el foco, cierra con Escape y devuelve el foco', async () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
     TestBed.inject(AuthService).yo.set({ usuario: 'u', rol: 'r', permisos: ['ver_asistentes', 'gestionar_asistentes'] });
     const fixture = TestBed.createComponent(RegistrosComponent);
     document.body.appendChild(fixture.nativeElement);
@@ -91,5 +92,32 @@ describe('RegistrosComponent', () => {
   it('muestra Reemitir enlace con gestionar_asistentes', async () => {
     const el = await montar(['ver_asistentes', 'gestionar_asistentes']);
     expect(el.textContent).toContain('Reemitir enlace');
+  });
+
+  it('el asiento enlaza al mapa y la columna de vehiculo muestra sus placas', async () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
+    TestBed.inject(AuthService).yo.set({ usuario: 'u', rol: 'r', permisos: ['ver_asistentes', 'ver_vehiculos'] });
+    const fixture = TestBed.createComponent(RegistrosComponent);
+    const http = TestBed.inject(HttpTestingController);
+    await fixture.whenStable();
+    http.expectOne('/api/admin/registros/generales/?pagina=1').flush({
+      count: 1, next: null, previous: null,
+      results: [{ id: 1, nombre_completo: 'Ana Gomez', asiento: 'P136', asiento_numero: 136, folio: 'F1', pais: 'México',
+        estado: 'NL', telefono: '+528112345678', creado: '2026-01-01T15:30:00',
+        vehiculos: [{ id: 9, placas: 'ABC1234', marca: 'Nissan', modelo: 'Versa', anio: 2020 }] }],
+    });
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const enlace = el.querySelector('a.enlace-asiento') as HTMLAnchorElement;
+    expect(enlace.getAttribute('href')).toBe('/admin/mapa?asiento=136');
+    expect(enlace.textContent).toContain('P136');
+    const vehiculo = el.querySelector('a.enlace-vehiculo') as HTMLAnchorElement;
+    expect(vehiculo.getAttribute('href')).toBe('/admin/vehiculos?q=ABC1234');
+    expect(el.querySelector('thead')?.textContent).toContain('Vehículo');
+  });
+
+  it('sin permiso de vehiculos no aparece la columna Vehiculo', async () => {
+    const el = await montar(['ver_asistentes']);
+    expect(el.querySelector('thead')?.textContent).not.toContain('Vehículo');
   });
 });

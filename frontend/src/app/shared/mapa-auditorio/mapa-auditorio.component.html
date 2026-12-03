@@ -33,8 +33,9 @@
 
 <div #visor class="visor">
   <div class="marco" [style.width.px]="medidaSala().ancho * escala()" [style.height.px]="medidaSala().alto * escala()">
-    <div #sala class="sala" [style.transform]="'scale(' + escala() + ')'">
+    <div #sala class="sala" [style.transform]="'scale(' + escala() + ')'" [style.padding-bottom.px]="curva().caidaMaxima">
       <div class="escenario">
+        <div class="escenario-luz" aria-hidden="true"></div>
         <div class="item item-madera"></div>
         <div class="item item-pulpito">PÚLPITO</div>
         <div class="item item-e1">E1</div>
@@ -47,13 +48,13 @@
           @if (i > 0) {
             <div class="pasillo pasillo-vacio"></div>
           }
-          <div class="cabecera-bloque">Bloque {{ b }}</div>
+          <div class="cabecera-bloque" [style.width.px]="anchoBloque" [style.transform]="mover(curva().cabeceras.get(b))">Bloque {{ b }}</div>
         }
       </div>
 
       @for (f of filas(); track f.fila) {
         <div class="fila">
-          <div class="etiqueta-fila">Fila {{ f.fila }}</div>
+          <div class="etiqueta-fila" [style.transform]="mover(curva().etiquetas.get(f.fila)?.izquierda)">Fila {{ f.fila }}</div>
           @for (b of f.bloques; track b.bloque; let i = $index) {
             @if (i > 0) {
               <div class="pasillo"></div>
@@ -66,19 +67,23 @@
                     class="asiento"
                     [class.ocupado]="a.ocupado"
                     [class.especial]="a.tipo === 'ESPECIAL'"
+                    [class.resaltado]="resaltado() === a.numero"
+                    [attr.aria-current]="resaltado() === a.numero ? 'true' : null"
                     [attr.title]="titulo(a)"
                     [attr.aria-label]="titulo(a)"
                     [attr.data-numero]="a.numero"
+                    [style.transform]="mover(curva().asientos.get(a.numero))"
                     (click)="seleccion.emit(a)"
                   >
                     {{ a.etiqueta }}
                   </button>
                 } @else if (esPropio(a)) {
-                  <span class="propio-envoltorio">
+                  <span class="propio-envoltorio" [style.transform]="bajar(curva().asientos.get(a.numero))">
                     <button
                       #propioBtn
                       type="button"
                       class="asiento propio"
+                      [style.transform]="girar(curva().asientos.get(a.numero))"
                       [attr.aria-label]="'Tu asiento ' + a.etiqueta"
                       [attr.aria-expanded]="globoAbierto()"
                       (click)="alternarGlobo()"
@@ -93,12 +98,12 @@
                     }
                   </span>
                 } @else {
-                  <span class="asiento neutro" aria-hidden="true"></span>
+                  <span class="asiento neutro" aria-hidden="true" [style.transform]="mover(curva().asientos.get(a.numero))"></span>
                 }
               }
             </div>
           }
-          <div class="etiqueta-fila">Fila {{ f.fila }}</div>
+          <div class="etiqueta-fila" [style.transform]="mover(curva().etiquetas.get(f.fila)?.derecha)">Fila {{ f.fila }}</div>
         </div>
       }
     </div>

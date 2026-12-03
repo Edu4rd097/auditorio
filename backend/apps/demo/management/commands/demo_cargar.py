@@ -2,7 +2,9 @@ import io
 import os
 import random
 import secrets
+import unicodedata
 from datetime import date
+from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -22,6 +24,19 @@ from apps.demo.servicios import USUARIOS_DEMO, borrar_demo, hay_datos_demo
 from apps.registros.models import AsistenteGeneral, UsuarioEspecial
 from apps.registros.utils import clave_general, nuevo_folio, nuevo_token
 from apps.vehiculos.models import Vehiculo
+
+# Fotos reales con licencia libre (Wikimedia Commons); autores y licencias en fotos/ATRIBUCIONES.md.
+CARPETA_FOTOS = Path(__file__).resolve().parents[2] / "fotos"
+
+
+def archivo_foto(marca, modelo) -> Path:
+    """'SEAT', 'León' -> fotos/seat-leon.jpg"""
+    texto = unicodedata.normalize("NFKD", f"{marca} {modelo}").encode("ascii", "ignore").decode()
+    return CARPETA_FOTOS / ("-".join(texto.lower().replace("-", " ").split()) + ".jpg")
+
+
+# Fracción de vehículos demo que pertenecen a un asistente registrado.
+PORCION_CON_DUENO = 0.6
 
 ROL_DEMO = {"demo_general": "general", "demo_vehiculos": "vehiculos", "demo_asientos": "asientos"}
 assert tuple(ROL_DEMO) == USUARIOS_DEMO
@@ -52,6 +67,8 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--vehiculos", type=int, default=150)
         parser.add_argument("--semilla", type=int, default=2026)
+        parser.add_argument("--libres", type=int, default=0,
+                            help="Asientos que se dejan vacíos al azar (generales y especiales).")
         parser.add_argument("--reiniciar", action="store_true",
                             help="Borra antes los datos demo existentes.")
         parser.add_argument("--forzar", action="store_true",
@@ -59,9 +76,11 @@ class Command(BaseCommand):
         parser.add_argument("--credenciales", default=str(settings.BASE_DIR / ".demo-credenciales.txt"),
                             help="Archivo donde se escriben las credenciales demo.")
 
-    def handle(self, *args, vehiculos, semilla, reiniciar, forzar, credenciales, **opciones):
+    def handle(self, *args, vehiculos, semilla, reiniciar, forzar, credenciales, libres=0, **opciones):
         if vehiculos < 0:
             raise CommandError("--vehiculos no puede ser negativo.")
+        if libres < 0:
+            raise CommandError("--libres no puede ser negativo.")
         if not settings.DEBUG and not forzar:
             raise CommandError("DEBUG está desactivado; use --forzar para cargar los datos demo.")
         if hay_datos_demo():
@@ -70,6 +89,7 @@ class Command(BaseCommand):
             borrar_demo()
         self.rng = random.Random(semilla)
         self._cargar_catalogos()
+        self._elegir_vacios(libres)
         self.fotos_guardadas = []
         try:
             with transaction.atomic():
@@ -121,17 +141,24 @@ class Command(BaseCommand):
     def _asientos_libres(self, tipo):
         ocupados = set(AsistenteGeneral.objects.values_list("asiento_id", flat=True)) \
             | set(UsuarioEspecial.objects.values_list("asiento_id", flat=True))
-        return [a for a in Asiento.objects.filter(tipo=tipo).order_by("numero") if a.pk not in ocupados]
+        return [a for a in Asiento.objects.filter(tipo=tipo).order_by("numero")
+                if a.pk not in ocupados and a.pk not in self.vacios]
+
+    def _elegir_vacios(self, cantidad):
+        """Asientos que la demo deja libres, elegidos al azar entre todos los disponibles."""
+        ocupados = set(AsistenteGeneral.objects.values_list("asiento_id", flat=True))             | set(UsuarioEspecial.objects.values_list("asiento_id", flat=True))
+        disponibles = sorted(set(Asiento.objects.values_list("pk", flat=True)) - ocupados)
+        self.vacios = set(self.rng.sample(disponibles, min(cantidad, len(disponibles))))
 
     # --- registros ---
     def _especiales(self):
         filas = []
         for n, asiento in enumerate(self._asientos_libres(Asiento.Tipo.ESPECIAL), start=1):
             pais, estado = self._procedencia()
-            nombre = " ".join([self.rng.choice(datos.NOMBRES), self.rng.choice(datos.APELLIDOS),
-                               self.rng.choice(datos.APELLIDOS)])
             filas.append(UsuarioEspecial(
-                nombre_completo=nombre, correo=f"demo.{n}@ejemplo.test".lower(),
+                nombres=self.rng.choice(datos.NOMBRES),
+                apellido_paterno=self.rng.choice(datos.APELLIDOS),
+                apellido_materno=self.rng.choice(datos.APELLIDOS), correo=f"demo.{n}@ejemplo.test".lower(),
                 telefono=self._telefono(), pais=pais,
                 estado=estado, asiento=asiento, folio=self._folio("E"),
                 token_hash=nuevo_token()[1], es_demo=True))
@@ -165,7 +192,13 @@ class Command(BaseCommand):
         placas_usadas = set(Vehiculo.objects.values_list("placas", flat=True))
         marcas = list(datos.MARCAS)
         anio_max = date.today().year
-        for _ in range(cantidad):
+        # Parte de los vehículos son de asistentes registrados (mismo nombre y teléfono), para que
+        # el panel muestre la relación asistente-vehículo. Cada asistente tiene a lo más un vehículo.
+        asistentes = [(r.nombre_completo, r.telefono) for m in (UsuarioEspecial, AsistenteGeneral)
+                      for r in m.objects.filter(es_demo=True).only(
+                          "nombres", "apellido_paterno", "apellido_materno", "telefono")]
+        con_dueno = self.rng.sample(asistentes, min(len(asistentes), round(cantidad * PORCION_CON_DUENO)))
+        for i in range(cantidad):
             while True:
                 placas = "".join(self.rng.choice(datos.LETRAS) for _ in range(3)) \
                     + f"{self.rng.randrange(10000):04d}"
@@ -173,13 +206,19 @@ class Command(BaseCommand):
                     placas_usadas.add(placas)
                     break
             marca = self.rng.choice(marcas)
-            propietario = " ".join([self.rng.choice(datos.NOMBRES), self.rng.choice(datos.APELLIDOS),
-                                    self.rng.choice(datos.APELLIDOS)])
-            v = Vehiculo(propietario=propietario, marca=marca,
-                         modelo=self.rng.choice(datos.MARCAS[marca]),
-                         anio=self.rng.randint(2008, anio_max), placas=placas,
-                         telefono="+5281" + f"{self.rng.randrange(10**8):08d}", es_demo=True)
-            v.foto.save(f"{placas}.jpg", ContentFile(_foto_placeholder(placas)), save=False)
+            if i < len(con_dueno):
+                propietario, telefono = con_dueno[i]
+            else:
+                propietario = " ".join([self.rng.choice(datos.NOMBRES), self.rng.choice(datos.APELLIDOS),
+                                        self.rng.choice(datos.APELLIDOS)])
+                telefono = self._telefono()
+            modelo = self.rng.choice(datos.MARCAS[marca])
+            v = Vehiculo(propietario=propietario, marca=marca, modelo=modelo,
+                         anio=self.rng.randint(2016, anio_max), placas=placas,
+                         telefono=telefono, es_demo=True)
+            foto = archivo_foto(marca, modelo)
+            contenido = foto.read_bytes() if foto.is_file() else _foto_placeholder(placas)
+            v.foto.save(f"{placas}.jpg", ContentFile(contenido), save=False)
             self.fotos_guardadas.append(v.foto.name)
             v.save()
         return cantidad

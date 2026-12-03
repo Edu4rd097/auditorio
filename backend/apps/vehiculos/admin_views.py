@@ -13,6 +13,8 @@ from apps.comun.telefonos import enlace_llamada, enlace_whatsapp
 from apps.cuentas.mixins import SinCacheMixin
 from apps.cuentas.permisos import requiere
 
+from apps.registros.relaciones import asistentes_por_telefono, puede
+
 from .models import Vehiculo
 from .utils import normalizar_placas
 
@@ -32,8 +34,9 @@ class Paginacion(PageNumberPagination):
         })
 
 
-def _fila(v):
+def _fila(v, asistentes=None):
     return {
+        "asistentes": None if asistentes is None else asistentes.get(v.telefono, []),
         "id": v.id, "propietario": v.propietario, "marca": v.marca, "modelo": v.modelo,
         "anio": v.anio, "placas": v.placas, "telefono": v.telefono,
         "whatsapp": enlace_whatsapp(v.telefono), "llamada": enlace_llamada(v.telefono),
@@ -60,7 +63,9 @@ class VehiculosAdminView(SinCacheMixin, ListAPIView):
         q = (request.query_params.get("q") or "").strip()
         registrar(request, "consulta_vehiculos", detalle={"q": q[:100]})
         pagina = self.paginate_queryset(self.get_queryset())
-        return self.get_paginated_response([_fila(v) for v in pagina])
+        asistentes = (asistentes_por_telefono(v.telefono for v in pagina)
+                      if puede(request.user, "ver_asistentes") else None)
+        return self.get_paginated_response([_fila(v, asistentes) for v in pagina])
 
 
 class VehiculoFotoView(SinCacheMixin, APIView):

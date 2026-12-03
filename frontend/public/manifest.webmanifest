@@ -1,9 +1,9 @@
 {
-  "name": "E.M · Registro de evento",
-  "short_name": "E.M",
+  "name": "Auditorio Moisés · Registro de evento",
+  "short_name": "Aud. Moisés",
   "description": "Registro de asistentes, invitados especiales y vehículos del evento.",
   "lang": "es",
-  "theme_color": "#1e3a8a",
+  "theme_color": "#5a7a1d",
   "background_color": "#ffffff",
   "display": "standalone",
   "scope": "/",

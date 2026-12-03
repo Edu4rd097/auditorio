@@ -32,7 +32,7 @@ const porNombre = (a: { nombre: string }, b: { nombre: string }) => a.nombre.loc
   ],
   template: `
     <div class="campo">
-      <label for="proc-pais">País</label>
+      <label class="obligatorio" for="proc-pais">País</label>
       <select
         id="proc-pais"
         name="pais"
@@ -53,19 +53,22 @@ const porNombre = (a: { nombre: string }, b: { nombre: string }) => a.nombre.loc
       }
     </div>
 
-    @if (esMexico()) {
-      <div class="campo">
-        <label for="proc-estado">Estado</label>
+    <div class="campo">
+        <label for="proc-estado" [class.obligatorio]="esMexico()">Estado</label>
         <select
           id="proc-estado"
           name="estado"
           [attr.aria-describedby]="errores()?.estado ? 'error-estado' : null"
           (change)="elegirEstado($any($event.target).value)"
-          (blur)="tocar()" [disabled]="deshabilitado()"
+          (blur)="tocar()" [disabled]="deshabilitado() || !esMexico()"
         >
-          <option value="" [selected]="estadoId() === null">Selecciona un estado</option>
-          @for (e of estados(); track e.id) {
-            <option [value]="e.id" [selected]="e.id === estadoId()">{{ e.nombre }}</option>
+          <option value="" [selected]="estadoId() === null">
+            {{ esMexico() || paisId() === null ? 'Selecciona un estado' : 'No aplica fuera de México' }}
+          </option>
+          @if (esMexico()) {
+            @for (e of estados(); track e.id) {
+              <option [value]="e.id" [selected]="e.id === estadoId()">{{ e.nombre }}</option>
+            }
           }
         </select>
         @if (errorEstados()) {
@@ -75,7 +78,6 @@ const porNombre = (a: { nombre: string }, b: { nombre: string }) => a.nombre.loc
           <div class="error" id="error-estado">{{ errores()?.estado }}</div>
         }
       </div>
-    }
   `,
 })
 export class ProcedenciaComponent implements ControlValueAccessor, Validator {
@@ -112,6 +114,7 @@ export class ProcedenciaComponent implements ControlValueAccessor, Validator {
         const mx = lista.filter((p) => p.iso2 === 'MX');
         const resto = lista.filter((p) => p.iso2 !== 'MX').sort(porNombre);
         this.paises.set([...mx, ...resto]);
+        this.ponerMexicoPorDefecto();
         this.onValidatorChange();
       },
       error: () => this.errorPaises.set(true),
@@ -127,6 +130,19 @@ export class ProcedenciaComponent implements ControlValueAccessor, Validator {
     this.paisId.set(valor?.pais ?? null);
     this.estadoId.set(valor?.estado ?? null);
     if (valor?.estado || valor?.pais) this.cargarEstados();
+    // Tras limpiar el formulario (por ejemplo, después de un registro) vuelve a quedar México.
+    if (this.paisId() === null && this.paises().length) queueMicrotask(() => this.ponerMexicoPorDefecto());
+  }
+
+  /** Casi todos los asistentes son de México: se preselecciona para que el Estado se vea desde el inicio. */
+  private ponerMexicoPorDefecto(): void {
+    if (this.paisId() !== null) return;
+    const mx = this.paises().find((p) => p.iso2 === 'MX');
+    if (!mx) return;
+    this.paisId.set(mx.id);
+    this.estadoId.set(null);
+    this.cargarEstados();
+    this.emitir();
   }
 
   registerOnChange(fn: (v: ValorProcedencia) => void): void {

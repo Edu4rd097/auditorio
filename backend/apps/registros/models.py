@@ -43,7 +43,9 @@ class AsistenteGeneral(models.Model):
 class UsuarioEspecial(models.Model):
     TIPO = "ESPECIAL"
 
-    nombre_completo = models.CharField(max_length=300)
+    nombres = models.CharField(max_length=120)
+    apellido_paterno = models.CharField(max_length=120)
+    apellido_materno = models.CharField(max_length=120)
     correo = models.EmailField(unique=True)
     telefono = models.CharField(max_length=16)
     pais = models.ForeignKey(Pais, on_delete=models.PROTECT)
@@ -57,6 +59,10 @@ class UsuarioEspecial(models.Model):
     class Meta:
         verbose_name = "usuario especial"
         verbose_name_plural = "usuarios especiales"
+
+    @property
+    def nombre_completo(self):
+        return f"{self.nombres} {self.apellido_paterno} {self.apellido_materno}".strip()
 
     def save(self, *args, **kwargs):
         self.correo = (self.correo or "").strip().lower()

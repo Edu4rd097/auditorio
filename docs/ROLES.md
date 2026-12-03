@@ -56,7 +56,8 @@ visual, la seguridad real la aplica el backend (403 sin el permiso).
 
 - País México: estado obligatorio y debe pertenecer a México. Otro país: sin estado (si llega, se
   rechaza). Aplica igual a asistentes generales y usuarios especiales.
-- Teléfono obligatorio en ambos registros; se normaliza a formato E.164 (10 dígitos = México).
+- Teléfono obligatorio en ambos registros; se normaliza a formato E.164 (máximo 15 dígitos con la
+  lada del país). 10 dígitos sin lada = México; con `+` o `00` al inicio lleva la lada de cualquier país.
   Solo lo ven los administradores con permiso; las respuestas públicas no lo incluyen.
 
 ### Duplicados (respuesta 409)
@@ -72,7 +73,7 @@ Estas reglas además están protegidas con restricciones UNIQUE en la base de da
 ### Vehículos
 
 Todos los campos son obligatorios. Año entre 1950 y el año actual + 1. Teléfono de 10 dígitos
-(México) o formato internacional E.164 (`+` y de 8 a 15 dígitos). Foto JPEG, PNG o WebP de
+(México) o con la lada de cualquier país (`+` o `00`; de 7 a 15 dígitos en total, norma E.164). Foto JPEG, PNG o WebP de
 máximo 5 MB; el tipo se verifica abriendo la imagen, no por la extensión, y se guarda con nombre
 aleatorio. Las fotos solo se entregan por el endpoint protegido (permiso `ver_vehiculos`).
 

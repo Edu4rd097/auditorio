@@ -1,3 +1,4 @@
+import { MENSAJE_TELEFONO } from '../errores-registro';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -78,16 +79,16 @@ describe('RegistroGeneralComponent', () => {
     enviar();
     http.expectNone('/api/registros/general/');
     expect(el.querySelector('#error-telefono')!.textContent).toContain(
-      'Escribe un teléfono válido (10 dígitos o formato internacional con +).',
+      MENSAJE_TELEFONO,
     );
   });
 
   it('acepta formatos con espacios, guiones y parentesis', () => {
-    for (const t of ['(81) 1234-5678', '+52 81 1234 5678', '81.1234.5678', '8112345678', '528112345678', '+12025550123', '+12345678']) {
+    for (const t of ['(81) 1234-5678', '+52 81 1234 5678', '81.1234.5678', '8112345678', '528112345678', '+12025550123', '+12345678', '+1234567', '821234567890', '0044 20 7946 0958']) {
       comp.form.patchValue({ telefono: t });
       expect(comp.form.controls.telefono.valid, t).toBe(true);
     }
-    for (const t of ['1234567', '12345678', '123456789', '+1234567890123456', '+1234567', '821234567890', '']) {
+    for (const t of ['1234567', '12345678', '123456789', '+1234567890123456', '+123456', '+0123456789', '00', '']) {
       comp.form.patchValue({ telefono: t });
       expect(comp.form.controls.telefono.valid, t).toBe(false);
     }
@@ -187,5 +188,12 @@ describe('RegistroGeneralComponent', () => {
     fixture.detectChanges();
     enviar();
     http.expectNone('/api/registros/general/');
+  });
+
+  it('muestra la bienvenida y pide respetar el lugar asignado', () => {
+    const t = el.querySelector('.bienvenida')?.textContent ?? '';
+    expect(t).toContain('Dios te bendiga, qué gusto que nos acompañes.');
+    expect(t).toContain('respetar');
+    expect(t).toContain('se asignará automáticamente');
   });
 });

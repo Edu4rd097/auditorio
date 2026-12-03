@@ -45,7 +45,9 @@ export interface RegistroGeneralEntrada {
 }
 
 export interface RegistroEspecialEntrada {
-  nombre_completo: string;
+  nombres: string;
+  apellido_paterno: string;
+  apellido_materno: string;
   correo: string;
   telefono: string;
   pais: number;
@@ -68,11 +70,31 @@ export interface MiAsiento {
   asiento: AsientoDatos;
 }
 
+/** Vehículo relacionado con un asistente por su teléfono. */
+export interface VehiculoRelacionado {
+  id: number;
+  placas: string;
+  marca: string;
+  modelo: string;
+  anio: number;
+}
+
+/** Asistente relacionado con un vehículo por su teléfono. */
+export interface AsistenteRelacionado {
+  nombre_completo: string;
+  folio: string;
+  tipo: TipoAsiento;
+  asiento: string;
+  asiento_numero: number;
+}
+
 export interface RegistroAsiento {
   nombre_completo: string;
   folio: string;
   tipo: TipoAsiento;
   telefono: string;
+  /** null si el rol no puede ver vehículos. */
+  vehiculos?: VehiculoRelacionado[] | null;
 }
 
 export interface AsientoAdmin extends AsientoPlano {
@@ -91,6 +113,8 @@ export interface RegistroGeneralAdmin {
   id: number;
   nombre_completo: string;
   asiento: string;
+  asiento_numero?: number;
+  vehiculos?: VehiculoRelacionado[] | null;
   folio: string;
   telefono: string;
   pais: string;
@@ -103,6 +127,8 @@ export interface RegistroEspecialAdmin {
   nombre_completo: string;
   correo: string;
   asiento: string;
+  asiento_numero?: number;
+  vehiculos?: VehiculoRelacionado[] | null;
   folio: string;
   telefono: string;
   pais: string;
@@ -142,6 +168,8 @@ export interface Vehiculo {
   llamada: string;
   foto_url: string;
   creado: string;
+  /** null si el rol no puede ver asistentes. */
+  asistentes?: AsistenteRelacionado[] | null;
 }
 
 export interface PaginaVehiculos {
@@ -157,6 +185,63 @@ export interface FilaEstadistica {
   porcentaje: number;
 }
 
+/** Fila de una tabla cruzada (pais o estado) por tipo de registro. */
+export interface FilaCruzada {
+  nombre: string;
+  general: number;
+  especial: number;
+  total: number;
+  /** % dentro del grupo (todos los paises, o todos los registros de Mexico con estado). */
+  porcentaje: number;
+  /** % sobre el total de registrados del evento. */
+  porcentaje_evento: number;
+  /** % de especiales dentro de la fila. */
+  porcentaje_especial: number;
+}
+
+export interface FilaOcupacion {
+  ocupados: number;
+  total: number;
+  libres: number;
+  porcentaje: number;
+}
+
+export interface Ocupacion {
+  por_bloque: (FilaOcupacion & { bloque: string })[];
+  por_fila: (FilaOcupacion & { fila: number; tipo: TipoAsiento })[];
+  por_zona: (FilaOcupacion & { zona: TipoAsiento })[];
+  mapa_calor: (FilaOcupacion & { fila: number; bloque: string })[];
+}
+
+export interface RegistrosEnElTiempo {
+  por_dia: { fecha: string; general: number; especial: number; total: number }[];
+  por_hora: { hora: number; general: number; especial: number; total: number }[];
+}
+
+export interface CalidadTelefonos {
+  coinciden: number;
+  no_coinciden: number;
+  sin_referencia: number;
+  porcentaje_coinciden: number;
+  detalle: {
+    pais: string;
+    lada: string | null;
+    total: number;
+    coinciden: number | null;
+    no_coinciden: number | null;
+    porcentaje_coinciden: number | null;
+  }[];
+}
+
+export interface EstadisticasVehiculos {
+  total: number;
+  por_cada_100: number;
+  antiguedad_promedio: number;
+  por_marca: FilaEstadistica[];
+  top_modelos: FilaEstadistica[];
+  por_anio: { anio: number; total: number }[];
+}
+
 export interface Estadisticas {
   totales: {
     registrados: number;
@@ -164,10 +249,24 @@ export interface Estadisticas {
     generales: number;
     ocupados: number;
     disponibles: number;
+    capacidad: number;
+    capacidad_general: number;
+    capacidad_especial: number;
+    porcentaje_ocupacion: number;
+    de_mexico: number;
+    de_otros_paises: number;
+    paises_distintos: number;
+    estados_distintos: number;
     vehiculos?: number;
   };
   por_pais: FilaEstadistica[];
   por_estado: FilaEstadistica[];
+  por_pais_tipo: FilaCruzada[];
+  por_estado_tipo: FilaCruzada[];
+  ocupacion: Ocupacion;
+  tiempo: RegistrosEnElTiempo;
+  calidad_telefonos: CalidadTelefonos;
+  vehiculos?: EstadisticasVehiculos;
 }
 
 export interface EntradaAuditoria {

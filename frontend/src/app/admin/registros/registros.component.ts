@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, catchError, debounceTime, map, of, startWith, switchMap } from 'rxjs';
 import { ApiService } from '../../core/api.service';
@@ -14,7 +15,7 @@ type Fila = RegistroGeneralAdmin | RegistroEspecialAdmin;
 
 @Component({
   selector: 'app-registros',
-  imports: [PaginadorComponent, DatePipe, IconoComponent, DialogoModalDirective],
+  imports: [PaginadorComponent, DatePipe, IconoComponent, DialogoModalDirective, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './registros.component.html',
   styleUrl: './registros.component.css',
@@ -30,6 +31,8 @@ export class RegistrosComponent {
   readonly error = signal('');
   readonly enlace = signal<string | null>(null);
   readonly copiado = signal(false);
+  /** El servidor manda la lista de vehículos solo si el rol puede verlos (si no, null). */
+  readonly verVehiculos = computed(() => (this.datos()?.results ?? []).some((f) => Array.isArray(f.vehiculos)));
 
   private readonly busqueda$ = new Subject<string>();
   private readonly recarga$ = new Subject<void>();

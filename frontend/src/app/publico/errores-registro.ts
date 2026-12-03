@@ -31,16 +31,29 @@ export function correoValido(max: number): ValidatorFn {
   };
 }
 
-export const MENSAJE_TELEFONO = 'Escribe un teléfono válido (10 dígitos o formato internacional con +).';
+export const MENSAJE_TELEFONO =
+  'Escribe un teléfono válido: 10 dígitos si es de México, o con la lada de tu país (+ o 00), hasta 15 dígitos.';
+export const AYUDA_TELEFONO = 'Si no es de México, inclúyele la lada de tu país, por ejemplo +1 555 123 4567.';
+/** Largo máximo del campo: 15 dígitos (norma E.164) más espacios, guiones o paréntesis. */
+export const MAX_TELEFONO = 25;
 
-/** Teléfono: se quitan espacios, guiones, puntos y paréntesis; es válido con + y 8 a 15 dígitos, 10 dígitos, o 52 más 10 dígitos (igual que el servidor). */
+/**
+ * Teléfono (misma regla que el servidor, norma internacional E.164):
+ * se quitan espacios, guiones, puntos, diagonales y paréntesis; con + o 00 al inicio lleva la lada del país;
+ * 10 dígitos sin lada es de México; de 11 a 15 dígitos sin + se entiende que ya incluye la lada.
+ * En total, de 7 a 15 dígitos y la lada no empieza con 0.
+ */
 export function telefonoValido(): ValidatorFn {
   return (c: AbstractControl): ValidationErrors | null => {
     const v = String(c.value ?? '').trim();
     if (!v) return { required: true };
-    const limpio = v.replace(/[\s\-.()]/g, '');
-    const t = /^\+\d{8,15}$/.test(limpio) || /^\d{10}$/.test(limpio) || /^52\d{10}$/.test(limpio);
-    return t ? null : { telefono: true };
+    const limpio = v.replace(/[\s\-.()/]/g, '');
+    let digitos = '';
+    if (limpio.startsWith('+')) digitos = limpio.slice(1);
+    else if (limpio.startsWith('00')) digitos = limpio.slice(2);
+    else if (limpio.length === 10) digitos = '52' + limpio;
+    else if (limpio.length > 10) digitos = limpio;
+    return /^[1-9][0-9]{6,14}$/.test(digitos) ? null : { telefono: true };
   };
 }
 

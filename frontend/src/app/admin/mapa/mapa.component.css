@@ -5,9 +5,23 @@
 .cifras strong { color: var(--tinta); font-size: 1.05rem; }
 .leyenda { display: flex; gap: var(--e-3); list-style: none; margin: 0; padding: 0; font-size: 0.8rem; color: var(--gris-texto); }
 .leyenda li { display: flex; align-items: center; gap: 6px; }
-.muestra { display: inline-block; width: 14px; height: 12px; border-radius: 3px 3px 1px 1px; border: 1px solid var(--asiento-borde); border-bottom-width: 3px; background: var(--fondo); }
-.muestra-ocupado { background: var(--asiento-ocupado); border-color: var(--asiento-ocupado-borde); }
-.muestra-especial { border-color: var(--asiento-especial-borde); }
+.muestra { display: inline-block; width: 16px; height: 14px; border-radius: 6px 6px 4px 4px; background: var(--asiento-libre); box-shadow: inset 0 0 0 1.5px var(--asiento-libre-borde), inset 0 -3px 0 var(--asiento-libre-borde); }
+.muestra-ocupado { background: var(--asiento-ocupado); box-shadow: inset 0 -3px 0 var(--asiento-ocupado-borde); }
+.muestra-especial { box-shadow: inset 0 0 0 1.5px var(--asiento-especial-borde), inset 0 -3px 0 var(--asiento-especial-borde); }
 .mapa { flex: 1; min-height: 0; }
 .suave { color: var(--gris-texto); }
 @media (max-width: 1023px) { .pagina { height: calc(100vh - var(--barra-alto) - 2 * var(--e-3)); height: calc(100dvh - var(--barra-alto) - 2 * var(--e-3)); } }
+.busqueda-mapa { flex: none; max-width: 520px; width: 100%; }
+.resultados { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 4px; list-style: none; background: var(--fondo); border: 1px solid var(--gris-borde); border-radius: var(--radio-tarjeta); box-shadow: var(--sombra-elevada); max-height: 320px; overflow-y: auto; }
+.resultados button { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radio); background: none; color: var(--tinta); text-align: left; cursor: pointer; font: inherit; }
+.resultados button:hover, .resultados button:focus-visible { background: var(--acento-suave); }
+.res-asiento { font-weight: 700; color: var(--acento); }
+.res-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.res-folio { font-size: 0.8rem; color: var(--gris-texto); font-variant-numeric: tabular-nums; }
+.sin-resultados { margin: 6px 0 0; font-size: 0.85rem; color: var(--gris-texto); }
+.ubicado { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; padding: 8px 12px; border-radius: var(--radio-tarjeta); background: var(--acento-suave); border: 1px solid #d4a23c; font-size: 0.9rem; }
+.ubicado app-icono { color: var(--acento); }
+.ubicado span { flex: 1; min-width: 12rem; }
+
+button.chico { padding: 6px 12px; font-size: 0.85rem; white-space: nowrap; }
+.combo { position: relative; }

@@ -16,7 +16,7 @@ def test_busqueda_por_propietario_y_campos(api_como, vehiculo_factory):
     assert fila["whatsapp"] == "https://wa.me/528112345678"
     assert fila["llamada"] == "tel:+528112345678"
     assert set(fila) == {"id", "propietario", "marca", "modelo", "anio", "placas", "telefono",
-                         "whatsapp", "llamada", "foto_url", "creado"}
+                         "whatsapp", "llamada", "foto_url", "creado", "asistentes"}
 
 
 def test_admin_asientos_no_ve_vehiculos(api_como, vehiculo_factory):

@@ -44,13 +44,13 @@ describe('App', () => {
 
   afterEach(() => history.replaceState({}, '', '/'));
 
-  it('muestra la marca E.M y no el nombre anterior', async () => {
+  it('muestra la marca Auditorio Moisés y no el nombre anterior', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const raiz = fixture.nativeElement as HTMLElement;
     const encabezado = raiz.querySelector('header.encabezado')!;
     expect(encabezado.querySelector('app-logo')).not.toBeNull();
-    expect(encabezado.textContent).toContain('E.M');
+    expect(encabezado.textContent).toContain('Auditorio Moisés');
     expect(encabezado.textContent).toContain('Registro de evento');
     expect(raiz.textContent).not.toContain('Registro del Auditorio');
   });
@@ -85,7 +85,7 @@ describe('App', () => {
     const pie = (fixture.nativeElement as HTMLElement).querySelector('footer.pie')!.cloneNode(true) as HTMLElement;
     // Lo que lee un lector de pantalla: sin lo marcado aria-hidden (el monograma decorativo).
     pie.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
-    expect(pie.textContent?.replace(/\s+/g, ' ').trim()).toBe(`© ${new Date().getFullYear()} E.M`);
+    expect(pie.textContent?.replace(/\s+/g, ' ').trim()).toBe(`© ${new Date().getFullYear()} Auditorio Moisés`);
   });
 
   it('Escape cierra el menu publico y devuelve el foco al boton', async () => {

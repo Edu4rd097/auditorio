@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Arranca el sistema E.M en esta computadora (modo demostración local; Linux o macOS).
+# Arranca el sistema Auditorio Moisés en esta computadora (modo demostración local; Linux o macOS).
 # Requiere Python 3.12 o superior e Internet la primera vez (instala dependencias).
 set -e
 # Puerto: 8000 por omisión. Para usar otro:  PUERTO=8080 sh iniciar.sh
@@ -20,7 +20,7 @@ fi
 .venv/bin/python manage.py migrate --noinput
 
 echo
-echo "Sistema E.M listo en http://localhost:$PUERTO (panel: http://localhost:$PUERTO/admin/login)"
+echo "Sistema Auditorio Moisés listo en http://localhost:$PUERTO (panel: http://localhost:$PUERTO/admin/login)"
 echo "Desde un celular en la misma red: http://IP-DE-ESTA-PC:$PUERTO"
 echo "Credenciales: archivo CREDENCIALES.txt. Ctrl+C detiene el sistema."
 echo

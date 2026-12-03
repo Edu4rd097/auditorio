@@ -13,6 +13,8 @@ class HostComponent {
   control = new FormControl<ValorProcedencia>({ pais: null });
 }
 
+const ESTADOS = [{ id: 10, nombre: 'Nuevo León' }, { id: 11, nombre: 'Coahuila' }];
+
 const PAISES = [
   { id: 2, nombre: 'Árgentina', iso2: 'AR' },
   { id: 1, nombre: 'México', iso2: 'MX' },
@@ -36,6 +38,7 @@ describe('ProcedenciaComponent', () => {
     el = fixture.nativeElement;
     fixture.detectChanges();
     http.expectOne('/api/catalogos/paises/').flush(PAISES);
+    http.expectOne('/api/catalogos/estados/').flush(ESTADOS);
     fixture.detectChanges();
   });
 
@@ -56,38 +59,49 @@ describe('ProcedenciaComponent', () => {
   it('no tiene buscador de pais ni selector de municipio', () => {
     expect(el.querySelector('input')).toBeNull();
     expect(el.querySelector('input[type="search"]')).toBeNull();
-    elegir('pais', 1);
-    http.expectOne('/api/catalogos/estados/').flush([{ id: 10, nombre: 'Nuevo León' }]);
-    fixture.detectChanges();
     elegir('estado', 10);
     expect(el.querySelector('select[name="municipio"]')).toBeNull();
     http.expectNone('/api/catalogos/estados/10/municipios/');
   });
 
-  it('con Mexico muestra estado y con otro pais lo oculta y limpia', () => {
-    expect(el.querySelector('select[name="estado"]')).toBeNull();
-    elegir('pais', 1);
-    http.expectOne('/api/catalogos/estados/').flush([{ id: 10, nombre: 'Nuevo León' }]);
-    fixture.detectChanges();
-    expect(el.querySelector('select[name="estado"]')).not.toBeNull();
+  it('empieza con Mexico elegido y el estado visible desde el inicio', () => {
+    const pais = el.querySelector('select[name="pais"]') as HTMLSelectElement;
+    const estado = el.querySelector('select[name="estado"]') as HTMLSelectElement;
+    expect(pais.selectedOptions[0].textContent!.trim()).toBe('México');
+    expect(estado).not.toBeNull();
+    expect(estado.disabled).toBe(false);
+    expect(Array.from(estado.options).map((o) => o.textContent!.trim())).toEqual(['Selecciona un estado', 'Coahuila', 'Nuevo León']);
+    expect(host.control.value).toEqual({ pais: 1, estado: null });
+  });
+
+  it('con Mexico es invalido sin estado', () => {
+    expect(host.control.errors).toEqual({ estadoRequerido: true });
+  });
+
+  it('el estado sigue visible con otro pais, pero desactivado y limpio', () => {
     elegir('estado', 10);
     expect(host.control.value).toEqual({ pais: 1, estado: 10 });
     expect(host.control.valid).toBe(true);
 
     elegir('pais', 3);
-    expect(el.querySelector('select[name="estado"]')).toBeNull();
+    const estado = el.querySelector('select[name="estado"]') as HTMLSelectElement;
+    expect(estado).not.toBeNull();
+    expect(estado.disabled).toBe(true);
+    expect(estado.selectedOptions[0].textContent!.trim()).toBe('No aplica fuera de México');
     expect(host.control.value).toEqual({ pais: 3, estado: null });
     expect(host.control.valid).toBe(true);
   });
 
-  it('con Mexico es invalido sin estado', () => {
-    elegir('pais', 1);
-    http.expectOne('/api/catalogos/estados/').flush([{ id: 10, nombre: 'Nuevo León' }]);
+  it('al limpiar el formulario vuelve a quedar Mexico', async () => {
+    elegir('pais', 3);
+    host.control.reset({ pais: null });
+    await Promise.resolve();
     fixture.detectChanges();
-    expect(host.control.errors).toEqual({ estadoRequerido: true });
+    expect(host.control.value).toEqual({ pais: 1, estado: null });
   });
 
   it('sin pais es invalido con paisRequerido', () => {
+    elegir('pais', 0);
     expect(host.control.errors).toEqual({ paisRequerido: true });
   });
 
@@ -100,20 +114,24 @@ describe('ProcedenciaComponent', () => {
     expect(e2.textContent).toContain('No se pudo cargar la lista.');
     (Array.from(e2.querySelectorAll('button')).find((b) => b.textContent!.includes('Reintentar')) as HTMLButtonElement).click();
     http.expectOne('/api/catalogos/paises/').flush(PAISES);
+    http.expectOne('/api/catalogos/estados/').flush(ESTADOS);
     f2.detectChanges();
     expect(e2.textContent).not.toContain('No se pudo cargar la lista.');
     expect(e2.querySelectorAll('select[name="pais"] option').length).toBe(4);
   });
 
   it('si falla la carga de estados muestra el aviso y Reintentar vuelve a pedir', () => {
-    elegir('pais', 1);
+    const f2 = TestBed.createComponent(HostComponent);
+    f2.detectChanges();
+    http.expectOne('/api/catalogos/paises/').flush(PAISES);
     http.expectOne('/api/catalogos/estados/').flush('x', { status: 500, statusText: 'Error' });
-    fixture.detectChanges();
-    expect(el.textContent).toContain('No se pudo cargar la lista.');
-    (Array.from(el.querySelectorAll('button')).find((b) => b.textContent!.includes('Reintentar')) as HTMLButtonElement).click();
-    http.expectOne('/api/catalogos/estados/').flush([{ id: 10, nombre: 'Nuevo León' }]);
-    fixture.detectChanges();
-    expect(el.textContent).not.toContain('No se pudo cargar la lista.');
+    f2.detectChanges();
+    const e2 = f2.nativeElement as HTMLElement;
+    expect(e2.textContent).toContain('No se pudo cargar la lista.');
+    (Array.from(e2.querySelectorAll('button')).find((b) => b.textContent!.includes('Reintentar')) as HTMLButtonElement).click();
+    http.expectOne('/api/catalogos/estados/').flush(ESTADOS);
+    f2.detectChanges();
+    expect(e2.textContent).not.toContain('No se pudo cargar la lista.');
   });
 
   it('setDisabledState deshabilita los selects', () => {

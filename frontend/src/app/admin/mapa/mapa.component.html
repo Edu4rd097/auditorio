@@ -11,12 +11,60 @@
         <span><strong>{{ asientos().length }}</strong> en total</span>
       </p>
       <ul class="leyenda" aria-label="Leyenda del mapa">
-        <li><span class="muestra muestra-ocupado"></span>Ocupado</li>
         <li><span class="muestra"></span>Libre</li>
-        <li><span class="muestra muestra-especial"></span>Especial</li>
+        <li><span class="muestra muestra-ocupado"></span>Ocupado</li>
+        <li><span class="muestra muestra-especial"></span>Especial (filas 1 a 3)</li>
       </ul>
     </div>
+    <div class="busqueda-mapa">
+      <label for="buscar-asiento" class="sr-solo">Buscar por nombre o folio</label>
+      <div class="combo">
+      <div class="buscador">
+        <app-icono nombre="search" [tamano]="18" />
+        <input
+          id="buscar-asiento"
+          type="search"
+          placeholder="Buscar por nombre o folio"
+          autocomplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="resultados-asiento"
+          [attr.aria-expanded]="resultados().length > 0"
+          [value]="termino()"
+          (input)="buscar($any($event.target).value)"
+          (keydown.enter)="elegirPrimero($event)"
+          (keydown.escape)="limpiarBusqueda()"
+        />
+      </div>
+      @if (resultados().length) {
+        <ul id="resultados-asiento" class="resultados" role="listbox" aria-label="Resultados de la búsqueda">
+          @for (a of resultados(); track a.numero) {
+            <li role="option" [attr.aria-selected]="false">
+              <button type="button" (click)="ubicar(a)">
+                <span class="res-asiento">{{ a.etiqueta }}</span>
+                <span class="res-nombre">{{ a.registro?.nombre_completo }}</span>
+                <span class="res-folio">{{ a.registro?.folio }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      </div>
+      @if (!resultados().length && termino().trim().length >= 2) {
+        <p class="sin-resultados" role="status">Sin coincidencias para «{{ termino().trim() }}».</p>
+      }
+      @if (ubicado(); as u) {
+        <div class="ubicado" role="status">
+          <app-icono nombre="map-pin" [tamano]="16" />
+          <span><strong>{{ u.etiqueta }}</strong> · Fila {{ u.fila }} · Bloque {{ u.bloque }}
+            @if (u.registro) { · {{ u.registro.nombre_completo }} ({{ u.registro.folio }}) } @else { · Libre }</span>
+          <button type="button" class="secundario chico" (click)="elegir(u)">Ver detalle</button>
+          <button type="button" class="fantasma solo-icono chico" aria-label="Quitar resaltado" (click)="quitarResaltado()"><app-icono nombre="x" [tamano]="16" /></button>
+        </div>
+      }
+    </div>
     <app-mapa-auditorio
+      [resaltado]="ubicado()?.numero ?? null"
       class="mapa"
       modo="admin"
       [completo]="true"

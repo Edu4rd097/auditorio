@@ -17,7 +17,7 @@ Las reglas de negocio y los roles están en [docs/ROLES.md](docs/ROLES.md). El d
 
 ## Inicio rápido (paquete listo)
 
-El archivo `paquete/EM-registro-evento.zip` trae todo listo para probar el sistema sin instalar Node.js:
+El archivo `paquete/Auditorio-Moises-registro.zip` trae todo listo para probar el sistema sin instalar Node.js:
 el frontend ya compilado (PWA), el backend, una base de datos con datos de demostración y
 `CREDENCIALES.txt` con las cuentas de administrador.
 

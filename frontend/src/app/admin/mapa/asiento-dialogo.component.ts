@@ -2,10 +2,11 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { AsientoAdmin } from '../../core/modelos';
 import { DialogoModalDirective } from '../../shared/dialogo/dialogo-modal.directive';
 import { IconoComponent } from '../../shared/icono/icono.component';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-asiento-dialogo',
-  imports: [IconoComponent, DialogoModalDirective],
+  imports: [IconoComponent, DialogoModalDirective, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="fondo" (click)="cerrar.emit()"></div>
@@ -43,6 +44,18 @@ import { IconoComponent } from '../../shared/icono/icono.component';
             }
           </dd>
           <dt>Tipo de registro</dt><dd>{{ r.tipo === 'ESPECIAL' ? 'Especial' : 'General' }}</dd>
+          @if (r.vehiculos) {
+            <dt>Vehículo</dt>
+            <dd>
+              @for (v of r.vehiculos; track v.id) {
+                <a class="vehiculo" [routerLink]="['/admin/vehiculos']" [queryParams]="{ q: v.placas }" (click)="cerrar.emit()">
+                  <app-icono nombre="car" [tamano]="16" />{{ v.marca }} {{ v.modelo }} · {{ v.placas }}
+                </a>
+              } @empty {
+                <span class="suave">Sin vehículo registrado</span>
+              }
+            </dd>
+          }
         </dl>
       } @else {
         <p class="libre">Asiento libre</p>
@@ -55,6 +68,7 @@ import { IconoComponent } from '../../shared/icono/icono.component';
     </div>
   `,
   styles: `
+    .vehiculo { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; margin-right: 8px; }
     :host { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
     .fondo { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.5); }
     .dialogo {

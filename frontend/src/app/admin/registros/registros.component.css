@@ -11,3 +11,7 @@ button.chico { padding: 6px 12px; font-size: 0.85rem; white-space: nowrap; }
 .dialogo { position: relative; width: min(520px, 100%); background: var(--fondo); border: 1px solid var(--gris-borde); border-radius: var(--radio-tarjeta); box-shadow: var(--sombra-elevada); padding: var(--e-4); }
 .dialogo:focus { outline: none; }
 .acciones { display: flex; gap: var(--e-2); margin-top: var(--e-3); flex-wrap: wrap; }
+.enlace-asiento, .enlace-vehiculo { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; text-decoration: none; padding: 2px 8px; border-radius: 999px; background: var(--acento-suave); color: var(--acento); }
+.enlace-asiento:hover, .enlace-vehiculo:hover { background: var(--acento); color: #fff; }
+.enlace-vehiculo { background: var(--gris-suave); color: var(--tinta); border: 1px solid var(--gris-borde); margin: 1px 4px 1px 0; }
+.nota-enlace { margin: 0 0 var(--e-2); color: var(--gris-texto); font-size: 0.9rem; }

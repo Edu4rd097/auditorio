@@ -1,3 +1,4 @@
+import { MENSAJE_TELEFONO } from '../errores-registro';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -69,7 +70,7 @@ describe('RegistroVehiculoComponent', () => {
     comp.form.controls.telefono.setValue('12345678');
     comp.form.controls.telefono.markAsTouched();
     fixture.detectChanges();
-    expect(el.textContent).toContain('Escribe un teléfono válido (10 dígitos o formato internacional con +).');
+    expect(el.textContent).toContain(MENSAJE_TELEFONO);
   });
 
   it('un archivo que no es imagen bloquea el envio', () => {
@@ -131,24 +132,31 @@ describe('RegistroVehiculoComponent', () => {
   });
 
   describe('aviso de estacionamiento', () => {
-    it('es un details cerrado por defecto con su titulo', () => {
-      const d = el.querySelector('details.aviso') as HTMLDetailsElement;
-      expect(d).toBeTruthy();
-      expect(d.open).toBe(false);
-      expect(d.querySelector('summary')?.textContent).toContain('Antes de estacionarte');
+    it('saluda y pide respetar las cocheras de los vecinos, siempre visible', () => {
+      expect(el.querySelector('.bienvenida')?.textContent).toContain('Dios te bendiga');
+      const aviso = el.querySelector('section.aviso') as HTMLElement;
+      expect(aviso.querySelector('h2')?.textContent).toContain('Cuidemos a nuestros vecinos');
+      expect(aviso.textContent).toContain('respetar las cocheras y los espacios de los vecinos');
+      expect(aviso.textContent).toContain('imagen del Dr. José Benjamin Perez y de nuestra congregación');
     });
 
-    it('cita los articulos del reglamento', () => {
-      const t = el.querySelector('details.aviso')?.textContent ?? '';
+    it('cita los articulos del reglamento y muestra la captura con texto alternativo', () => {
+      const t = el.querySelector('section.aviso')?.textContent ?? '';
       expect(t).toContain('art. 79');
       expect(t).toContain('art. 81, fr. XX');
+      const img = el.querySelector('.aviso-captura img') as HTMLImageElement;
+      expect(img.getAttribute('src')).toBe('/docs/reglamento-art81.png');
+      expect(img.alt).toContain('artículo 81');
     });
 
-    it('enlaza al PDF en nueva pestana', () => {
-      const a = el.querySelector('details.aviso a') as HTMLAnchorElement;
-      expect(a.getAttribute('href')).toBe('/docs/reglamento-transito-apodaca.pdf');
-      expect(a.target).toBe('_blank');
-      expect(a.rel).toContain('noopener');
+    it('enlaza al reglamento oficial del municipio en nueva pestana', () => {
+      const enlaces = Array.from(el.querySelectorAll('.aviso-enlaces a')) as HTMLAnchorElement[];
+      expect(enlaces.length).toBe(2);
+      for (const a of enlaces) {
+        expect(a.href).toContain('https://apodaca.gob.mx/');
+        expect(a.target).toBe('_blank');
+        expect(a.rel).toContain('noopener');
+      }
     });
   });
 });

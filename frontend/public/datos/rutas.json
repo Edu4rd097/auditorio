@@ -1,0 +1,50 @@
+{
+ "fuente": "OpenStreetMap (Overpass API)",
+ "licencia": "ODbL 1.0 - © colaboradores de OpenStreetMap",
+ "consultado": "2026-07-24",
+ "paradas": [
+  {
+   "nombre": "Avenida del Lago (Antigüo Camino a Santa Rosa - Avenida del Rio)",
+   "lat": 25.807693,
+   "lon": -100.235832,
+   "distancia_km": 2.64
+  },
+  {
+   "nombre": "Avenida del Río (Río Ganges - Avenida del Lago)",
+   "lat": 25.807421,
+   "lon": -100.235921,
+   "distancia_km": 2.65
+  },
+  {
+   "nombre": "Parada de autobús",
+   "lat": 25.796748,
+   "lon": -100.25349,
+   "distancia_km": 2.66
+  },
+  {
+   "nombre": "Avenida del Lago (Avenida del Río - San Fernando)",
+   "lat": 25.807508,
+   "lon": -100.234817,
+   "distancia_km": 2.74
+  },
+  {
+   "nombre": "Avenida del Lago (Antigüo Camino a Santa Rosa - San Fernando)",
+   "lat": 25.807576,
+   "lon": -100.23423,
+   "distancia_km": 2.79
+  },
+  {
+   "nombre": "Avenida del Río (Río Ganges - Jardines de San Andrés)",
+   "lat": 25.804991,
+   "lon": -100.235885,
+   "distancia_km": 2.81
+  },
+  {
+   "nombre": "Jardines de San Andrés (Avenida del Río - Mirto)",
+   "lat": 25.802779,
+   "lon": -100.236596,
+   "distancia_km": 2.91
+  }
+ ],
+ "rutas": []
+}

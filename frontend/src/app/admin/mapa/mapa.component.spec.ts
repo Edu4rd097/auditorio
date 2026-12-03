@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { MapaAdminComponent } from './mapa.component';
+import { MapaAdminComponent, buscarAsientos } from './mapa.component';
 import { AsientoAdmin } from '../../core/modelos';
 import { planoDePrueba } from '../../shared/mapa-auditorio/mapa-auditorio.testing';
 
@@ -95,5 +95,42 @@ describe('MapaAdminComponent', () => {
     cerrar.click();
     fixture.detectChanges();
     expect(dialogo()).toBeNull();
+  });
+
+  it('el buscador encuentra por nombre sin acentos o por folio y resalta el asiento', () => {
+    const input = el.querySelector('#buscar-asiento') as HTMLInputElement;
+    expect(input.placeholder).toBe('Buscar por nombre o folio');
+    input.value = 'ana';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    const opciones = el.querySelectorAll('.resultados button');
+    expect(opciones.length).toBe(1);
+    expect(opciones[0].textContent).toContain('P137');
+    (opciones[0] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(asiento(137).classList).toContain('resaltado');
+    expect(el.querySelector('.ubicado')?.textContent).toContain('Ana Ocupa');
+    input.value = 'f-0138';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(el.querySelector('.resultados')?.textContent).toContain('Beto Sin');
+  });
+});
+
+describe('buscarAsientos', () => {
+  const base = { fila: 1, bloque: 'A', posicion: 1, tipo: 'GENERAL' as const };
+  const asientos: AsientoAdmin[] = [
+    { ...base, numero: 1, etiqueta: 'P1', ocupado: true, registro: { nombre_completo: 'José Pérez García', folio: 'G-ABC123', tipo: 'GENERAL', telefono: '' } },
+    { ...base, numero: 2, etiqueta: 'P2', ocupado: false, registro: null },
+  ];
+
+  it('ignora acentos y mayusculas y acepta varias palabras', () => {
+    expect(buscarAsientos(asientos, 'jose perez').map((a) => a.numero)).toEqual([1]);
+    expect(buscarAsientos(asientos, 'abc123').map((a) => a.numero)).toEqual([1]);
+  });
+
+  it('encuentra un asiento por su etiqueta aunque este libre y pide al menos 2 letras', () => {
+    expect(buscarAsientos(asientos, 'p2').map((a) => a.numero)).toEqual([2]);
+    expect(buscarAsientos(asientos, 'j')).toEqual([]);
   });
 });
